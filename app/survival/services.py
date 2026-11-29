@@ -4,6 +4,7 @@ Each one is also runnable on its own (see the legacy start scripts); the app onl
 """
 from __future__ import annotations
 
+import json
 import socket
 import subprocess
 import threading
@@ -49,6 +50,70 @@ class Services:
         self.llm_state = "starting"   # starting | loading | ready | missing | error
         self.llm_error = ""
         self.current_size = ""
+        self.boot: dict[str, dict] = {}   # library | routes | ai → {state, since, took, expected}
+
+    # ------------------------------------------------------------------ startup progress
+    # Each background program is timed from launch until it answers. The times are saved in
+    # logs/startup.json on the drive, so the next start shows a realistic estimate for *this* drive.
+    def _timings_file(self) -> Path:
+        return self.L.logs / "startup.json"
+
+    def _timings(self) -> dict:
+        try:
+            return json.loads(self._timings_file().read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+
+    def _guess(self, name: str) -> float:
+        """First-start estimate from the file sizes (measured on a USB 3 stick); later the saved time."""
+        saved = self._timings().get(self._timing_key(name))
+        if isinstance(saved, (int, float)) and saved > 0:
+            return float(saved)
+        gb = lambda files: sum(f.stat().st_size for f in files) / 1e9
+        if name == "library":
+            return 20 + 7 * gb(self.L.zims.glob("*.zim")) if self.L.zims.is_dir() else 30
+        if name == "ai":
+            m = self.models().get(self.current_size)
+            return 15 + 20 * gb([m]) if m else 60
+        return 30.0
+
+    def _timing_key(self, name: str) -> str:
+        return f"ai:{self.current_size}" if name == "ai" else name   # small and medium models load differently
+
+    def _boot_start(self, name: str) -> None:
+        saved = self._timings().get(self._timing_key(name))
+        self.boot[name] = {"state": "starting", "since": time.time(), "took": None, "expected": self._guess(name),
+                           "measured": isinstance(saved, (int, float)) and saved > 0}
+
+    def _boot_end(self, name: str, ok: bool) -> None:
+        b = self.boot.get(name)
+        if not b or b["state"] != "starting":
+            return
+        b["took"] = round(time.time() - b["since"], 1)
+        b["state"] = "ready" if ok else "failed"
+        if ok:
+            t = self._timings()
+            t[self._timing_key(name)] = b["took"]
+            try:
+                self.L.logs.mkdir(parents=True, exist_ok=True)
+                self._timings_file().write_text(json.dumps(t), encoding="utf-8")
+            except OSError:
+                pass
+
+    def _watch_port(self, name: str, p: subprocess.Popen, port: int, limit: float = 1800) -> None:
+        start = time.time()
+        while time.time() - start < limit:
+            if is_up(port):
+                return self._boot_end(name, True)
+            if p.poll() is not None:
+                break
+            time.sleep(1)
+        self._boot_end(name, False)
+
+    def startup(self) -> dict:
+        now = time.time()
+        return {k: {"state": b["state"], "elapsed": round((b["took"] if b["took"] is not None else now - b["since"]), 1),
+                    "expected": round(b["expected"]), "measured": b.get("measured", False)} for k, b in self.boot.items()}
 
     # ------------------------------------------------------------------ generic
     def launch(self, cmd: list[str], cwd: Path, log_name: str, env=None) -> subprocess.Popen:
@@ -99,8 +164,10 @@ class Services:
         zims = sorted(self.L.zims.glob("*.zim")) if self.L.zims.is_dir() else []
         if not b.exists() or not zims:
             return log("Library not installed - skipping")
-        self.launch([str(b), "--address=127.0.0.1", f"--port={KIWIX_PORT}", *map(str, zims)], self.L.library, "library.log")
+        self._boot_start("library")
+        p = self.launch([str(b), "--address=127.0.0.1", f"--port={KIWIX_PORT}", *map(str, zims)], self.L.library, "library.log")
         log(f"Library starting ({len(zims)} books)")
+        self._watch_port("library", p, KIWIX_PORT)
 
     # ------------------------------------------------------------------ routes
     def start_routes(self) -> None:
@@ -109,8 +176,10 @@ class Services:
         cmd = routing.service_cmd(self.L.routing)
         if not cmd:
             return log("Route planner not installed - skipping")
-        self.launch(cmd, self.L.routing, "routes.log", env=valhalla_env())
+        self._boot_start("routes")
+        p = self.launch(cmd, self.L.routing, "routes.log", env=valhalla_env())
         log("Route planner starting (valhalla)")
+        self._watch_port("routes", p, ROUTE_PORT)
 
     # ------------------------------------------------------------------ AI model
     def models(self) -> dict[str, Path]:
@@ -152,6 +221,7 @@ class Services:
             cmd = [str(b), "-m", str(model), "--host", "127.0.0.1", "--port", str(LLM_PORT), "-c", "12288", "--jinja"]
             if self.plat == "macos-arm64":
                 cmd += ["-ngl", "99"]                     # Metal GPU on Apple Silicon
+        self._boot_start("ai")
         p = self.launch(cmd, b.parent, "ai-engine.log")
         with self.lock:
             self.llm, self.llm_state, self.llm_error = p, "loading", ""
@@ -166,12 +236,14 @@ class Services:
                 with urllib.request.urlopen(f"http://127.0.0.1:{LLM_PORT}/health", timeout=2) as r:
                     if r.status == 200:
                         self.llm_state = "ready"
+                        self._boot_end("ai", True)
                         return log("AI model ready")
             except Exception:
                 pass
             time.sleep(1)
         if p is self.llm:
             self.llm_state, self.llm_error = "error", "The AI engine stopped - see logs/ai-engine.log"
+            self._boot_end("ai", False)
 
     def _stop_model_locked(self) -> None:
         p, self.llm = self.llm, None
@@ -195,5 +267,5 @@ class Services:
             "model": {"state": self.llm_state, "error": self.llm_error, "current": self.current_size,
                       "available": {k: {"file": v.name, "gb": round(v.stat().st_size / 1e9, 1)} for k, v in self.models().items()}},
             "library": is_up(KIWIX_PORT), "routes": is_up(ROUTE_PORT), "data": self.L.services_json.is_file(),
-            "ram_gb": ram_gb(), "platform": self.plat,
+            "ram_gb": ram_gb(), "platform": self.plat, "startup": self.startup(),
         }

@@ -47,7 +47,7 @@ ctx = {
 
 ## Server endpoints a page may use (all already exist unless marked)
 
-`/api/status` · `/api/route?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=` · `/api/emergency` ·
+`/api/status` (includes `startup: {library|routes|ai: {state: starting|ready|failed, elapsed, expected, measured}}`, which drives the shell's **Starting up** panel; `measured` = the estimate is this drive's last real start time from `logs/startup.json`) · `/api/route?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=` · `/api/emergency` ·
 `/data/services.json` · `/kiwix/*` (search: `/kiwix/search?pattern=&books.filter.lang=`, suggest,
 article HTML) · `/llm/*` · `/api/update` · `/diagnostics` · **new:** `/api/cards` (cards agent),
 `/api/vault/*` (vault agent).

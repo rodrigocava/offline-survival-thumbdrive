@@ -128,6 +128,11 @@ that every change must follow into the short list in `CLAUDE.md`.
   ssh → cmd → PowerShell. Set `$ProgressPreference='SilentlyContinue'` to avoid CLIXML noise. Run `.bat` files with
   `< NUL` so their final `pause` doesn't hang. Forward the app port with `ssh -L` and drive the API from the Mac.
 
+## Starting from the USB stick (measured 2026-11-29, 64 GB USB 3 stick, exFAT)
+- kiwix-serve with 10 books (25 GB, incl. 19.7 GB Wikipedia maxi) takes **~3 min** before it answers on :8090; with one small book it is instant. Valhalla answers in ~30 s, the 9B model (5.7 GB) loads in ~2+ min.
+- Python itself also feels it: the first vault request takes ~2.5 s (importing `cryptography` from the stick).
+- So the app shows a **Starting up** panel. First-start estimates come from file sizes (library ≈ 20 s + 7 s/GB, AI ≈ 15 s + 20 s/GB); after that the real time from `logs/startup.json` (per model size for the AI).
+
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.
 

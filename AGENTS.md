@@ -46,7 +46,8 @@ Files on the drive (`<drive>/SurvivalDrive/`):
 | PC doesn't boot the stick | Legacy BIOS mode or USB not chosen | Use the PC's boot menu (F12/F11/Esc) and pick the USB **UEFI** entry. If needed, enable UEFI in the firmware. Mint works with Secure Boot. |
 | Mac says the `.command` can't be opened | Gatekeeper, first launch | Right-click `Start (Mac).command` → **Open** |
 | "Port 8765 is busy" | The app is already running | Open http://localhost:8765. Or close the other Terminal window. |
-| AI stays "loading" for ~2 min | The model loads from USB | Wait. A 9B model needs 16 GB RAM, so use the small model on 8 GB machines. |
+| AI stays "loading" for ~2 min, Library "Unavailable" for ~3 min after starting | Big files load straight from the USB stick (measured: 25 GB of books ≈ 3 min, 9B model ≈ 2 min) | Wait. The **Starting up** panel under the app header shows each one with an estimate; times are remembered in `logs/startup.json`, so later starts show this drive's real times. A 9B model needs 16 GB RAM, so use the small model on 8 GB machines. |
+| Startup panel shows ✕ "Didn't start" | The program exited | Check `logs/library.log`, `logs/routes.log` or `logs/ai-engine.log`, and the diagnostics |
 | Routes "down" | `routing/` not built yet, or the build failed | Check `.setup/setup.log` for `[routing]`. Run **Update** to rebuild. Building needs ~4 GB RAM on 8 GB machines. |
 | Intel Mac | Not supported (no routing engine for it) | Boot the drive's Linux, then run `start.sh` from the SURVIVAL partition |
 | Update says a new app version was installed | The app's own code was updated | Close the window and start the launcher again |

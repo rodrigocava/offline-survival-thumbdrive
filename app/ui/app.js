@@ -139,8 +139,41 @@ export function stateLabel(value) {
   return t({en:{up:'Ready',down:'Unavailable',loading:'Loading…'},pt:{up:'Pronto',down:'Indisponível',loading:'Carregando…'},es:{up:'Listo',down:'No disponible',loading:'Cargando…'}})[serviceState(value)];
 }
 function paintStatus(s) {
+  paintStartup(s);
   document.getElementById('kit-place').textContent=placeName(s?.config);
   document.getElementById('status-pills').innerHTML=[['AI',s?.model],['library',s?.library],['routes',s?.routes]].map(([id,value])=>`<span class="pill ${serviceState(value)}"><i aria-hidden="true"></i>${id==='AI'?t({en:'AI',pt:'IA',es:'IA'}):t(id==='library'?titles.library:{en:'Routes',pt:'Rotas',es:'Rutas'})}: ${stateLabel(value)}</span>`).join('');
+}
+// Startup panel: one bar per background program while it starts, from /api/status → startup
+// ({library|routes|ai: {state, elapsed, expected}}). Shown only if something was starting since the page opened.
+let startupSeen=false, startupHideAt=0, startupTimer=null;
+const mmss=s=>{s=Math.max(0,Math.round(s));return s<60?`${s}s`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+function paintStartup(s) {
+  const el=document.getElementById('startup'), boot=s?.startup||{};
+  const order=['library','routes','ai'].filter(k=>boot[k]);
+  const busy=order.some(k=>boot[k].state==='starting');
+  if(busy){startupSeen=true;startupHideAt=0;}
+  if(!startupSeen||!order.length){el.hidden=true;return;}
+  const failed=order.some(k=>boot[k].state==='failed');
+  if(!busy&&!failed&&!startupHideAt)startupHideAt=Date.now()+5000;
+  if(startupHideAt&&Date.now()>startupHideAt){el.hidden=true;startupSeen=false;clearInterval(startupTimer);startupTimer=null;return;}
+  const names={library:titles.library,routes:{en:'Routes',pt:'Rotas',es:'Rutas'},ai:{en:'AI assistant',pt:'Assistente de IA',es:'Asistente de IA'}};
+  const since=(Date.now()-statusAt)/1000, ready=order.filter(k=>boot[k].state==='ready').length;
+  const rows=order.map(k=>{
+    const b=boot[k], el2=b.state==='starting'?b.elapsed+since:b.elapsed, exp=Math.max(b.expected,1);
+    let pct, note;
+    if(b.state==='ready'){pct=100;note=t({en:`Ready in ${mmss(el2)}`,pt:`Pronto em ${mmss(el2)}`,es:`Listo en ${mmss(el2)}`});}
+    else if(b.state==='failed'){pct=100;note=t({en:"Didn't start – see 🩺 Drive › Diagnostics",pt:'Não iniciou – veja 🩺 Drive › Diagnóstico',es:'No se inició – ver 🩺 Drive › Diagnóstico'});}
+    else if(el2<exp){pct=Math.min(95,el2/exp*100);const left=exp-el2;note=t({en:`${mmss(el2)} · about ${mmss(left)} left`,pt:`${mmss(el2)} · faltam cerca de ${mmss(left)}`,es:`${mmss(el2)} · quedan unos ${mmss(left)}`});}
+    else {pct=95;note=b.measured?t({en:`${mmss(el2)} · taking longer than last time…`,pt:`${mmss(el2)} · demorando mais que da última vez…`,es:`${mmss(el2)} · tarda más que la última vez…`})
+                                  :t({en:`${mmss(el2)} · almost there…`,pt:`${mmss(el2)} · quase lá…`,es:`${mmss(el2)} · casi listo…`});}
+    return `<div class="boot-row ${b.state}"><span class="boot-name">${b.state==='ready'?'✓':b.state==='failed'?'✕':'⏳'} ${esc(t(names[k]))}</span><span class="boot-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="boot-note">${esc(note)}</span></div>`;
+  }).join('');
+  const head=busy?t({en:`Starting up from the drive… ${ready} of ${order.length} ready`,pt:`Iniciando a partir do pendrive… ${ready} de ${order.length} prontos`,es:`Iniciando desde la unidad… ${ready} de ${order.length} listos`})
+                 :failed?t({en:'Something didn\'t start',pt:'Algo não iniciou',es:'Algo no se inició'}):t({en:'Everything is ready',pt:'Tudo pronto',es:'Todo listo'});
+  const hint=busy?`<small>${esc(t({en:'Big files load straight from the USB stick. Pages that need them work as soon as they show ✓.',pt:'Arquivos grandes carregam direto do pendrive. As páginas que dependem deles funcionam assim que aparecer ✓.',es:'Los archivos grandes se cargan directo desde la unidad USB. Las páginas que los usan funcionan cuando aparece ✓.'}))}</small>`:'';
+  el.innerHTML=`<div class="boot-head"><strong>${esc(head)}</strong>${hint}</div>${rows}`;
+  el.hidden=false;
+  if(!startupTimer)startupTimer=setInterval(()=>paintStartup(statusValue),1000);
 }
 async function navigate() {
   const ticket=++routeId;
@@ -172,7 +205,8 @@ async function navigate() {
 }
 async function poll() {
   try {paintStatus(await status(true));} catch {paintStatus(null);}
-  setTimeout(poll,statusValue?.model?.state==='ready'?15000:3000);
+  const starting=Object.values(statusValue?.startup||{}).some(b=>b.state==='starting');
+  setTimeout(poll,starting?2000:statusValue?.model?.state==='ready'?15000:3000);
 }
 async function boot() {
   try {await status();} catch {}
