@@ -87,6 +87,7 @@ class Engine:
         self._tasks: list[Task] = []
         self._rows: list[dict] = []
         self._samples: dict[int, deque] = {}
+        self._job_samples: deque = deque()
         self._transferred: dict[int, int] = {}
         self._manifest: dict = {}
         self._fat32 = False
@@ -142,6 +143,7 @@ class Engine:
                                total=None if t.kind == "step" else (t.size or 0),
                                speed_bps=0, error=None) for t in tasks]
             self._samples, self._transferred = {}, {}
+            self._job_samples = deque()
             self._started = time.time()
             self._state = "running"
             self._cancel.clear()
@@ -167,6 +169,20 @@ class Engine:
         elapsed = now - max(samples[0][0], now - 5)
         return max(0, (self._transferred[index] - samples[0][1]) / elapsed) if elapsed > 0 else 0
 
+    ETA_WINDOW = 120.0   # seconds of history behind the time estimate
+
+    def _average_speed(self, now: float) -> float:
+        """Bytes/s over the last ETA_WINDOW seconds of the whole job. The 5 s per-file speed jumps with every
+        mirror hiccup; a 2-minute average gives an estimate that only moves when the real pace changes."""
+        transferred = sum(self._transferred.values())
+        samples = self._job_samples
+        if not samples or samples[-1][0] < now - 0.5:
+            samples.append((now, transferred))
+        while len(samples) > 2 and samples[1][0] <= now - self.ETA_WINDOW:
+            samples.popleft()
+        t0, b0 = samples[0]
+        return (transferred - b0) / (now - t0) if now - t0 >= 10 else 0.0
+
     def snapshot(self) -> dict:
         with self._lock:
             now = time.monotonic()
@@ -175,8 +191,9 @@ class Engine:
             size = sum(row["bytes"] for row in downloads)
             total = sum(row["total"] for row in downloads)
             speed = sum(row["speed_bps"] for row in downloads)
-            eta = ((max(0, total - size) / speed)
-                   if speed > 0 and all(row["total"] for row in downloads) else None)
+            pace = self._average_speed(now) or speed
+            eta = ((max(0, total - size) / pace)
+                   if pace > 0 and self._state == "running" and all(row["total"] for row in downloads) else None)
             return dict(state=self._state, kit=str(self.root), bytes=size, total=total,
                         speed_bps=speed, eta_s=eta, started=self._started, tasks=rows)
 
@@ -288,8 +305,13 @@ class Engine:
                     pending_count = len(pending)
                     step_busy = any(self._tasks[i].kind == "step" for i in active.values())
                     download_count = sum(self._tasks[i].kind != "step" for i in active.values())
-                    first_step = next((i for i in sorted(pending) if self._tasks[i].kind == "step"), None)
-                    for i in sorted(pending):
+                    # Steps (one at a time, any that is ready, in list order) before downloads; downloads
+                    # smallest first, so maps/apps/Python/AI land early and the builds can run while the big
+                    # Wikipedia file is still coming.
+                    def order(i):
+                        t = self._tasks[i]
+                        return (0, i) if t.kind == "step" else (1, t.size or 0, i)
+                    for i in sorted(pending, key=order):
                         task = self._tasks[i]
                         failed = next((dep for dep in task.after
                                        if dep in ids and self._rows[ids[dep]]["state"] == "error"), None)
@@ -302,7 +324,7 @@ class Engine:
                         if not all(self._rows[ids[dep]]["state"] in {"done", "skipped"} for dep in task.after):
                             continue
                         if task.kind == "step":
-                            if step_busy or i != first_step:
+                            if step_busy:
                                 continue
                             pool, step_busy = steps, True
                         else:

@@ -311,6 +311,8 @@ def test_replaces_protects_dest_ancestors_and_symlinks(tmp_path, http_files, mon
 
 
 def test_parallel_downloads_and_serial_steps(tmp_path, http_files):
+    """Steps run one at a time, but a ready step doesn't wait behind one whose downloads are still
+    coming (routing must not wait for the Linux ISO)."""
     first, second = http_files(gate=True), http_files(gate=True)
     step_entered, step_release = threading.Event(), threading.Event()
     order = []
@@ -333,14 +335,18 @@ def test_parallel_downloads_and_serial_steps(tmp_path, http_files):
     engine.start(tasks)
     try:
         assert first.entered.wait(1) and second.entered.wait(1)
-        assert not third.entered.is_set() and not order
+        deadline = time.monotonic() + 1
+        while order != ["second"] and time.monotonic() < deadline:
+            time.sleep(0.01)
+        assert order == ["second"]                 # ready step ran while a and b download
+        assert not third.entered.is_set()          # both download slots are busy
         with pytest.raises(RuntimeError, match="already running"):
             engine.start([])
         assert not engine.wait(0.01)
         first.release.set()
         second.release.set()
-        assert step_entered.wait(1)
-        assert order == ["first"] and not third.entered.is_set()
+        assert step_entered.wait(1) and third.entered.wait(1)
+        assert order == ["second", "first"]
         step_release.set()
         assert engine.wait(2)
     finally:
@@ -349,11 +355,34 @@ def test_parallel_downloads_and_serial_steps(tmp_path, http_files):
         step_release.set()
         engine.cancel()
         engine.wait(2)
-    assert order == ["first", "second"]
     snapshot = engine.snapshot()
     assert snapshot["state"] == "done"
     assert all(row["total"] is None for row in snapshot["tasks"] if row["id"].startswith("build"))
     assert set(json.loads((tmp_path / ".setup/manifest.json").read_text())) == {t.id for t in tasks}
+
+
+def test_smaller_downloads_start_first(tmp_path, http_files):
+    big, small = http_files(b"B" * 5000), http_files(b"s" * 10)
+    started = []
+    engine = Engine(tmp_path, workers=1, retry_delay=0.001)
+    orig = engine._execute
+
+    def spy(i):
+        started.append(engine._tasks[i].id)
+        return orig(i)
+    engine._execute = spy
+    engine.start([file_task(big, id="wikipedia", dest="w", size=5000), file_task(small, id="map", dest="m", size=10)])
+    assert engine.wait(3)
+    assert started == ["map", "wikipedia"]
+
+
+def test_eta_uses_the_recent_average_not_the_last_seconds(tmp_path):
+    engine = Engine(tmp_path)
+    engine._transferred = {0: 0}
+    t = 1000.0
+    engine._average_speed(t)                      # baseline sample
+    engine._transferred[0] = 120 * 1_000_000      # 120 MB over 120 s → 1 MB/s
+    assert engine._average_speed(t + 120) == pytest.approx(1_000_000)
 
 
 @pytest.mark.parametrize("workers", [1, 2])
