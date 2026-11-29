@@ -1,0 +1,56 @@
+# Survival Drive
+
+An offline emergency kit on a USB drive, for your own city. It includes:
+- maps with walking, bike and car directions;
+- a directory of hospitals, pharmacies, police, shelters and drinking water;
+- local emergency numbers;
+- offline Wikipedia and survival manuals;
+- a small offline AI assistant;
+- printable emergency cards;
+- optionally, a bootable Linux.
+
+Once the drive is ready, **everything works without internet** on Apple Silicon Macs, Windows and Linux.
+
+## Set up a drive
+
+You need internet and a USB drive (64 GB recommended, formatted exFAT). Run one line:
+
+**macOS (Apple Silicon) / Linux**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.sh | sh
+```
+
+**Windows (PowerShell)**
+
+```powershell
+irm https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.ps1 | iex
+```
+
+A page opens in your browser (http://localhost:8765/setup):
+1. Type your city.
+2. Pick what to download. Sizes are shown, and there are presets for 32 / 64 / 128 GB drives.
+3. Choose the drive.
+4. Press Start.
+
+Nothing is installed on your computer: the setup keeps its own Python in a cache folder
+(`~/.cache/survival-drive`, or `%LOCALAPPDATA%\survival-drive` on Windows).
+
+## Use it, with no internet
+
+1. Plug in the drive and open its `SurvivalDrive` folder.
+2. Double-click the launcher for your system:
+   - Mac: `Start (Mac).command`. The first time, right-click it and choose Open.
+   - Windows: `Start (Windows).bat`.
+   - Linux: `start.sh`.
+3. Your browser opens at http://localhost:8765.
+
+The drive carries its own Python for every system. Every ~6 months, with internet, use
+**Update everything** to get fresh maps and articles.
+
+## Status
+
+Work in progress. [ROADMAP.md](ROADMAP.md) lists what works and what's next.
+- **Developers:** see [QUICK_START.md](QUICK_START.md), plus [LEARNINGS.md](LEARNINGS.md) for the gotchas.
+- **Data sources:** maps © OpenStreetMap contributors (Geofabrik extracts), routing by Valhalla,
+  library by Kiwix, AI by llama.cpp + Qwen, Python by python-build-standalone.

@@ -37,12 +37,12 @@ conflict. Then run the new app from this repo with `--root /Volumes/Documentos/S
 
 ## Publishing the one-liner
 
-1. Push this repo to a public host (e.g. GitHub).
-2. In `bootstrap.sh` and `bootstrap.ps1`, replace `__APP_ARCHIVE_URL__` with the release archive URL
-   (e.g. `https://github.com/<owner>/<repo>/archive/refs/tags/vYYYY.MM.DD.tar.gz`).
-3. The one-liners become:
-   - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/bootstrap.sh | sh`
-   - Windows: `irm https://raw.githubusercontent.com/<owner>/<repo>/main/bootstrap.ps1 | iex`
+The repo is public at https://github.com/rodrigocava/offline-survival-thumbdrive. The bootstrap scripts
+download the app from `main` (`archive/refs/heads/main.tar.gz`), so **whatever is on `main` is what new
+users get**: run the tests before pushing.
+- macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.sh | sh`
+- Windows: `irm https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.ps1 | iex`
+- `SURVIVAL_APP_URL` overrides the archive, e.g. a tagged release `archive/refs/tags/vYYYY.MM.DD.tar.gz`.
 4. Bumping the bootstrap's Python: update `PBS_TAG`, `PY_VERSION` and the four sha256 values. Take them
    from the GitHub release assets' `digest` field. The drive's runtimes are resolved live (newest 3.13
    build) by `survival/sources.py`.

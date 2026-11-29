@@ -1,7 +1,8 @@
 #!/bin/sh
 # Survival Drive – setup bootstrap for macOS (Apple Silicon) and Linux.
 #
-#   curl -fsSL <url-of-this-file> | sh          (or, from a checkout:  sh bootstrap.sh)
+#   curl -fsSL https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.sh | sh
+#   (or, from a checkout:  sh bootstrap.sh)
 #
 # Downloads a private Python (python-build-standalone, checksum-pinned) and the app into
 # ~/.cache/survival-drive, then opens the setup wizard at http://localhost:8765/setup.
@@ -10,7 +11,7 @@ set -eu
 
 # Where the app's source archive comes from when this script isn't run from a checkout.
 # Set at release time (see DEPLOY.md); SURVIVAL_APP_URL overrides it.
-APP_URL="${SURVIVAL_APP_URL:-__APP_ARCHIVE_URL__}"
+APP_URL="${SURVIVAL_APP_URL:-https://github.com/rodrigocava/offline-survival-thumbdrive/archive/refs/heads/main.tar.gz}"
 
 PBS_TAG=20261124
 PY_VERSION=3.13.18

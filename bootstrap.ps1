@@ -1,6 +1,7 @@
 # Survival Drive – setup bootstrap for Windows (x64).
 #
-#   irm <url-of-this-file> | iex          (or, from a checkout:  powershell -ExecutionPolicy Bypass -File bootstrap.ps1)
+#   irm https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.ps1 | iex
+#   (or, from a checkout:  powershell -ExecutionPolicy Bypass -File bootstrap.ps1)
 #
 # Downloads a private Python (python-build-standalone, checksum-pinned) and the app into
 # %LOCALAPPDATA%\survival-drive, then opens the setup wizard at http://localhost:8765/setup.
@@ -10,7 +11,7 @@ $ProgressPreference = 'SilentlyContinue'   # Invoke-WebRequest is very slow with
 
 # Where the app's source archive comes from when this script isn't run from a checkout.
 # Set at release time (see DEPLOY.md); $env:SURVIVAL_APP_URL overrides it.
-$AppUrl = if ($env:SURVIVAL_APP_URL) { $env:SURVIVAL_APP_URL } else { '__APP_ARCHIVE_URL__' }
+$AppUrl = if ($env:SURVIVAL_APP_URL) { $env:SURVIVAL_APP_URL } else { 'https://github.com/rodrigocava/offline-survival-thumbdrive/archive/refs/heads/main.tar.gz' }
 
 $PbsTag = '20261124'
 $PyVersion = '3.13.18'
