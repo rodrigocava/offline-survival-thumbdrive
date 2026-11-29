@@ -149,6 +149,7 @@ class Engine:
             self._cancel.clear()
             self._thread = threading.Thread(target=self._work, name="setup", daemon=True)
             self._thread.start()
+        self.log(f"Job started: {len(tasks)} tasks")
 
     def cancel(self) -> None:
         self._cancel.set()
@@ -200,6 +201,20 @@ class Engine:
     def _update(self, index: int, **values):
         with self._lock:
             self._rows[index].update(values)
+        if values.get("state") == "error" and values.get("error"):
+            self.log(f"[{self._rows[index]['id']}] ERROR {values['error']}")
+
+    def log(self, line: str) -> None:
+        """Append to <kit>/.setup/setup.log – what diagnostics and helpers (people or AI agents) read."""
+        try:
+            path = self._path(".setup/setup.log")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if path.exists() and path.stat().st_size > 2_000_000:      # keep it small: start over at 2 MB
+                os.replace(path, path.with_suffix(".log.1"))
+            with path.open("a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + line.replace("\n", " ") + "\n")
+        except (OSError, ValueError):   # ValueError: _path refused an unsafe (symlinked) location
+            pass
 
     def _atomic_json(self, relative: str, value):
         target = self._path(relative)
@@ -276,6 +291,7 @@ class Engine:
                 self._state = ("cancelled" if self._cancel.is_set() else
                                "error" if any(r["state"] == "error" for r in self._rows) else "done")
         finally:
+            self.log(f"Job finished: {self._state}")
             try:
                 self._persist()
             except (OSError, ValueError) as exc:
@@ -367,6 +383,8 @@ class Engine:
 
                 def log(message: str):
                     self._check_cancel()
+                    self._update(index, message=str(message)[:300])   # shown under the task on the page
+                    self.log(f"[{task.id}] {message}")
 
                 task.run(log)
                 self._check_cancel()

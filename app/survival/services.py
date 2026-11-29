@@ -25,8 +25,18 @@ def is_up(port: int) -> bool:
         return False
 
 
+LOG_FILE: Path | None = None   # set by app.py: <kit>/logs/app.log, or the setup cache when there is no kit yet
+
+
 def log(msg: str) -> None:
     print(time.strftime("%H:%M:%S"), " ", msg, flush=True)
+    if LOG_FILE:
+        try:
+            LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
+            with LOG_FILE.open("a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\n")
+        except OSError:
+            pass
 
 
 class Services:

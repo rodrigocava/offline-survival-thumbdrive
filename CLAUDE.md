@@ -27,6 +27,7 @@ moves, update ROADMAP.md.
 | `app/survival/erase.py` | Opt-in "Erase and format", optionally bootable: exFAT kit partition first plus a 5 GB FAT32 `LINUXBOOT` holding the unpacked Linux Mint ISO (UEFI boot). Also detects boot partitions and unpacks the ISO. macOS `diskutil`, Windows Storage cmdlets via UAC, Linux: instructions only. |
 | `app/ui/setup.html` | Setup wizard page (EN/PT/ES) at `/setup`; `tools/mock_setup_server.py` serves it with canned data |
 | `pipeline/services.py` | Generic services.json builder (any country, bbox-filtered) |
+| `app/survival/diagnostics.py` · `AGENTS.md` | Diagnostics text (`/diagnostics`, `app.py status`, Copy diagnostics / 🩺 buttons) and the guide for AI agents helping a person. Keep AGENTS.md's problem table in sync with new failure modes. |
 | `bootstrap.sh` · `bootstrap.ps1` | One-liner setup: checksum-pinned CPython 3.13 + packages in a user cache, then `/setup` |
 | `app/ui/index.html` | Single-file assistant page (vanilla JS, PT/EN, prompt-based tool loop with `<tool>{json}</tool>`) |
 | `pipeline/build_routing.py` | PBF → `routing/valhalla.json` + `routing/tiles/` |

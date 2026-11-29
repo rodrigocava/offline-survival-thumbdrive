@@ -67,6 +67,15 @@ The drive carries its own Python for every system. Every ~6 months, with interne
 - **Only what's needed goes on the drive.** It uses trimmed builds of Python, about 150–300 MB per
   system, and no Java.
 
+## Getting help
+
+If something goes wrong:
+1. Click **Copy diagnostics** on the setup page, or **🩺** in the app.
+2. Paste the text into an AI assistant (Claude, ChatGPT…) or open a GitHub issue with it.
+
+The diagnostics describe the drive, the downloads and the recent logs, with no personal files.
+[AGENTS.md](AGENTS.md) tells AI agents how to check on a drive and fix common problems.
+
 ## Status
 
 Work in progress. [ROADMAP.md](ROADMAP.md) lists what works and what's next.

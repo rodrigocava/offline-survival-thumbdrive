@@ -71,6 +71,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_emergency(urllib.parse.parse_qs(u.query))
             if path == "/data/services.json":
                 return self.file(self.svc.L.services_json)
+            if path in ("/diagnostics", "/api/diagnostics"):
+                from . import diagnostics
+                data = diagnostics.collect(self.svc.L, _setup, self.svc)
+                text = diagnostics.render(data)
+                if path == "/diagnostics":
+                    return self.text(200, text)
+                return self.json(200, {"text": text, "data": json.loads(diagnostics._redact(json.dumps(data)))})
             if path.startswith("/api/setup/") or path == "/api/update":
                 return self.api_setup(path, urllib.parse.parse_qs(u.query))
             if path == "/setup" or (path == "/" and not self.is_kit()):
@@ -289,6 +296,16 @@ class Handler(BaseHTTPRequestHandler):
             return json.loads(self.rfile.read(n) or b"{}") if n else {}
         except ValueError:
             return {}
+
+    def text(self, code: int, body: str):
+        b = body.encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(b)
 
     def json(self, code: int, obj):
         b = json.dumps(obj, ensure_ascii=False).encode()

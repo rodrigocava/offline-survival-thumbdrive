@@ -1,0 +1,74 @@
+# AGENTS.md – helping someone with their Survival Drive
+
+This guide is for AI agents and assistants (Claude, ChatGPT, Codex, …) helping a person **set up,
+check or fix** a Survival Drive. If you're changing the code itself, read [CLAUDE.md](CLAUDE.md) first.
+
+## 1. Find out what's going on
+
+Start with the diagnostics. They describe the system, the drive, the setup/update job, the services and
+the recent logs, and they contain no personal files.
+
+| How | When |
+|---|---|
+| The person clicks **Copy diagnostics** (setup page) or **🩺** (app header) and pastes it to you | Always works; no tools needed |
+| `GET http://localhost:8765/diagnostics` (text) or `/api/diagnostics` (JSON) | The app is running on this computer |
+| `python app/app.py status` (from the kit or the repo) | In a terminal. It asks a running app first, otherwise reads the kit's files |
+
+Other read-only endpoints (all on `127.0.0.1:8765`):
+
+| Endpoint | Shows |
+|---|---|
+| `/api/setup/progress` | The download/build job: `state`, bytes, ETA, one row per task with `state`, `error` and `message` |
+| `/api/status` | Services (AI model state, library, routes), platform, RAM, `config`, `app_version` |
+| `/api/setup/drives` | Mounted drives: free space, file system, removable or not |
+
+Files on the drive (`<drive>/SurvivalDrive/`):
+
+| File | What it is |
+|---|---|
+| `config.json` | What was chosen: place, country, language, selected items. Update re-runs these choices. |
+| `.setup/progress.json` | Last saved job state (written every 2 s) |
+| `.setup/setup.log` | Job start/end, build-step messages, every task error |
+| `.setup/manifest.json` | Installed versions; used to skip files that are already current |
+| `logs/app.log`, `logs/ai-engine.log`, `logs/library.log`, `logs/routes.log` | The app and its background programs |
+| `*.part` | Partial downloads, kept so Resume continues where it stopped |
+
+## 2. Common problems
+
+| Symptom | Likely cause | What to do |
+|---|---|---|
+| A download "Needs attention": *timed out*, *connection reset*, HTTP 5xx | Slow or flaky mirror | Press **Resume** on the progress page. Finished files are skipped and partial ones continue. Repeat if needed. |
+| HTTP 429 *Too Many Requests* (Kiwix) | download.kiwix.org rate-limits | Wait a few minutes, then Resume. Planning retries by itself. |
+| "Not enough space" | Contents bigger than the drive | Go back to Contents: pick Wikipedia *without images* or *short*, or a smaller AI model. Or use a bigger drive. |
+| "FAT32 can't hold files over 4 GB" | Drive formatted FAT32 | Use the drive step's **Erase this drive…** (exFAT). Ask the person first: it erases everything. |
+| "Linux will be saved… can't start from it" / Next is blocked | Linux chosen, drive not bootable | **Erase this drive…** → **Also make it bootable**, or **Don't include Linux** |
+| PC doesn't boot the stick | Legacy BIOS mode or USB not chosen | Use the PC's boot menu (F12/F11/Esc) and pick the USB **UEFI** entry. If needed, enable UEFI in the firmware. Mint works with Secure Boot. |
+| Mac says the `.command` can't be opened | Gatekeeper, first launch | Right-click `Start (Mac).command` → **Open** |
+| "Port 8765 is busy" | The app is already running | Open http://localhost:8765. Or close the other Terminal window. |
+| AI stays "loading" for ~2 min | The model loads from USB | Wait. A 9B model needs 16 GB RAM, so use the small model on 8 GB machines. |
+| Routes "down" | `routing/` not built yet, or the build failed | Check `.setup/setup.log` for `[routing]`. Run **Update** to rebuild. Building needs ~4 GB RAM on 8 GB machines. |
+| Intel Mac | Not supported (no routing engine for it) | Boot the drive's Linux, then run `start.sh` from the SURVIVAL partition |
+| Update says a new app version was installed | The app's own code was updated | Close the window and start the launcher again |
+
+## 3. Actions you may take, and the ones that need a yes
+
+You can do these on the person's request:
+- Read everything above.
+- `POST /api/setup/cancel`: stops the job (partial files are kept).
+- `POST /api/update`: re-runs the drive's choices with the newest versions. It needs internet and stops the services while it runs.
+- Resuming a stopped setup: tell the person to press **Resume** on http://localhost:8765/setup. That page holds the choices.
+
+These need the person's **explicit yes**, every time:
+- **Erasing or formatting a drive.** This includes `POST /api/setup/erase`. Say which drive and that everything on it will be gone.
+- **Deleting anything on the drive.** Includes `*.part` files: they are resume points.
+- Anything outside the `SurvivalDrive/` folder. People keep personal files on the same drive. The only exception the app itself makes is its own `LINUXBOOT` partition (it has a `.survival-boot` file).
+
+Never:
+- Upload or copy the person's personal files.
+- Put their location or diagnostics anywhere they didn't ask for.
+
+## 4. More
+- [README.md](README.md): what the kit is and how to use it.
+- [QUICK_START.md](QUICK_START.md): running it from the repo.
+- [LEARNINGS.md](LEARNINGS.md): measured numbers and platform gotchas.
+- [docs/setup-api.md](docs/setup-api.md): the setup API in full.

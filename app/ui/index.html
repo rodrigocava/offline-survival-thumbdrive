@@ -85,6 +85,7 @@
     <span class="pill" id="p-lib"><i></i><span></span></span>
     <span class="pill" id="p-routes"><i></i><span></span></span>
   </div>
+  <button class="icon-btn" id="btn-diag" title="Copy diagnostics for an AI assistant or a GitHub issue">🩺</button>
   <button class="icon-btn" id="btn-update"></button>
   <button class="icon-btn" id="btn-new"></button>
   <button class="icon-btn" id="btn-settings">⚙︎</button>
@@ -672,6 +673,13 @@ $("send").onclick = () => (S.busy ? S.abort?.abort() : send());
 $("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.busy) send(); } });
 $("input").addEventListener("input", autosize);
 $("btn-new").onclick = newChat;
+// Diagnostics: one text block (drive, downloads, services, recent logs) to paste into an AI assistant.
+$("btn-diag").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(await (await fetch("/diagnostics", { cache: "no-store" })).text());
+    alert(S.lang === "pt" ? "Diagnóstico copiado – cole em um assistente de IA ou numa issue do GitHub." : "Diagnostics copied – paste them into an AI assistant or a GitHub issue.");
+  } catch (_) { window.open("/diagnostics", "_blank"); }
+};
 // Update everything: re-plans from the drive's config.json (needs internet); /setup shows the progress.
 $("btn-update").onclick = async () => {
   if (!confirm(L().updateConfirm)) return;

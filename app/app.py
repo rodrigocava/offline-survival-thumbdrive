@@ -6,6 +6,10 @@
     --model SIZE    small | medium (default: by RAM)
     --no-start      only serve the page + proxy (testing with mock backends)
     --no-browser    don't open the browser
+
+    python app/app.py status [--root DIR] [--port N]
+                    print diagnostics: from the running app if there is one (live progress),
+                    else read straight from the kit folder. Paste it into an AI assistant for help.
 """
 from __future__ import annotations
 
@@ -23,7 +27,38 @@ from survival.server import UI_PORT, make_server  # noqa: E402
 from survival.services import LLM_PORT, Services, is_up, log  # noqa: E402
 
 
+def status(argv) -> int:
+    ap = argparse.ArgumentParser(prog="app.py status")
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    ap.add_argument("--port", type=int, default=UI_PORT)
+    a = ap.parse_args(argv)
+    import urllib.request
+    try:   # a running app knows the live job
+        with urllib.request.urlopen(f"http://127.0.0.1:{a.port}/diagnostics", timeout=5) as r:
+            sys.stdout.write(r.read().decode("utf-8"))
+            return 0
+    except OSError:
+        pass
+    root = a.root.resolve()
+    if not (root / "config.json").is_file():
+        # Not a kit: ask a running (older) app which drive it is working on, and read that kit's files.
+        try:
+            import json
+            with urllib.request.urlopen(f"http://127.0.0.1:{a.port}/api/setup/progress", timeout=5) as r:
+                kit = json.load(r).get("kit")
+            if kit:
+                root = Path(kit)
+        except (OSError, ValueError):
+            pass
+    from survival import diagnostics
+    sys.stdout.write(diagnostics.render(diagnostics.collect(Layout(root))))
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["status"]:
+        return status(argv[1:])
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--port", type=int, default=UI_PORT)
@@ -33,6 +68,10 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
 
     L = Layout(a.root.resolve())
+    # Log file for helpers/diagnostics: the kit's logs/ when this is a kit, else the setup cache.
+    from survival import services as svcmod
+    from survival.setup import cache_dir
+    svcmod.LOG_FILE = (L.logs if (L.root / "config.json").is_file() else cache_dir()) / "app.log"
     svc = Services(L)
     try:
         srv = make_server(svc, a.port)
