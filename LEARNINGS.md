@@ -89,6 +89,28 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **Windows locks a running `python.exe` and its DLLs.** When Update runs on the drive's own Windows
   Python, that platform's runtime download is skipped; its packages are still refreshed.
 
+## Windows (tested on Windows 11 pt-BR, 2026-11-29)
+- **Text files are written in cp1252 by default**: `write_text()` without `encoding="utf-8"` crashed on "→" in
+  the launchers. Always pass the encoding.
+- **Case-insensitive file systems:** NTFS, exFAT and APFS can't hold Linux Python's `share/terminfo/p/p4` and `P/P4`
+  side by side, so the archive had "duplicate entries". Runtime tasks exclude `*/share/terminfo/*` (2,871 files Python
+  doesn't need).
+- **Open files can't be deleted:** osmium's `sparse_file_array` location file stays open until the processor and
+  the last object are garbage-collected, so temp cleanup failed with WinError 32. Drop the references, `gc.collect()`,
+  and use `TemporaryDirectory(ignore_cleanup_errors=True)`.
+- **A running `python.exe` is locked:** Update skips re-downloading the runtime it runs on, and that platform's
+  packages step must then not depend on the skipped download. Replacing `app\` itself under the running process
+  works, since Python doesn't keep `.py` files open.
+- **Drives:** `drives.list_drives()` reports C: and a second internal disk as NTFS, not removable. That's correct; the
+  wizard warns about the system disk.
+- **Bundled Python size:** all four runtimes plus packages take 1.09 GB on NTFS (Linux builds are the biggest).
+- **Localized group names:** on non-English Windows, "Administrators" is "Administradores", so
+  `icacls … /grant Administrators:F` fails. Use the well-known SIDs: `*S-1-5-32-544` (Administrators) and
+  `*S-1-5-18` (SYSTEM).
+- **Testing over SSH:** send PowerShell scripts with `-EncodedCommand` (UTF-16LE base64) to avoid quoting through
+  ssh → cmd → PowerShell. Set `$ProgressPreference='SilentlyContinue'` to avoid CLIXML noise. Run `.bat` files with
+  `< NUL` so their final `pause` doesn't hang. Forward the app port with `ssh -L` and drive the API from the Mac.
+
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.
 

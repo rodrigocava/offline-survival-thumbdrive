@@ -1,6 +1,6 @@
 # Quick start
 
-> **Status (2026-11-29):** setup works end to end. The bootstrap gets its own Python, and the drive
+> **Status (2026-11-29):** setup works end to end, tested on macOS and Windows 11. The bootstrap gets its own Python, and the drive
 > gets a portable Python for every platform. See [ROADMAP.md](ROADMAP.md).
 
 ## Set up a drive (wizard)
