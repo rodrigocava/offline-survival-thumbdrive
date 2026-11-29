@@ -394,7 +394,12 @@ class Engine:
             self._samples[index] = deque([(time.monotonic(), 0)])
             self._transferred[index] = 0
         total = task.size
-        for attempt in range(6):  # One attempt, then five retries: 1, 2, 4, 8, 16.
+        # Retries only count when an attempt made no progress: a slow mirror that stalls every few hundred MB
+        # (kernel.org → Brazil, Linux Mint ISO) must keep resuming, while a dead link still fails after
+        # one attempt plus five retries (1, 2, 4, 8, 16 × retry_delay).
+        failures = 0
+        while True:
+            received = 0
             self._check_cancel()
             part = self._path(relative)
             offset = part.stat().st_size if part.exists() else 0
@@ -452,9 +457,10 @@ class Engine:
                 self._update(index, total=offset + received)
                 return
             except (OSError, urllib.error.URLError, http.client.HTTPException):
-                if attempt == 5:
+                failures = 0 if received > 0 else failures + 1
+                if failures > 5:
                     raise
-                if self._cancel.wait(self.retry_delay * 2**attempt):
+                if self._cancel.wait(self.retry_delay * 2**max(0, failures - 1)):
                     raise _Cancelled()
 
     def _verify(self, index: int, part: Path) -> tuple[int, str]:

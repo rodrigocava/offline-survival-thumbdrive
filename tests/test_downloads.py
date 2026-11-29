@@ -654,3 +654,12 @@ def test_archive_exclude_skips_case_colliding_members(tmp_path, http_files):
     assert execute(tmp_path, [task]).snapshot()["state"] == "done"
     root = tmp_path / "runtime/linux-x64"
     assert (root / "bin/python3").is_file() and not (root / "share").exists()
+
+
+def test_stalling_mirror_keeps_resuming_while_it_makes_progress(tmp_path, http_files):
+    # Cut the connection 8 times (more than the 5 retries), each time after sending a chunk.
+    body = b"x" * (CHUNK_SIZE * 12)
+    remote = http_files(body, truncate=8)
+    engine = execute(tmp_path, [file_task(remote, sha256=hashlib.sha256(body).hexdigest())])
+    assert engine.snapshot()["state"] == "done", engine.snapshot()
+    assert (tmp_path / "library/new.zim").read_bytes() == body
