@@ -85,6 +85,7 @@
     <span class="pill" id="p-lib"><i></i><span></span></span>
     <span class="pill" id="p-routes"><i></i><span></span></span>
   </div>
+  <button class="icon-btn" id="btn-update"></button>
   <button class="icon-btn" id="btn-new"></button>
   <button class="icon-btn" id="btn-settings">⚙︎</button>
 </header>
@@ -121,6 +122,7 @@ const T = {
     welcomeSub: "Funciona sem internet. Pesquisa na biblioteca, encontra serviços e traça rotas.",
     placeholder: "Pergunte qualquer coisa…  (Enter envia, Shift+Enter quebra linha)",
     send: "Enviar", stop: "Parar", newChat: "Nova conversa",
+    update: "Atualizar", updateConfirm: "Atualizar tudo agora? Precisa de internet. Mapas, biblioteca, IA e o próprio app são baixados de novo onde houver versão mais nova; os serviços param durante a atualização.",
     note: "A IA offline pode errar. Em emergência ligue 192 / 193 / 190. Confira doses e endereços.",
     model: "IA", library: "Biblioteca", routes: "Rotas",
     st: { ready: "pronta", loading: "carregando…", starting: "iniciando…", missing: "não instalada", error: "erro", up: "ok", down: "desligada" },
@@ -152,6 +154,7 @@ const T = {
     welcomeSub: "Works without internet. Searches the library, finds services and plans routes.",
     placeholder: "Ask anything…  (Enter sends, Shift+Enter for a new line)",
     send: "Send", stop: "Stop", newChat: "New chat",
+    update: "Update", updateConfirm: "Update everything now? This needs internet. Maps, library, AI and the app itself are downloaded again where a newer version exists; the services stop while it runs.",
     note: "Offline AI can be wrong. In an emergency call 192 / 193 / 190. Double-check doses and addresses.",
     model: "AI", library: "Library", routes: "Routes",
     st: { ready: "ready", loading: "loading…", starting: "starting…", missing: "not installed", error: "error", up: "ok", down: "off" },
@@ -624,7 +627,7 @@ function applyLang() {
   document.documentElement.lang = S.lang === "pt" ? "pt-BR" : "en";
   document.title = l.title;
   $("title").textContent = l.title; $("sos").innerHTML = l.sos; $("note").textContent = l.note;
-  $("input").placeholder = l.placeholder; $("btn-new").textContent = l.newChat; $("btn-settings").title = l.settings;
+  $("input").placeholder = l.placeholder; $("btn-new").textContent = l.newChat; $("btn-update").textContent = "⟳ " + l.update; $("btn-settings").title = l.settings;
   $("s-title").textContent = l.settings; $("s-lang").textContent = l.lang; $("s-home").textContent = l.home;
   $("s-home-help").textContent = l.homeHelp; $("s-model").textContent = l.modelLabel; $("s-model-help").textContent = l.modelHelp;
   $("s-think").textContent = l.think;
@@ -669,6 +672,14 @@ $("send").onclick = () => (S.busy ? S.abort?.abort() : send());
 $("input").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.busy) send(); } });
 $("input").addEventListener("input", autosize);
 $("btn-new").onclick = newChat;
+// Update everything: re-plans from the drive's config.json (needs internet); /setup shows the progress.
+$("btn-update").onclick = async () => {
+  if (!confirm(L().updateConfirm)) return;
+  const r = await fetch("/api/update", { method: "POST" });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return alert(j.error || "Update failed");
+  location.href = "/setup";
+};
 $("btn-settings").onclick = openSettings;
 $("settings").addEventListener("close", closeSettings);
 applyLang();

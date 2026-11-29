@@ -205,6 +205,24 @@ def linux_mint_iso(edition: str = "cinnamon") -> dict | None:
             "replaces": ["linux/linuxmint-*.iso"]}
 
 
+# ---------------------------------------------------------------------- the app itself
+APP_REPO = "rodrigocava/offline-survival-thumbdrive"
+APP_BRANCH = "main"
+
+
+def app_source() -> dict:
+    """The newest app code: the `main` commit's archive, pinned by its SHA (so an unchanged main is
+    skipped by the download manifest). SURVIVAL_APP_URL overrides it (tests / tagged releases)."""
+    override = os.environ.get("SURVIVAL_APP_URL")
+    if override:
+        url, version = override, override
+    else:
+        sha = net.get_json(f"https://api.github.com/repos/{APP_REPO}/commits/{APP_BRANCH}")["sha"]
+        url, version = f"https://github.com/{APP_REPO}/archive/{sha}.tar.gz", sha
+    return {"id": "app-source", "title": "Newest app version", "kind": "archive", "url": url,
+            "dest": ".app-source", "size": None, "version": version, "pick": "app/app.py"}
+
+
 # ---------------------------------------------------------------------- portable Python
 PYTHON_MINOR = "3.13"
 # python-build-standalone target triple and the pip platform tag for its wheels.

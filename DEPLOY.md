@@ -39,7 +39,7 @@ conflict. Then run the new app from this repo with `--root /Volumes/Documentos/S
 
 The repo is public at https://github.com/rodrigocava/offline-survival-thumbdrive. The bootstrap scripts
 download the app from `main` (`archive/refs/heads/main.tar.gz`), so **whatever is on `main` is what new
-users get**: run the tests before pushing.
+users get**, and every drive's **Update** button installs it too: run the tests before pushing.
 - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.sh | sh`
 - Windows: `irm https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/main/bootstrap.ps1 | iex`
 - `SURVIVAL_APP_URL` overrides the archive, e.g. a tagged release `archive/refs/tags/vYYYY.MM.DD.tar.gz`.

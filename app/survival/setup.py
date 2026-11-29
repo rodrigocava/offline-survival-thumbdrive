@@ -10,6 +10,7 @@ services.json) run in a local cache folder and are then copied onto the drive.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import shutil
@@ -59,6 +60,7 @@ def _replace_dir(src: Path, dest: Path) -> None:
 class Setup:
     def __init__(self) -> None:
         self.runtimes: list[dict] = []
+        self.app_updated = False
         self.engine: Engine | None = None
         self.kit: Path | None = None
         self.items: dict[str, dict] = {}      # id → item (from the last plan)
@@ -258,9 +260,18 @@ class Setup:
                             "locale": f"{lang or p['lang']}-{p['country']}", "bbox": p["region"]["bbox"],
                             "region": {k: p["region"][k] for k in ("extract", "extract_id")},
                             "selected": sorted(i["id"] for i in sel), "updated": time.strftime("%Y-%m-%d")})
-            downloads = [d for i in sel for d in i["downloads"]] + list(self.runtimes)
+            runtimes = list(self.runtimes)
+            running_rt = _running_runtime(kit)
+            if WINDOWS and running_rt:
+                # Windows locks the running python.exe/DLLs: keep this platform's Python as it is
+                # (its packages are still refreshed); it gets replaced by the next update run elsewhere.
+                runtimes = [r for r in runtimes if r["plat"] != running_rt]
+            downloads = [d for i in sel for d in i["downloads"]] + runtimes
+            from_kit = REPO_DIR.resolve() == kit.resolve()
+            if from_kit:   # Update running from the drive: fetch the newest app code from GitHub main
+                downloads.append(sources.app_source())
             sources.fill_checksums(downloads)
-            tasks = [self._app_task(kit)] + [self._task(d) for d in downloads]
+            tasks = [self._app_task(kit, from_kit)] + [self._task(d) for d in downloads]
             for r in self.runtimes:
                 tasks.append(Task(id=f"packages:{r['plat']}", title=f"Install Python packages – {r['plat']}", kind="step",
                                   after=[r["id"]], run=lambda log, kit=kit, plat=r["plat"]: install_packages(kit, plat, log)))
@@ -279,6 +290,7 @@ class Setup:
                                       run=lambda log, kit=kit, s=i["model_size"], n=d["dest"]: (
                                           (kit / "ai" / "models" / f"{s}.current").write_text(Path(n).name + "\n"))))
             self.kit = kit
+            self.app_updated = False
             self.engine = Engine(kit)
             self.engine.start(tasks)
 
@@ -299,7 +311,9 @@ class Setup:
                     "started": None, "tasks": []}
         conf = cfgmod.load(Layout(self.kit)) if self.kit else {}
         return {**self.engine.snapshot(), "kit": str(self.kit),
-                "place": (conf.get("place") or {}).get("display_name"), "lang": conf.get("lang")}
+                "place": (conf.get("place") or {}).get("display_name"), "lang": conf.get("lang"),
+                # New app code is on the drive but this process still runs the old one.
+                "restart_needed": self.app_updated}
 
     # ------------------------------------------------------------------ tasks
     @staticmethod
@@ -308,20 +322,29 @@ class Setup:
                     size=d.get("size"), sha256=d.get("sha256"), md5=d.get("md5"), version=d.get("version"),
                     pick=d.get("pick"), replaces=list(d.get("replaces") or []))
 
-    def _app_task(self, kit: Path) -> Task:
+    def _app_task(self, kit: Path, from_kit: bool = False) -> Task:
+        """Install app/ + pipeline/ on the drive: from this checkout during setup, or – when Update runs
+        from the drive itself – from the `main` archive downloaded by the "app-source" task."""
         def run(log):
-            # When Update runs from the drive itself, the source IS the kit: nothing to copy.
-            # (Fetching newer app code needs a published release archive – see ROADMAP.)
-            if REPO_DIR.resolve() != kit.resolve():
-                log("Copying the app to the drive")
-                _replace_dir(APP_DIR, kit / "app")
-                if (REPO_DIR / "pipeline").is_dir():
-                    _replace_dir(REPO_DIR / "pipeline", kit / "pipeline")
-                for name in ("QUICK_START.md",):
-                    if (REPO_DIR / name).is_file():
-                        shutil.copy2(REPO_DIR / name, kit / name)
+            src = kit / ".app-source" if from_kit else REPO_DIR
+            if not (src / "app" / "app.py").is_file():
+                raise RuntimeError(f"No app code found in {src}")
+            version = _source_version(kit) if from_kit else _checkout_version()
+            if from_kit and version and version == _installed_version(kit):
+                log(f"App already at {version[:12]}")
+            elif src.resolve() != kit.resolve():
+                log(f"Installing app version {(version or 'dev')[:12]}")
+                _replace_dir(src / "app", kit / "app")
+                if (src / "pipeline").is_dir():
+                    _replace_dir(src / "pipeline", kit / "pipeline")
+                for name in ("QUICK_START.md", "README.md"):
+                    if (src / name).is_file():
+                        shutil.copy2(src / name, kit / name)
+                (kit / "app" / "VERSION").write_text((version or "dev") + "\n")
+                self.app_updated = from_kit
             write_launchers(kit)
-        return Task(id="app", title="Install the app on the drive", kind="step", run=run)
+        return Task(id="app", title="Install the app on the drive", kind="step", run=run,
+                    after=["app-source"] if from_kit else [])
 
     def _build_routing(self, kit: Path, log) -> None:
         pbf = kit / "maps" / "region.osm.pbf"
@@ -344,6 +367,41 @@ class Setup:
         tmp = kit / "maps" / "services.json.new"
         shutil.copy2(out, tmp)
         os.replace(tmp, kit / "maps" / "services.json")
+
+
+def _running_runtime(kit: Path) -> str | None:
+    """The platform whose bundled Python (kit/runtime/<plat>) runs this process, if any."""
+    try:
+        rel = Path(sys.executable).resolve().relative_to((kit / "runtime").resolve())
+        return rel.parts[0]
+    except (ValueError, IndexError):
+        return None
+
+
+def _installed_version(kit: Path) -> str | None:
+    try:
+        return (kit / "app" / "VERSION").read_text().strip() or None
+    except OSError:
+        return None
+
+
+def _source_version(kit: Path) -> str | None:
+    """Version (main commit SHA) of the downloaded app archive, from the download manifest."""
+    try:
+        man = json.loads((kit / ".setup" / "manifest.json").read_text())
+        return (man.get("app-source") or {}).get("version")
+    except (OSError, ValueError):
+        return None
+
+
+def _checkout_version() -> str | None:
+    try:
+        r = subprocess.run(["git", "-C", str(REPO_DIR), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=5)
+        if r.returncode == 0:
+            return r.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return _installed_version(REPO_DIR)
 
 
 def install_packages(kit: Path, plat: str, log) -> None:

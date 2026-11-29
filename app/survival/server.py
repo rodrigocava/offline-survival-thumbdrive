@@ -57,7 +57,9 @@ class Handler(BaseHTTPRequestHandler):
                 if path == prefix or path.startswith(prefix + "/"):
                     return self.proxy(port, path[len(prefix):] or "/", u.query)
             if path == "/api/status":
-                return self.json(200, {**self.svc.status(), "config": cfgmod.public(self.svc.L)})
+                ver = UI_DIR.parent / "VERSION"
+                return self.json(200, {**self.svc.status(), "config": cfgmod.public(self.svc.L),
+                                       "app_version": ver.read_text().strip() if ver.is_file() else "dev"})
             if path == "/api/model" and self.command == "POST":
                 body = self.body_json()
                 size = "medium" if body.get("size") == "medium" else "small"

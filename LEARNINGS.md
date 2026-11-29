@@ -83,8 +83,11 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **`curl | sh` has no script path.** `$0` is `sh`, so "am I in a checkout?" checks `dirname $0` for
   `app/app.py`, else downloads the app archive. Launchers and the bootstrap pass `"$@"` through
   (`--no-browser` for tests).
-- **Update running from the drive can't copy the app onto itself.** Skip the copy when the source is
-  the kit; newer app code must come from a published archive.
+- **Update running from the drive can't copy the app onto itself.** It downloads the `main` archive
+  (pinned to the commit SHA from `api.github.com/repos/<repo>/commits/main`) into `.app-source/`
+  and installs from there. `.setup/` is reserved by the download engine, so it can't be a task destination.
+- **Windows locks a running `python.exe` and its DLLs.** When Update runs on the drive's own Windows
+  Python, that platform's runtime download is skipped; its packages are still refreshed.
 
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.

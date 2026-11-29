@@ -33,7 +33,7 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
    - ✅ Bootstrap: `bootstrap.sh` (macOS arm64, Linux x64/arm64) and `bootstrap.ps1` (Windows x64) fetch a checksum-pinned CPython 3.13 + packages into a user cache and open `/setup`. Tested on this Mac, both from a checkout and from an app archive. `bootstrap.ps1` is untested (no Windows machine here).
    - ✅ Portable Python on the drive: CPython 3.13 `install_only_stripped` per platform in `runtime/<plat>/`, plus pyvalhalla/osmium/reportlab installed as wheels for each platform with this computer's pip (`--platform --only-binary`). 155–203 MB per platform. Tested: the launcher runs the drive's Python and its valhalla_service.
    - ✅ Published at https://github.com/rodrigocava/offline-survival-thumbdrive. The one-liner (`curl -fsSL …/main/bootstrap.sh | sh`) was tested from GitHub on this Mac.
-   - ⬜ Let Update fetch newer app code from the `main` archive (today it reuses the drive's copy).
+   - ✅ Update fetches the newest app code: the `main` commit SHA (GitHub API) → archive → `.app-source/` → `app/` + `pipeline/`, with `app/VERSION` holding the SHA. Skipped when unchanged; a restart notice appears afterwards. Tested from a kit on this Mac.
    - ⬜ Not yet run as a full real-size install (São Paulo, 27 GB) onto a real drive.
 3. ⬜ **Generalize the pipeline.** Region, bboxes, language and PBF URL come from `config.json`. Templated assistant prompt (it's SP-specific today). Rename `SaoPauloOffline/` to a generic folder.
 4. ⬜ **Home + Services tabs.** Home: emergency numbers, service status, data dates, free space. Services: search, filter, sort by distance, "route here". Services move into SQLite (FTS5).
@@ -42,7 +42,7 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
 7. ⬜ **Personal vault.** Upload documents, photos and contacts (`.vcf`). Encrypted at rest with a passphrase, unlocked only in the localhost page, never served when Wi-Fi sharing is on.
 8. 🚧 **Emergency cards PDF.** ✅ Generator (`python -m survival.cards`); ⬜ form in the app; ⬜ localized country names and notes on the cards. Wallet size (85.6 × 54 mm), duplex. Front: the person's medical info. Back: personal contacts + local numbers (`survival/cards.py`).
 9. ⬜ **Bootable Linux.** Guided Ventoy setup; it wipes the drive and has no macOS installer, so it's a manual first step. The wizard detects Ventoy and offers a live ISO.
-10. 🚧 **Update tab.** ✅ `POST /api/update` (stops services, re-plans from `config.json`, skips current files, rebuilds, restarts after – tested from a kit on its bundled Python); ⬜ the button and progress view in the app. Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
+10. 🚧 **Update.** ✅ "⟳ Update" button in the app header (confirm → `/setup` shows progress); ✅ `POST /api/update` (stops services, re-plans from `config.json`, skips current files, rebuilds, restarts after – tested from a kit on its bundled Python); ⬜ restart the app automatically after an app-code update. Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
 11. ⬜ **Phone page.** Organic Maps, Kiwix, KeePassDX/Strongbox and PocketPal, with QR codes and steps.
 
 Optional later: share on the local Wi-Fi with a PIN (off by default) so phones can use one laptop.

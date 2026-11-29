@@ -65,6 +65,7 @@ def test_replace_dir_swaps_atomically(tmp_path):
 def test_app_task_is_a_no_op_copy_when_running_from_the_kit(tmp_path, monkeypatch):
     kit = tmp_path / "SurvivalDrive"
     (kit / "app").mkdir(parents=True)
+    (kit / "app" / "app.py").write_text("")
     (kit / "QUICK_START.md").write_text("x")
     monkeypatch.setattr(setupmod, "REPO_DIR", kit)
     monkeypatch.setattr(setupmod, "APP_DIR", kit / "app")
@@ -78,3 +79,52 @@ def test_runtime_paths():
     assert sources.site_packages("linux-arm64") == f"lib/python{sources.PYTHON_MINOR}/site-packages"
     assert sources.python_executable("windows-x64") == "python.exe"
     assert set(sources.RUNTIMES) == set(sources.PLATFORMS)
+
+
+def _fake_source(kit, marker, sha):
+    src = kit / ".app-source"
+    (src / "app").mkdir(parents=True)
+    (src / "app" / "app.py").write_text(marker)
+    (src / "pipeline").mkdir()
+    (src / "README.md").write_text("readme")
+    (kit / ".setup").mkdir(parents=True, exist_ok=True)
+    (kit / ".setup" / "manifest.json").write_text('{"app-source": {"version": "%s"}}' % sha)
+
+
+def test_update_from_kit_installs_downloaded_app_and_flags_restart(tmp_path, monkeypatch):
+    kit = tmp_path / "SurvivalDrive"
+    (kit / "app").mkdir(parents=True)
+    (kit / "app" / "app.py").write_text("old")
+    (kit / "app" / "VERSION").write_text("aaa\n")
+    _fake_source(kit, "new", "bbb")
+    monkeypatch.setattr(setupmod, "REPO_DIR", kit)
+    s = Setup()
+    task = s._app_task(kit, from_kit=True)
+    assert task.after == ["app-source"]
+    task.run(lambda msg: None)
+    assert (kit / "app" / "app.py").read_text() == "new"
+    assert (kit / "app" / "VERSION").read_text().strip() == "bbb"
+    assert (kit / "README.md").read_text() == "readme" and s.app_updated
+
+
+def test_update_from_kit_skips_same_version(tmp_path, monkeypatch):
+    kit = tmp_path / "SurvivalDrive"
+    (kit / "app").mkdir(parents=True)
+    (kit / "app" / "app.py").write_text("current")
+    (kit / "app" / "VERSION").write_text("bbb\n")
+    _fake_source(kit, "should-not-copy", "bbb")
+    monkeypatch.setattr(setupmod, "REPO_DIR", kit)
+    s = Setup()
+    s._app_task(kit, from_kit=True).run(lambda msg: None)
+    assert (kit / "app" / "app.py").read_text() == "current" and not s.app_updated
+
+
+def test_running_runtime_detects_bundled_python(tmp_path, monkeypatch):
+    kit = tmp_path / "SurvivalDrive"
+    exe = kit / "runtime" / "windows-x64" / "python.exe"
+    exe.parent.mkdir(parents=True)
+    exe.write_text("")
+    monkeypatch.setattr(setupmod.sys, "executable", str(exe))
+    assert setupmod._running_runtime(kit) == "windows-x64"
+    monkeypatch.setattr(setupmod.sys, "executable", "/usr/bin/python3")
+    assert setupmod._running_runtime(kit) is None
