@@ -264,14 +264,13 @@ class Setup:
             if big:
                 issues.append("FAT32 can't hold files over 4 GB – these would be skipped: " + ", ".join(big))
         boot = erase.boot_partition(str(mount_p))
-        if any(i["group"] == "linux" for i in sel) and not boot["kind"]:
-            issues.append("Linux will be saved on the drive, but computers can't start from it yet: use "
-                          "'Erase this drive…' → 'Also make it bootable' below.")
+        # Linux chosen but the drive can't boot: the page must make it bootable (or drop Linux) first.
+        needs_boot = any(i["group"] == "linux" for i in sel) and not boot["kind"]
         dev = os.environ.get("SURVIVAL_DEV") == "1"   # tests: allow a scratch folder on the system disk
         blocking = [x for x in issues if x.startswith("Not enough space") or "read-only" in x.lower()
                     or ("system" in x.lower() and not dev)]
-        return {"ok": not blocking, "need": need, "free": free, "kit": str(kit), "issues": issues,
-                "existing": (kit / "config.json").is_file(), "boot": boot["kind"]}
+        return {"ok": not blocking and not needs_boot, "need": need, "free": free, "kit": str(kit), "issues": issues,
+                "existing": (kit / "config.json").is_file(), "boot": boot["kind"], "needs_boot": needs_boot}
 
     # ------------------------------------------------------------------ run
     def running(self) -> bool:

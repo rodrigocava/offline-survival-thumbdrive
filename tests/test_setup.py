@@ -134,3 +134,16 @@ def test_check_asks_the_page_to_replan_after_an_app_restart(tmp_path):
     # A fresh process has no plan; the page still has its old one in sessionStorage.
     res = Setup().check(str(tmp_path), ["map-extract"])
     assert res["replan"] is True and res["ok"] is False
+
+
+def test_check_requires_a_bootable_drive_when_linux_is_chosen(tmp_path, monkeypatch):
+    s = Setup()
+    s.items = {"linux:mint": item("linux:mint", 10, group="linux")}
+    monkeypatch.setattr(setupmod.drives, "check", lambda mount, need: [])
+    monkeypatch.setattr(setupmod.drives, "list_drives", lambda: [])
+    monkeypatch.setattr(setupmod.erase, "boot_partition", lambda m: {"kind": None, "mount": None})
+    res = s.check(str(tmp_path), ["linux:mint"])
+    assert res["needs_boot"] is True and res["ok"] is False
+    monkeypatch.setattr(setupmod.erase, "boot_partition", lambda m: {"kind": "linuxboot", "mount": "/x"})
+    res = s.check(str(tmp_path), ["linux:mint"])
+    assert res["needs_boot"] is False and res["ok"] is True and res["boot"] == "linuxboot"
