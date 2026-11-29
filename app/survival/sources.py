@@ -244,7 +244,7 @@ RUNTIMES = {
     "windows-x64": ("x86_64-pc-windows-msvc", "win_amd64"),
 }
 # Installed into every platform's Python on the drive (routing, services rebuild, cards PDF).
-RUNTIME_PACKAGES = ["pyvalhalla", "osmium", "reportlab"]
+RUNTIME_PACKAGES = ["pyvalhalla", "osmium", "reportlab", "cryptography"]   # cryptography: the vault (AES-GCM)
 
 
 def site_packages(plat: str) -> str:

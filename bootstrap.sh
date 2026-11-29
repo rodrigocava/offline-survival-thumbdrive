@@ -52,8 +52,8 @@ if [ ! -x "$PY" ]; then
 fi
 
 # 2. Packages the setup needs (routing build, services directory, cards)
-say "Installing packages (pyvalhalla, osmium, reportlab)"
-"$PY" -m pip install --quiet --disable-pip-version-check --no-input --upgrade pyvalhalla osmium reportlab
+say "Installing packages (pyvalhalla, osmium, reportlab, cryptography)"
+"$PY" -m pip install --quiet --disable-pip-version-check --no-input --upgrade pyvalhalla osmium reportlab cryptography
 
 # 3. The app: this checkout, or the release archive
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"

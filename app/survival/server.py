@@ -71,6 +71,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_emergency(urllib.parse.parse_qs(u.query))
             if path == "/data/services.json":
                 return self.file(self.svc.L.services_json)
+            # Feature modules own their endpoints: def handle(handler, path, query) -> bool.
+            for mod in ("api_vault", "api_cards"):
+                if path.startswith(("/api/vault", "/api/cards")):
+                    try:
+                        handler_mod = __import__(f"survival.{mod}", fromlist=["handle"])
+                    except ImportError:
+                        continue
+                    if handler_mod.handle(self, path, urllib.parse.parse_qs(u.query)):
+                        return
             if path in ("/diagnostics", "/api/diagnostics"):
                 from . import diagnostics
                 data = diagnostics.collect(self.svc.L, _setup, self.svc)

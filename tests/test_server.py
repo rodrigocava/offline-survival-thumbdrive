@@ -111,7 +111,7 @@ def test_open_app_switches_from_setup_to_the_finished_kit(tmp_path, monkeypatch)
         assert c.getresponse().status == 200
         assert svc.L.root == kit
         r, body = get(port, "/")
-        assert r.status == 200 and b'id="chat"' in body       # the assistant page now
+        assert r.status == 200 and b"app.js" in body           # the app shell now
     finally:
         svc.stop_all()
         srv.shutdown()

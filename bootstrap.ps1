@@ -48,8 +48,8 @@ if (-not (Test-Path $Py)) {
 }
 
 # 2. Packages the setup needs (routing build, services directory, cards)
-Say 'Installing packages (pyvalhalla, osmium, reportlab)'
-& $Py -m pip install --quiet --disable-pip-version-check --no-input --upgrade pyvalhalla osmium reportlab
+Say 'Installing packages (pyvalhalla, osmium, reportlab, cryptography)'
+& $Py -m pip install --quiet --disable-pip-version-check --no-input --upgrade pyvalhalla osmium reportlab cryptography
 if ($LASTEXITCODE) { throw 'Installing Python packages failed.' }
 
 # 3. The app: this checkout, or the release archive

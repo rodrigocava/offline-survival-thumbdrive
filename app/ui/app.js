@@ -1,0 +1,185 @@
+const langs = ['en', 'pt', 'es'];
+export const titles = {
+  home: {en:'Home',pt:'Início',es:'Inicio'}, map:{en:'Directions',pt:'Rotas',es:'Rutas'},
+  services:{en:'Services',pt:'Serviços',es:'Servicios'}, library:{en:'Library',pt:'Biblioteca',es:'Biblioteca'},
+  assistant:{en:'Assistant',pt:'Assistente',es:'Asistente'}, cards:{en:'Emergency cards',pt:'Cartões de emergência',es:'Tarjetas de emergencia'},
+  vault:{en:'Vault',pt:'Cofre',es:'Bóveda'}, phone:{en:'Phone',pt:'Celular',es:'Teléfono'}, drive:{en:'Drive',pt:'Pendrive',es:'USB'}
+};
+const icons = ['⌂','🧭','✚','▤','💬','▣','🔒','▯','💾'];
+const ids = Object.keys(titles);
+export const storage = {
+  get(key, fallback=null) { try { return JSON.parse(localStorage.getItem('survival.'+key)) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem('survival.'+key,JSON.stringify(value)); return true; } catch { return false; } }
+};
+const shortLang = value => ({eng:'en',por:'pt',spa:'es'}[String(value).toLowerCase()] || String(value || '').toLowerCase().split(/[-_]/)[0]);
+let lang = 'en', statusValue, statusAt=0, statusPending, dataPending;
+let activePage, routeId=0, toastTimer;
+export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const norm = value => String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/\bav\.?\s/g,'avenida ').replace(/\br\.\s/g,'rua ').replace(/\bpca\.?\s/g,'praca ')
+  .replace(/\bdr\.?\s/g,'doutor ').replace(/\bsta\.?\s/g,'santa ').replace(/\bsto\.?\s/g,'santo ')
+  .replace(/\bjd\.?\s/g,'jardim ').replace(/\bvl\.?\s/g,'vila ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+export function placeName(config={}) { const p=config.place; return typeof p==='string'?p:p?.display_name || p?.name || t({en:'Offline kit',pt:'Kit offline',es:'Kit sin conexión'}); }
+export function language3(value) { return {en:'eng',pt:'por',es:'spa',fr:'fra',de:'deu',it:'ita',ar:'ara',ru:'rus',zh:'zho',ja:'jpn',hi:'hin',nl:'nld'}[shortLang(value)] || (/^[a-z]{3}$/.test(value || '') ? value : ''); }
+export const t = dict => typeof dict==='string' ? dict : dict?.[lang] ?? dict?.en ?? Object.values(dict || {})[0] ?? '';
+export async function api(path, body) {
+  const response=await fetch(path,{cache:'no-store',...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error || result.message || `${response.status} ${response.statusText}`);
+  return result;
+}
+async function status(force=false) {
+  if(!force && statusValue && Date.now()-statusAt<5000) return statusValue;
+  if(statusPending) return statusPending;
+  statusPending=api('/api/status').then(s=>{statusValue=s;statusAt=Date.now();return s;}).finally(()=>{statusPending=null;});
+  return statusPending;
+}
+async function data() {
+  if(!dataPending) dataPending=api('/data/services.json').then(d=>{
+    d.svc=(d.services || []).map(x=>Array.isArray(x)?{cat:x[0],name:x[1],lat:+x[2],lon:+x[3],addr:x[4],bairro:x[5],phone:x[6],flags:Array.isArray(x[7])?x[7].join(' · '):x[7],a0:x[8],a1:x[9],city:x[10],kind:'service',n:norm(x[1])}: {...x,n:norm(x.name),kind:'service'});
+    d.plc=(d.places || []).map(x=>Array.isArray(x)?{name:x[0],lat:+x[1],lon:+x[2],pkind:x[3],kind:'place',n:norm(x[0])}:{...x,n:norm(x.name),kind:'place'});
+    d.str=(d.streets || []).map(x=>Array.isArray(x)?{name:x[0],lat:+x[1],lon:+x[2],bairro:x[3],city:x[4],kind:'street',n:norm(x[0])}:{...x,n:norm(x.name),kind:'street'});
+    return d;
+  }).catch(e=>{dataPending=null;throw e;});
+  return dataPending;
+}
+export function km(a,b) {
+  const rad=Math.PI/180, h=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,Math.max(0,h))));
+}
+export function home() { const h=storage.get('home'); return h && Number.isFinite(h.lat) && Number.isFinite(h.lon) && Math.abs(h.lat)<=90 && Math.abs(h.lon)<=180?h:null; }
+export function setHome(value) {
+  if(!storage.set('home',value)) throw new Error(t({en:'This browser could not save your home location.',pt:'Este navegador não conseguiu salvar sua localização.',es:'Este navegador no pudo guardar tu ubicación.'}));
+}
+async function resolvePlace(text, near=home()) {
+  const q=String(text || '').trim();
+  if(!q || /^(home|me|here|casa|mim|aqui|mi ubicación|my location|minha localização)$/i.test(q)) {
+    if(home()) return home();
+    throw new Error(t({en:'Set your home location first, or enter a place or coordinates.',pt:'Salve sua localização primeiro ou informe um local ou coordenadas.',es:'Guarda tu ubicación primero o escribe un lugar o coordenadas.'}));
+  }
+  const coords=q.match(/^(-?\d+(?:\.\d+)?)\s*[,;]\s*(-?\d+(?:\.\d+)?)$/);
+  if(coords) {
+    const lat=+coords[1],lon=+coords[2];
+    if(Math.abs(lat)>90 || Math.abs(lon)>180) throw new Error(t({en:'Coordinates are outside the valid range.',pt:'Coordenadas fora do intervalo válido.',es:'Coordenadas fuera del rango válido.'}));
+    return {lat,lon,label:`${lat},${lon}`};
+  }
+  const d=await data(), nq=norm(q).replace(/^(bairro|perto d[aoe]s?|near|na|no|em|in|at)\s+/,''), words=nq.split(' ').filter(w=>w.length>2),pad=x=>' '+x+' ';
+  if(!nq) throw new Error(t({en:'Enter a place name.',pt:'Informe um local.',es:'Escribe un lugar.'}));
+  let best=[],bestScore=0;
+  for(const [pool,bonus] of [[d.plc,3],[d.svc,2],[d.str,0]]) for(const e of pool) {
+    let score=0;
+    const full=norm(e.name+(e.bairro?' ('+e.bairro+')':'')+(e.city?' · '+e.city:''));
+    if(full===nq || e.n===nq) score=100;
+    else if(e.n.startsWith(nq+' ')||e.n.endsWith(' '+nq)) score=85;
+    else if(pad(e.n).includes(pad(nq))) score=70-Math.min(20,(e.n.length-nq.length)/3);
+    else if(e.n.length>3 && pad(nq).includes(pad(e.n))) score=60;
+    else if(words.length) {const hit=words.filter(w=>pad(e.n).includes(pad(w))).length/words.length;if(hit>=.67)score=40*hit;}
+    if(!score || !Number.isFinite(e.lat) || !Number.isFinite(e.lon)) continue;
+    score+=bonus;
+    if(score>bestScore+.01) {best=[e];bestScore=score;} else if(Math.abs(score-bestScore)<=.01) best.push(e);
+  }
+  if(!best.length || bestScore<35) throw new Error(t({en:'Place not found. Try a neighborhood, street or lat,lon: ',pt:'Local não encontrado. Tente bairro, rua ou lat,lon: ',es:'Lugar no encontrado. Prueba un barrio, calle o lat,lon: '})+q);
+  if(near) best.sort((a,b)=>km(a,near)-km(b,near));
+  const p=best[0],label=p.name+(p.bairro?' ('+p.bairro+')':'')+(p.city?' · '+p.city:'');
+  return {lat:p.lat,lon:p.lon,label,kind:p.kind,note:best.length>1?t({en:`${best.length} places share this name; using ${label}. Check this location.`,pt:`${best.length} locais têm esse nome; usando ${label}. Confira o local.`,es:`${best.length} lugares tienen este nombre; se usa ${label}. Comprueba el lugar.`}):''};
+}
+export async function suggestions(input,list,ctx) {
+  const value=input.value, q=norm(value); list.replaceChildren();
+  if(q.length<2) return;
+  try {
+    const d=await ctx.data(); if(input.value!==value || !input.isConnected) return;
+    const seen=new Set();
+    for(const p of (function*(){yield* d.plc;yield* d.str;})()) {
+      if(!p.n.includes(q)) continue;
+      const name=p.name+(p.bairro?' ('+p.bairro+')':'')+(p.city?' · '+p.city:'');
+      if(seen.has(name)) continue; seen.add(name);
+      const option=document.createElement('option'); option.value=name; list.append(option); if(seen.size>=30) break;
+    }
+  } catch { /* Coordinates still work when directory data is absent. */ }
+}
+export function kiwixPath(href,base='/kiwix/') {
+  try {
+    const url=new URL(href,new URL(base,location.origin));
+    if(url.origin!==location.origin && !['localhost','127.0.0.1'].includes(url.hostname)) return null;
+    const path=url.pathname.replace(/^\/kiwix(?=\/)/,'');
+    if(!path.startsWith('/content/')) return null;
+    return '/kiwix'+path+url.search+url.hash;
+  } catch {return null;}
+}
+export function toast(message) {
+  const el=document.getElementById('toast'); el.textContent=message;el.hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true;},5000);
+}
+export function setLang(value) {
+  if(!langs.includes(value))return;
+  lang=value; storage.set('lang',lang); shellText(); navigate();
+}
+const go=hash=>{location.hash=hash;};
+function shellText() {
+  document.documentElement.lang=lang; document.getElementById('language').value=lang;
+  document.getElementById('language-label').textContent=t({en:'Language',pt:'Idioma',es:'Idioma'});
+  document.querySelector('.skip-link').textContent=t({en:'Skip to content',pt:'Pular para o conteúdo',es:'Saltar al contenido'});
+  const more=t({en:'More',pt:'Mais',es:'Más'}), navigation=t({en:'Main navigation',pt:'Navegação principal',es:'Navegación principal'});
+  const item=id=>`<a href="#/${id}" data-page="${id}"><span class="nav-icon" aria-hidden="true">${icons[ids.indexOf(id)]}</span><span>${esc(t(titles[id]))}</span></a>`;
+  for(const [target,entries] of [['menu',ids],['more-menu',ids.slice(5)],['bottom-bar',ids.slice(0,5)]]) {
+    const menu=document.getElementById(target); menu.innerHTML=entries.map(item).join('');menu.setAttribute('aria-label',navigation);
+  }
+  document.getElementById('bottom-bar').insertAdjacentHTML('beforeend',`<button id="more-button" aria-haspopup="dialog"><span class="nav-icon" aria-hidden="true">•••</span><span>${more}</span></button>`);
+  document.getElementById('more-button').onclick=()=>document.getElementById('more-dialog').showModal();
+  document.getElementById('more-title').textContent=more;
+  document.getElementById('close-more').setAttribute('aria-label',t({en:'Close',pt:'Fechar',es:'Cerrar'}));
+  paintStatus(statusValue);
+}
+export function serviceState(value) {
+  if(value===true) return 'up'; if(value===false || value==null) return 'down';
+  const state=typeof value==='object'?value.state:value;
+  return ['up','ready','running'].includes(state)?'up':['loading','starting'].includes(state)?'loading':'down';
+}
+export function stateLabel(value) {
+  return t({en:{up:'Ready',down:'Unavailable',loading:'Loading…'},pt:{up:'Pronto',down:'Indisponível',loading:'Carregando…'},es:{up:'Listo',down:'No disponible',loading:'Cargando…'}})[serviceState(value)];
+}
+function paintStatus(s) {
+  document.getElementById('kit-place').textContent=placeName(s?.config);
+  document.getElementById('status-pills').innerHTML=[['AI',s?.model],['library',s?.library],['routes',s?.routes]].map(([id,value])=>`<span class="pill ${serviceState(value)}"><i aria-hidden="true"></i>${id==='AI'?t({en:'AI',pt:'IA',es:'IA'}):t(id==='library'?titles.library:{en:'Routes',pt:'Rotas',es:'Rutas'})}: ${stateLabel(value)}</span>`).join('');
+}
+async function navigate() {
+  const ticket=++routeId;
+  activePage?.destroy?.(); activePage=null;
+  document.getElementById('more-dialog').close();
+  const [path,query='']=location.hash.replace(/^#\/?/,'').split('?'); const id=ids.includes(path)?path:'home';
+  for(const a of document.querySelectorAll('[data-page]')) {if(a.dataset.page===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  const more=document.getElementById('more-button'); if(ids.indexOf(id)>=5)more.setAttribute('aria-current','page');else more.removeAttribute('aria-current');
+  const page=document.getElementById('page');page.className='';page.replaceChildren();page.setAttribute('aria-busy','true');
+  const mount=document.createElement('div'); mount.className='page-content';page.append(mount);
+  document.title=t(titles[id])+' · Survival Drive';
+  let module;
+  try { module=(await import(`./pages/${id}.js`)).default; }
+  catch {
+    if(ticket!==routeId)return;
+    mount.innerHTML=`<h1>${esc(t(titles[id]))}</h1><p class="empty">${esc(t({en:'Coming soon',pt:'Em breve',es:'Próximamente'}))}</p>`;
+    page.setAttribute('aria-busy','false');page.focus();return;
+  }
+  if(ticket!==routeId)return;
+  activePage=module;
+  try { await module.render(mount,{lang,t,api,status,data,go,params:new URLSearchParams(query),home,resolvePlace,km,toast}); }
+  catch(e) {
+    if(ticket!==routeId)return;
+    module.destroy?.();activePage=null;
+    mount.replaceChildren(); const h=document.createElement('h1');h.textContent=t(titles[id]);const p=document.createElement('p');p.className='error';p.setAttribute('role','alert');p.textContent=e.message;
+    const retry=document.createElement('button');retry.textContent=t({en:'Try again',pt:'Tentar novamente',es:'Reintentar'});retry.onclick=navigate;mount.append(h,p,retry);
+  }
+  finally { if(ticket===routeId){page.setAttribute('aria-busy','false');page.focus({preventScroll:true});} }
+}
+async function poll() {
+  try {paintStatus(await status(true));} catch {paintStatus(null);}
+  setTimeout(poll,statusValue?.model?.state==='ready'?15000:3000);
+}
+async function boot() {
+  try {await status();} catch {}
+  const saved=storage.get('lang');lang=langs.includes(saved)?saved:[shortLang(navigator.language),shortLang(statusValue?.config?.lang),'en'].find(v=>langs.includes(v));
+  shellText();document.getElementById('language').onchange=e=>setLang(e.target.value);
+  document.querySelector('.skip-link').onclick=e=>{e.preventDefault();document.getElementById('page').focus();};
+  document.getElementById('close-more').onclick=()=>document.getElementById('more-dialog').close();
+  window.addEventListener('hashchange',navigate);await navigate();poll();
+}
+boot();
