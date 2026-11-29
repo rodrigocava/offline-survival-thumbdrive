@@ -526,7 +526,7 @@ document.addEventListener('click',event => {
     case 'erase-open': case 'boot-make': void eraseOpen(); break;
     case 'diagnostics': void copyDiagnostics(); break;
     case 'open-app': void (async () => {   // switch this app to the kit on the drive, then open it
-      try { await api('/api/setup/open-kit', {}); } catch (_) { /* already running the kit, or no kit: just go */ }
+      try { await api('/api/setup/open-kit', {mount: state.drive?.mount}); } catch (_) { /* already running the kit, or no kit: just go */ }
       location.href = '/';
     })(); break;
     case 'boot-skip': { const linux = items().filter(i => i.group === 'linux').map(i => i.id); state.selected = ensureDependencies(state.selected.filter(id => !linux.includes(id))); invalidateCheck(); save(); void checkDrive(); break; }

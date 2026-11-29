@@ -186,6 +186,9 @@ class Handler(BaseHTTPRequestHandler):
             if action == "open-kit":
                 # Setup ran from the computer; "Open the app now" switches this app to the finished kit.
                 kit = getattr(setup, "kit", None)
+                if not kit and body.get("mount"):   # app restarted since the job: the page says which drive
+                    from .setup import KIT_NAME
+                    kit = Path(body["mount"]) / KIT_NAME
                 if not kit or not (Path(kit) / "config.json").is_file():
                     return self.json(404, {"error": "No finished kit to open"})
                 if setup.running():
