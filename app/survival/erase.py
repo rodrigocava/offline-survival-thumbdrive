@@ -293,11 +293,13 @@ def make_bootable(iso: Path, boot: Path, version: str, log=print) -> None:
     # Unpack to a local temp folder first: the ISO has symlinks (e.g. ubuntu -> .) that FAT32 can't hold,
     # so copy only real files and folders from there.
     with tempfile.TemporaryDirectory(prefix="survival-iso-", ignore_cleanup_errors=True) as tmp:
-        log("Unpacking the Linux ISO")
+        log("Unpacking the Linux ISO (about a minute)…")
         r = subprocess.run(_extract_cmd(iso, Path(tmp)), capture_output=True, text=True, timeout=3600)
         if r.returncode and not (Path(tmp) / "EFI").is_dir():
             raise RuntimeError(f"Could not unpack {iso.name}: {(r.stderr or r.stdout).strip()[-300:]}")
-        log(f"Copying Linux to {boot}")
+        total = sum(f.stat().st_size for f in Path(tmp).rglob("*") if f.is_file() and not f.is_symlink())
+        done, shown = 0, -1
+        log(f"Copying Linux to the drive… 0 of {total / 1e9:.1f} GB")
         for root, dirs, files in os.walk(tmp, followlinks=False):
             rel = Path(root).relative_to(tmp)
             dirs[:] = [d for d in dirs if not (Path(root) / d).is_symlink()]
@@ -307,6 +309,10 @@ def make_bootable(iso: Path, boot: Path, version: str, log=print) -> None:
                 if src.is_symlink():
                     continue
                 shutil.copyfile(src, boot / rel / name)
+                done += src.stat().st_size
+                if int(done / 100e6) != shown:          # every ~100 MB – USB sticks write slowly
+                    shown = int(done / 100e6)
+                    log(f"Copying Linux to the drive… {done / 1e9:.1f} of {total / 1e9:.1f} GB")
         # ISO files/folders unpack read-only; make them deletable so the temp folder can be cleaned up.
         for root, dirs, files in os.walk(tmp, followlinks=False):
             for name in dirs + files:

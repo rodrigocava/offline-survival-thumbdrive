@@ -38,6 +38,7 @@ Files on the drive (`<drive>/SurvivalDrive/`):
 | Symptom | Likely cause | What to do |
 |---|---|---|
 | A download "Needs attention": *timed out*, *connection reset*, HTTP 5xx | Slow or flaky mirror | Press **Resume** on the progress page. Finished files are skipped and partial ones continue. Repeat if needed. |
+| A big file sits at 100 % or a build step looks frozen | It's being checked, or Linux is being copied to a slow USB stick | Wait: the task shows "Checking… n %" or "Copying Linux… x of y GB". Since Nov 2026, files are checked while they download. |
 | HTTP 429 *Too Many Requests* (Kiwix) | download.kiwix.org rate-limits | Wait a few minutes, then Resume. Planning retries by itself. |
 | "Not enough space" | Contents bigger than the drive | Go back to Contents: pick Wikipedia *without images* or *short*, or a smaller AI model. Or use a bigger drive. |
 | "FAT32 can't hold files over 4 GB" | Drive formatted FAT32 | Use the drive step's **Erase this drive…** (exFAT). Ask the person first: it erases everything. |

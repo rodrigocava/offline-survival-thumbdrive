@@ -599,7 +599,7 @@ def test_snapshot_shape_and_persisted_restart(tmp_path, http_files):
     remote = http_files()
     snapshot = execute(tmp_path, [file_task(remote)]).snapshot()
     assert set(snapshot) == {"state", "kit", "bytes", "total", "speed_bps", "eta_s", "started", "tasks"}
-    assert set(snapshot["tasks"][0]) == {"id", "title", "state", "bytes", "total", "speed_bps", "error"}
+    assert set(snapshot["tasks"][0]) == {"id", "title", "state", "bytes", "total", "speed_bps", "error", "message"}
     assert snapshot["speed_bps"] == 0 and snapshot["eta_s"] is None
     assert isinstance(snapshot["started"], float)
     progress = tmp_path / ".setup/progress.json"
@@ -691,4 +691,27 @@ def test_stalling_mirror_keeps_resuming_while_it_makes_progress(tmp_path, http_f
     remote = http_files(body, truncate=8)
     engine = execute(tmp_path, [file_task(remote, sha256=hashlib.sha256(body).hexdigest())])
     assert engine.snapshot()["state"] == "done", engine.snapshot()
+    assert (tmp_path / "library/new.zim").read_bytes() == body
+
+
+def test_checksum_is_computed_while_downloading_no_read_back(tmp_path, http_files, monkeypatch):
+    body = b"0123456789" * 300_000
+    remote = http_files(body)
+    calls = []
+    engine = Engine(tmp_path, retry_delay=0.001)
+    orig = engine._hash_file
+    monkeypatch.setattr(engine, "_hash_file", lambda *a, **k: (calls.append(a[4]), orig(*a, **k)))
+    engine.start([file_task(remote, sha256=hashlib.sha256(body).hexdigest(), md5=hashlib.md5(body).hexdigest())])
+    assert engine.wait(3) and engine.snapshot()["state"] == "done"
+    assert calls == []          # nothing was re-read from the drive
+
+
+def test_resume_hashes_the_partial_file_once_and_still_verifies(tmp_path, http_files):
+    body = b"abcdefghij" * 300_000
+    remote = http_files(body)
+    part = tmp_path / "library/new.zim.part"
+    part.parent.mkdir()
+    part.write_bytes(body[:777_777])
+    engine = execute(tmp_path, [file_task(remote, sha256=hashlib.sha256(body).hexdigest())])
+    assert engine.snapshot()["state"] == "done"
     assert (tmp_path / "library/new.zim").read_bytes() == body

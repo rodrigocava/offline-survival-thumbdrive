@@ -88,6 +88,9 @@ class Engine:
         self._rows: list[dict] = []
         self._samples: dict[int, deque] = {}
         self._job_samples: deque = deque()
+        # Checksums computed while downloading: {index: {"sha", "md5", "upto"}}. Re-reading a 20 GB file from
+        # a USB stick just to hash it took minutes at "100 %" and looked frozen.
+        self._hashes: dict[int, dict] = {}
         self._transferred: dict[int, int] = {}
         self._manifest: dict = {}
         self._fat32 = False
@@ -141,7 +144,7 @@ class Engine:
             self._tasks = list(tasks)
             self._rows = [dict(id=t.id, title=t.title, state="queued", bytes=0,
                                total=None if t.kind == "step" else (t.size or 0),
-                               speed_bps=0, error=None) for t in tasks]
+                               speed_bps=0, error=None, message=None) for t in tasks]
             self._samples, self._transferred = {}, {}
             self._job_samples = deque()
             self._started = time.time()
@@ -472,6 +475,11 @@ class Engine:
                     else:
                         raise ValueError(f"Unexpected HTTP status: {response.status}")
                     self._update(index, bytes=offset, total=total or 0)
+                    h = self._hashes.get(index)
+                    if h is None or h["upto"] != offset:
+                        h = self._hashes[index] = self._new_hash(task)
+                        if offset:   # resuming: hash the part we already have, once
+                            self._hash_file(index, self._path(relative), h, offset, "resume")
                     with self._path(relative).open("ab" if offset else "wb") as stream:
                         self._check_space(total, offset)
                         received = 0
@@ -485,6 +493,10 @@ class Engine:
                                 self._check_space(offset + received + len(block), offset + received)
                             stream.write(block)
                             received += len(block)
+                            h["sha"].update(block)
+                            if h["md5"] is not None:
+                                h["md5"].update(block)
+                            h["upto"] += len(block)
                             if self._fat32 and offset + received > FAT32_LIMIT:
                                 raise ValueError("FAT32 can't hold files over 4 GB – reformat as exFAT")
                             with self._lock:
@@ -503,19 +515,40 @@ class Engine:
                 if self._cancel.wait(self.retry_delay * 2**max(0, failures - 1)):
                     raise _Cancelled()
 
-    def _verify(self, index: int, part: Path) -> tuple[int, str]:
-        self._update(index, state="verifying")
-        task = self._tasks[index]
-        sha = hashlib.sha256()
-        md5 = hashlib.md5() if task.md5 else None
-        size = 0
-        with part.open("rb") as stream:
-            while block := stream.read(CHUNK_SIZE):
+    @staticmethod
+    def _new_hash(task) -> dict:
+        return {"sha": hashlib.sha256(), "md5": hashlib.md5() if task.md5 else None, "upto": 0}
+
+    def _hash_file(self, index: int, path: Path, h: dict, limit: int | None, why: str) -> None:
+        """Hash `path` (up to `limit` bytes) into `h`, showing "Checking… n %" under the task."""
+        size = path.stat().st_size if limit is None else limit
+        label = "Checking the partial download" if why == "resume" else "Checking the file"
+        last = -1
+        with path.open("rb") as stream:
+            while h["upto"] < size:
+                block = stream.read(min(CHUNK_SIZE, size - h["upto"]))
+                if not block:
+                    break
                 self._check_cancel()
-                sha.update(block)
-                if md5 is not None:
-                    md5.update(block)
-                size += len(block)
+                h["sha"].update(block)
+                if h["md5"] is not None:
+                    h["md5"].update(block)
+                h["upto"] += len(block)
+                pct = int(h["upto"] * 100 / size) if size else 100
+                if pct != last:
+                    last = pct
+                    self._update(index, message=f"{label}… {pct} %")
+
+    def _verify(self, index: int, part: Path) -> tuple[int, str]:
+        self._update(index, state="verifying", message=None)
+        task = self._tasks[index]
+        h = self._hashes.pop(index, None)
+        size = part.stat().st_size
+        if h is None or h["upto"] != size:     # not hashed while downloading → read it back once
+            h = self._new_hash(task)
+            self._hash_file(index, part, h, None, "verify")
+        sha, md5 = h["sha"], h["md5"]
+        self._update(index, message=None)
         if ((task.sha256 and sha.hexdigest() != task.sha256.lower())
                 or (task.md5 and md5.hexdigest() != task.md5.lower())):
             part.unlink()

@@ -89,3 +89,30 @@ def test_valhalla_language_falls_back_to_bare_language():
     assert routing.language("fr-LU") == "fr"      # not a Valhalla locale → "fr" still gives French
     assert routing.language("pt_PT") == "pt-PT"
     assert routing.language(None) == "en-US"
+
+
+def test_open_app_switches_from_setup_to_the_finished_kit(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from survival import server as srvmod
+    setup_root, kit = tmp_path / "cache", tmp_path / "SURVIVAL" / "SurvivalDrive"
+    setup_root.mkdir()
+    kit.mkdir(parents=True)
+    (kit / "config.json").write_text("{}")
+    monkeypatch.setattr(srvmod, "_setup", SimpleNamespace(kit=kit, running=lambda: False))
+    svc = Services(Layout(setup_root))
+    port = free_port()
+    srv = make_server(svc, port)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        r, body = get(port, "/")
+        assert b"setup" in body.lower()                      # no kit yet → the wizard
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        c.request("POST", "/api/setup/open-kit", "{}", {"Content-Type": "application/json"})
+        assert c.getresponse().status == 200
+        assert svc.L.root == kit
+        r, body = get(port, "/")
+        assert r.status == 200 and b'id="chat"' in body       # the assistant page now
+    finally:
+        svc.stop_all()
+        srv.shutdown()
+        srv.server_close()

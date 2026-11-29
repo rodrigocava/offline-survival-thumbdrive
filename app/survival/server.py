@@ -183,6 +183,16 @@ class Handler(BaseHTTPRequestHandler):
                                                          bool(body.get("bootable"))))
                 except PermissionError as e:
                     return self.json(403, {"error": str(e)})
+            if action == "open-kit":
+                # Setup ran from the computer; "Open the app now" switches this app to the finished kit.
+                kit = getattr(setup, "kit", None)
+                if not kit or not (Path(kit) / "config.json").is_file():
+                    return self.json(404, {"error": "No finished kit to open"})
+                if setup.running():
+                    return self.json(409, {"error": "The download is still running"})
+                if Path(kit).resolve() != self.svc.L.root.resolve():
+                    self.svc.switch_root(Path(kit))
+                return self.json(200, {"ok": True})
             if action == "cancel":
                 setup.cancel()
                 return self.json(200, {"ok": True})

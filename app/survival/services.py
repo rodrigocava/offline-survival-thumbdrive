@@ -63,6 +63,16 @@ class Services:
             self.children.append(p)
         return p
 
+    def switch_root(self, root: Path) -> None:
+        """Point this running app at another kit (setup → "Open the app now") and start its programs."""
+        global LOG_FILE
+        self.stop_all()
+        self.L = Layout(root)
+        self.llm, self.llm_state, self.llm_error, self.current_size = None, "starting", "", ""
+        LOG_FILE = self.L.logs / "app.log"
+        log(f"Now running the kit at {root}")
+        threading.Thread(target=self.start_all, daemon=True).start()
+
     def start_all(self, model_size: str | None = None) -> None:
         threading.Thread(target=self.start_library, daemon=True).start()
         threading.Thread(target=self.start_routes, daemon=True).start()
