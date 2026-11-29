@@ -288,7 +288,7 @@ class Setup:
                     tasks.append(Task(id=f"pointer:{i['model_size']}", title=f"Select the {i['model_size']} AI model",
                                       kind="step", after=[d["id"]],
                                       run=lambda log, kit=kit, s=i["model_size"], n=d["dest"]: (
-                                          (kit / "ai" / "models" / f"{s}.current").write_text(Path(n).name + "\n"))))
+                                          (kit / "ai" / "models" / f"{s}.current").write_text(Path(n).name + "\n", encoding="utf-8"))))
             self.kit = kit
             self.app_updated = False
             self.engine = Engine(kit)
@@ -320,7 +320,7 @@ class Setup:
     def _task(d: dict) -> Task:
         return Task(id=d["id"], title=d["title"], kind=d.get("kind", "file"), url=d["url"], dest=d["dest"],
                     size=d.get("size"), sha256=d.get("sha256"), md5=d.get("md5"), version=d.get("version"),
-                    pick=d.get("pick"), replaces=list(d.get("replaces") or []))
+                    pick=d.get("pick"), replaces=list(d.get("replaces") or []), exclude=list(d.get("exclude") or []))
 
     def _app_task(self, kit: Path, from_kit: bool = False) -> Task:
         """Install app/ + pipeline/ on the drive: from this checkout during setup, or – when Update runs
@@ -340,7 +340,7 @@ class Setup:
                 for name in ("QUICK_START.md", "README.md"):
                     if (src / name).is_file():
                         shutil.copy2(src / name, kit / name)
-                (kit / "app" / "VERSION").write_text((version or "dev") + "\n")
+                (kit / "app" / "VERSION").write_text((version or "dev") + "\n", encoding="utf-8")
                 self.app_updated = from_kit
             write_launchers(kit)
         return Task(id="app", title="Install the app on the drive", kind="step", run=run,
@@ -462,7 +462,7 @@ exec "$PY" app/app.py "$@"
           "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n\"%PY%\" app\\app.py %*\r\npause\r\n"
     for name, text in (("Start (Mac).command", mac), ("start.sh", sh)):
         p = kit / name
-        p.write_text(text, newline="\n")
+        p.write_text(text, encoding="utf-8", newline="\n")   # Windows default is cp1252 (no "→")
         try:
             p.chmod(0o755)
         except OSError:

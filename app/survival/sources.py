@@ -261,7 +261,9 @@ def python_runtimes() -> list[dict]:
         _, a = max(cands, key=lambda c: c[0])
         out.append({"id": f"runtime:{plat}", "title": f"Python for {plat}", "kind": "archive",
                     "url": a["browser_download_url"], "dest": f"runtime/{plat}", "size": a["size"],
-                    "sha256": _digest(a), "version": a["name"], "pick": python_executable(plat), "plat": plat})
+                    "sha256": _digest(a), "version": a["name"], "pick": python_executable(plat), "plat": plat,
+                    # Case-colliding terminfo names (P4/p4) can't coexist on exFAT/NTFS; Python doesn't need them.
+                    "exclude": ["*/share/terminfo/*"]})
     return out
 
 

@@ -10,6 +10,7 @@ import argparse
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
+import gc
 import json
 import math
 import os
@@ -335,7 +336,9 @@ def build(pbf: Path, bbox: tuple[float, float, float, float], out_json: Path,
                              tags.get("phone") or tags.get("contact:phone", ""), flags, "", "", ""])
 
     log(f"Reading {pbf} (bbox {','.join(map(str, bbox))}, language {lang})")
-    with tempfile.TemporaryDirectory(prefix="services-osm-") as scratch:
+    # ignore_cleanup_errors: on Windows the node-location file can stay mapped until the osmium objects
+    # are collected; a leftover file in %TEMP% must not fail the whole build (WinError 32, seen on Windows 11).
+    with tempfile.TemporaryDirectory(prefix="services-osm-", ignore_cleanup_errors=True) as scratch:
         processor = (osmium.FileProcessor(pbf)
                      .with_locations(storage=f"sparse_file_array,{scratch}/locations")
                      .with_areas(osmium.filter.KeyFilter(*(key for key in CANDIDATE_KEYS if key != "highway")))
@@ -396,8 +399,11 @@ def build(pbf: Path, bbox: tuple[float, float, float, float], out_json: Path,
                         city_polygons.append(polygon)
                 # Closed service ways were already handled; relation areas are new.
                 add_point(center, tags, cat if not obj.from_way() else None, kind)
-        # Release the memory mapping before TemporaryDirectory removes its file (Windows too).
+        # Release the memory mapping before TemporaryDirectory removes its file (Windows too):
+        # the last `obj` and reference cycles also keep the location index alive.
+        obj = None
         del processor
+        gc.collect()
 
     log(f"Indexing {len(area_polygons):,} local and {len(city_polygons):,} municipal boundaries")
     areas = _PolygonIndex(area_polygons, bbox)

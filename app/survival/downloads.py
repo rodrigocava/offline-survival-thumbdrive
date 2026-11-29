@@ -50,6 +50,9 @@ class Task:
     md5: str | None = None
     version: str | None = None
     pick: str | None = None
+    # Archive members to leave out (fnmatch globs on the member path), e.g. "*/share/terminfo/*":
+    # Linux Python ships names that differ only in case, which NTFS/exFAT/APFS can't hold side by side.
+    exclude: list[str] = field(default_factory=list)
     replaces: list[str] = field(default_factory=list)
     run: Callable[[Callable[[str], None]], None] | None = None
     after: list[str] = field(default_factory=list)
@@ -521,7 +524,7 @@ class Engine:
             if not progress:
                 raise ValueError("Dangling or cyclic archive link")
 
-    def _extract(self, part: Path, base: Path):
+    def _extract(self, part: Path, base: Path, exclude: list[str] | None = None):
         links = {}
         entries = set()
         if zipfile.is_zipfile(part):
@@ -532,6 +535,8 @@ class Engine:
                     while name.startswith("./"):
                         name = name[2:]
                     if name.rstrip("/") in {"", "."} and member.is_dir():
+                        continue
+                    if exclude and any(fnmatch.fnmatch(name, g) for g in exclude):
                         continue
                     path = self._archive_path(base, name)
                     if path in entries and not member.is_dir():
@@ -561,6 +566,8 @@ class Engine:
                     while name.startswith("./"):
                         name = name[2:]
                     if name.rstrip("/") in {"", "."} and member.isdir():
+                        continue
+                    if exclude and any(fnmatch.fnmatch(name, g) for g in exclude):
                         continue
                     path = self._archive_path(base, name)
                     if path in entries and not member.isdir():
@@ -603,7 +610,7 @@ class Engine:
         base = self._path(temporary)
         base.mkdir(parents=True)
         try:
-            self._extract(part, base)
+            self._extract(part, base, task.exclude)
             source = base
             if task.pick:
                 # "kiwix-serve" → the folder holding that file; "bin/python3" → the folder holding bin/.

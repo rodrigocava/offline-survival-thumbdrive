@@ -32,7 +32,7 @@ def write_config(routing_dir: Path, port: int = PORT) -> Path:
     cfg["httpd"]["service"]["interrupt"] = f"ipc:///tmp/valhalla_interrupt_{port}"
     routing_dir.mkdir(parents=True, exist_ok=True)
     out = routing_dir / "valhalla.json"
-    out.write_text(json.dumps(cfg, indent=1))
+    out.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
     return out
 
 

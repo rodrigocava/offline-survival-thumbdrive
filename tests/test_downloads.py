@@ -635,3 +635,22 @@ def test_pick_path_must_be_relative(tmp_path):
                                          dest="runtime/x", pick=bad)])
         task = engine.snapshot()["tasks"][0]
         assert task["state"] == "error" and "Unsafe" in task["error"]
+
+
+def test_archive_exclude_skips_case_colliding_members(tmp_path, http_files):
+    # Linux Python ships share/terminfo/p/p4 and share/terminfo/P/P4: fatal on NTFS/exFAT/APFS.
+    import io
+    import tarfile
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        for name, data in (("python/bin/python3", b"py"), ("python/share/terminfo/p/p4", b"a"),
+                           ("python/share/terminfo/P/P4", b"b")):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode = len(data), 0o755
+            tar.addfile(info, io.BytesIO(data))
+    remote = http_files(buf.getvalue())
+    task = file_task(remote, id="runtime:linux-x64", kind="archive", dest="runtime/linux-x64",
+                     pick="bin/python3", exclude=["*/share/terminfo/*"])
+    assert execute(tmp_path, [task]).snapshot()["state"] == "done"
+    root = tmp_path / "runtime/linux-x64"
+    assert (root / "bin/python3").is_file() and not (root / "share").exists()
