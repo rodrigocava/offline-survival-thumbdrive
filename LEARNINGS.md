@@ -69,6 +69,23 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **Wizard drive list:** re-rendering the list on every 3-second poll swallowed clicks, so only re-render when something changed.
 - **This dev Mac's system disk is nearly full (~1–2 GB free).** Keep end-to-end tests small (Luxembourg is 48 MB) and clean up `~/.cache/survival-drive/build`.
 
+## Portable Python (tested 2026-11-29)
+- python-build-standalone publishes `latest-release.json` and GitHub assets with sha256 digests. Use
+  `cpython-3.13.N+TAG-<triple>-install_only_stripped.tar.gz` (22–36 MB). Unix layout: `python/bin/python3`
+  (a **symlink** to python3.13, dereferenced on exFAT), `python/lib/python3.13/site-packages`. Windows:
+  `python/python.exe`, `python/Lib/site-packages`, and **also** `python/Lib/venv/scripts/nt/python.exe`,
+  so archive `pick` takes the shallowest match.
+- Extracted size: Python 66 MB (1,683 files), plus packages ≈ 155–203 MB per platform on the drive.
+- **This computer's pip can install other platforms' wheels:** `pip install --target DIR --only-binary=:all:
+  --platform <tag> --python-version 3.13 --implementation cp pyvalhalla osmium reportlab`. Tags:
+  `macosx_15_0_arm64`, `manylinux_2_28_x86_64`, `manylinux_2_28_aarch64`, `win_amd64`. pip also accepts
+  older tags (osmium is macosx_11, charset-normalizer manylinux1). All four resolve with no source builds.
+- **`curl | sh` has no script path.** `$0` is `sh`, so "am I in a checkout?" checks `dirname $0` for
+  `app/app.py`, else downloads the app archive. Launchers and the bootstrap pass `"$@"` through
+  (`--no-browser` for tests).
+- **Update running from the drive can't copy the app onto itself.** Skip the copy when the source is
+  the kit; newer app code must come from a published archive.
+
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.
 

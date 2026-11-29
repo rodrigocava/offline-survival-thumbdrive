@@ -600,3 +600,38 @@ def test_empty_job_and_duplicate_ids(tmp_path):
     engine = Engine(tmp_path)
     with pytest.raises(ValueError, match="unique"):
         engine.start([Task("a", "A"), Task("a", "Again")])
+
+
+def test_archive_pick_relative_path_keeps_the_parent_folder(tmp_path, http_files):
+    # python-build-standalone layout: python/bin/python3 (a symlink) → install python/ itself.
+    import io
+    import tarfile
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w:gz") as tar:
+        def add(name, data=b"", mode=0o644, link=None):
+            info = tarfile.TarInfo(name)
+            if link:
+                info.type, info.linkname = tarfile.SYMTYPE, link
+            else:
+                info.size, info.mode = len(data), mode
+            tar.addfile(info, io.BytesIO(data) if not link else None)
+        add("python/bin/python3.13", b"interpreter", 0o755)
+        add("python/bin/python3", link="python3.13")
+        add("python/lib/python3.13/os.py", b"# stdlib")
+        add("python/lib/libpython3.13.dylib", b"lib")
+    remote = http_files(buf.getvalue())
+    task = file_task(remote, id="runtime:macos-arm64", kind="archive", dest="runtime/macos-arm64",
+                     pick="bin/python3")
+    assert execute(tmp_path, [task]).snapshot()["state"] == "done"
+    root = tmp_path / "runtime/macos-arm64"
+    assert (root / "bin/python3").read_bytes() == b"interpreter" and (root / "bin/python3").stat().st_mode & 0o111
+    assert (root / "lib/python3.13/os.py").is_file()
+    assert not (root / "python").exists() and not any(p.is_symlink() for p in root.rglob("*"))
+
+
+def test_pick_path_must_be_relative(tmp_path):
+    for bad in ("../bin/python3", "/bin/python3", "bin/../python3"):
+        engine = execute(tmp_path, [Task(id="x", title="x", kind="archive", url="http://127.0.0.1:9/x",
+                                         dest="runtime/x", pick=bad)])
+        task = engine.snapshot()["tasks"][0]
+        assert task["state"] == "error" and "Unsafe" in task["error"]

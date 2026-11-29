@@ -10,6 +10,7 @@ Checked live 2026-11-29: Kiwix publishes `<file>.sha256`, Geofabrik `<file>.md5`
 """
 from __future__ import annotations
 
+import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
@@ -202,6 +203,48 @@ def linux_mint_iso(edition: str = "cinnamon") -> dict | None:
     return {"id": "linux:mint", "title": f"Linux Mint {v} ({edition}) – live system for Ventoy", "kind": "file",
             "url": url, "dest": f"linux/{name}", "size": net.head_size(url), "sha256": sha, "version": name,
             "replaces": ["linux/linuxmint-*.iso"]}
+
+
+# ---------------------------------------------------------------------- portable Python
+PYTHON_MINOR = "3.13"
+# python-build-standalone target triple and the pip platform tag for its wheels.
+# macOS 15 because the pyvalhalla wheel is macosx_15_0_arm64; pip also accepts older macOS/manylinux tags.
+RUNTIMES = {
+    "macos-arm64": ("aarch64-apple-darwin", "macosx_15_0_arm64"),
+    "linux-x64": ("x86_64-unknown-linux-gnu", "manylinux_2_28_x86_64"),
+    "linux-arm64": ("aarch64-unknown-linux-gnu", "manylinux_2_28_aarch64"),
+    "windows-x64": ("x86_64-pc-windows-msvc", "win_amd64"),
+}
+# Installed into every platform's Python on the drive (routing, services rebuild, cards PDF).
+RUNTIME_PACKAGES = ["pyvalhalla", "osmium", "reportlab"]
+
+
+def site_packages(plat: str) -> str:
+    """Relative to runtime/<plat>/."""
+    return "Lib/site-packages" if plat.startswith("windows") else f"lib/python{PYTHON_MINOR}/site-packages"
+
+
+def python_executable(plat: str) -> str:
+    return "python.exe" if plat.startswith("windows") else "bin/python3"
+
+
+def python_runtimes() -> list[dict]:
+    """Newest CPython 3.13 'install_only_stripped' build per platform (astral-sh/python-build-standalone)."""
+    rel = net.get_json("https://api.github.com/repos/astral-sh/python-build-standalone/releases/latest")
+    out = []
+    only = {p for p in os.environ.get("SURVIVAL_RUNTIME_PLATFORMS", "").split(",") if p}   # dev/testing only
+    for plat, (triple, _) in RUNTIMES.items():
+        if only and plat not in only:
+            continue
+        rx = re.compile(rf"cpython-{re.escape(PYTHON_MINOR)}\.(\d+)\+\d+-{re.escape(triple)}-install_only_stripped\.tar\.gz$")
+        cands = [(int(m[1]), a) for a in rel.get("assets", []) if (m := rx.match(a["name"]))]
+        if not cands:
+            raise RuntimeError(f"No Python {PYTHON_MINOR} build for {plat} in {rel.get('tag_name')}")
+        _, a = max(cands, key=lambda c: c[0])
+        out.append({"id": f"runtime:{plat}", "title": f"Python for {plat}", "kind": "archive",
+                    "url": a["browser_download_url"], "dest": f"runtime/{plat}", "size": a["size"],
+                    "sha256": _digest(a), "version": a["name"], "pick": python_executable(plat), "plat": plat})
+    return out
 
 
 # ---------------------------------------------------------------------- checksums

@@ -222,8 +222,8 @@ class Engine:
             raise ValueError("Download requires url and dest")
         if task.kind == "step" and not callable(task.run):
             raise ValueError("Step requires run(log)")
-        if task.pick is not None and len(_relative(task.pick).parts) != 1:
-            raise ValueError("pick must be a filename")
+        if task.pick is not None:
+            _relative(task.pick)   # a file name, or a relative path like "bin/python3" (no "..", not absolute)
         for pattern in task.replaces:
             _relative(pattern)
 
@@ -606,11 +606,16 @@ class Engine:
             self._extract(part, base)
             source = base
             if task.pick:
-                candidates = sorted(p for p in base.rglob("*") if p.is_file()
-                                    and p.name in {task.pick, task.pick + ".exe"})
+                # "kiwix-serve" → the folder holding that file; "bin/python3" → the folder holding bin/.
+                want = PurePosixPath(task.pick).parts
+                names = {want[-1], want[-1] + ".exe"}
+                # Shallowest match wins: Windows Python also ships Lib/venv/scripts/nt/python.exe.
+                candidates = sorted((p for p in base.rglob("*") if p.is_file() and p.name in names
+                                     and p.parent.parts[len(p.parent.parts) - (len(want) - 1):] == want[:-1]),
+                                    key=lambda p: (len(p.parts), str(p)))
                 if not candidates:
                     raise ValueError(f"Archive does not contain {task.pick}")
-                source = candidates[0].parent
+                source = candidates[0].parents[len(want) - 1]
             self._check_cancel()
 
             def copy(source_file, target_file):
@@ -621,7 +626,8 @@ class Engine:
             for path in self._path(new).rglob("*"):
                 self._check_cancel()
                 if path.is_file() and (path.stat().st_mode & 0o111
-                                       or (task.pick and path.name in {task.pick, task.pick + ".exe"})
+                                       or (task.pick and path.name in {PurePosixPath(task.pick).name,
+                                                                       PurePosixPath(task.pick).name + ".exe"})
                                        or path.name.endswith((".so", ".dylib"))):
                     path.chmod(path.stat().st_mode | 0o111)
             self._check_cancel()

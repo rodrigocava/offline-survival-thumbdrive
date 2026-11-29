@@ -1,15 +1,26 @@
 # Quick start
 
-> **Status (2026-11-29):** the setup wizard works from a developer checkout: it downloads
-> everything onto a drive and installs the app and launchers. The bootstrap one-liner and the bundled
-> Python aren't built yet, so the drive's launchers use the computer's `python3` (≥ 3.12, with
-> pyvalhalla, pyosmium and reportlab installed) for now. See [ROADMAP.md](ROADMAP.md).
+> **Status (2026-11-29):** setup works end to end from this repo. The bootstrap gets its own Python,
+> and the drive gets a portable Python for every platform. The one-liner needs a published URL first
+> (see DEPLOY.md). See [ROADMAP.md](ROADMAP.md).
 
 ## Set up a drive (wizard)
 
+macOS (Apple Silicon) / Linux:
+
 ```bash
-.venv/bin/python app/app.py
+sh bootstrap.sh
 ```
+
+Windows (PowerShell):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File bootstrap.ps1
+```
+
+The bootstrap downloads a private Python into `~/.cache/survival-drive` (Windows:
+`%LOCALAPPDATA%\survival-drive`), installs pyvalhalla, osmium and reportlab into it, and opens the wizard.
+Once published, this becomes `curl -fsSL <url>/bootstrap.sh | sh` / `irm <url>/bootstrap.ps1 | iex`.
 
 With no kit around, the page opens at http://localhost:8765/setup: pick the city, the contents and
 the drive, and press Start. Everything goes into `<drive>/SurvivalDrive/`. To develop the page

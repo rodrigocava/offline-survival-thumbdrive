@@ -60,3 +60,21 @@ def test_replace_dir_swaps_atomically(tmp_path):
     setupmod._replace_dir(src, dest)
     assert (dest / "a.txt").read_text() == "new" and not (dest / "old.txt").exists()
     assert not (tmp_path / "dest.new").exists() and not (tmp_path / "dest.old").exists()
+
+
+def test_app_task_is_a_no_op_copy_when_running_from_the_kit(tmp_path, monkeypatch):
+    kit = tmp_path / "SurvivalDrive"
+    (kit / "app").mkdir(parents=True)
+    (kit / "QUICK_START.md").write_text("x")
+    monkeypatch.setattr(setupmod, "REPO_DIR", kit)
+    monkeypatch.setattr(setupmod, "APP_DIR", kit / "app")
+    Setup()._app_task(kit).run(lambda msg: None)
+    assert (kit / "QUICK_START.md").read_text() == "x" and (kit / "start.sh").is_file()
+
+
+def test_runtime_paths():
+    from survival import sources
+    assert sources.site_packages("windows-x64") == "Lib/site-packages"
+    assert sources.site_packages("linux-arm64") == f"lib/python{sources.PYTHON_MINOR}/site-packages"
+    assert sources.python_executable("windows-x64") == "python.exe"
+    assert set(sources.RUNTIMES) == set(sources.PLATFORMS)

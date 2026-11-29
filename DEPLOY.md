@@ -33,20 +33,32 @@ the UI so it keeps working.
 
 This writes `routing/valhalla.json` and `routing/tiles/` next to the GraphHopper files; they don't
 conflict. Then run the new app from this repo with `--root /Volumes/Documentos/SaoPauloOffline`
-(see QUICK_START.md). Running it **from the drive** needs the bundled Python, which isn't built yet.
+(see QUICK_START.md). A drive set up by the wizard runs on its own bundled Python instead.
 
-## Target: the new app on a drive (not built yet)
+## Publishing the one-liner
+
+1. Push this repo to a public host (e.g. GitHub).
+2. In `bootstrap.sh` and `bootstrap.ps1`, replace `__APP_ARCHIVE_URL__` with the release archive URL
+   (e.g. `https://github.com/<owner>/<repo>/archive/refs/tags/vYYYY.MM.DD.tar.gz`).
+3. The one-liners become:
+   - macOS/Linux: `curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/bootstrap.sh | sh`
+   - Windows: `irm https://raw.githubusercontent.com/<owner>/<repo>/main/bootstrap.ps1 | iex`
+4. Bumping the bootstrap's Python: update `PBS_TAG`, `PY_VERSION` and the four sha256 values. Take them
+   from the GitHub release assets' `digest` field. The drive's runtimes are resolved live (newest 3.13
+   build) by `survival/sources.py`.
+
+## The new app on a drive
 
 ```
 <drive>/SurvivalDrive/
   Start (Mac).command · Start (Windows).bat · start.sh   → runtime/<plat>/python app/app.py
   config.json
   app/                     copy of this repo's app/ (survival package, ui, data)
-  runtime/<plat>/          python-build-standalone ≥ 3.12 + pip-installed pyvalhalla, reportlab, cryptography
+  runtime/<plat>/          CPython 3.13 (python-build-standalone) + pyvalhalla, osmium, reportlab
   maps/ routing/ library/ ai/ apps/ vault/ logs/
 ```
 
-Release steps, once the wizard exists:
+Release steps:
 1. `.venv/bin/python -m pytest tests -q` and `shellcheck -S warning legacy/*.sh` must pass.
 2. Tag `vYYYY.MM.DD` and zip `app/` + `pipeline/` as the self-update archive (`SCRIPTS_URL` in `tools/self-update.conf` today).
 3. The Update tab downloads the zip, stops services, swaps `app/` via a temp folder + rename, and restarts.

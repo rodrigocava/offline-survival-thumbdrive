@@ -13,6 +13,7 @@ from __future__ import annotations
 import math
 import os
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -57,6 +58,7 @@ def _replace_dir(src: Path, dest: Path) -> None:
 
 class Setup:
     def __init__(self) -> None:
+        self.runtimes: list[dict] = []
         self.engine: Engine | None = None
         self.kit: Path | None = None
         self.items: dict[str, dict] = {}      # id → item (from the last plan)
@@ -102,6 +104,7 @@ class Setup:
             f_om = ex.submit(sources.organic_maps_apk)
             f_ka = ex.submit(sources.kiwix_android_apk)
             f_iso = ex.submit(sources.linux_mint_iso)
+            f_rt = ex.submit(sources.python_runtimes)
         pbf = f_map.result()
         readers = f_readers.result()
         sources.fill_sizes(readers)
@@ -142,7 +145,10 @@ class Setup:
                               "Only for drives prepared with Ventoy: boot any PC or older Intel Mac into Linux.",
                               [iso], recommended=False))
 
-        base_size = _dir_size(APP_DIR) + _dir_size(REPO_DIR / "pipeline")
+        self.runtimes = f_rt.result()
+        # Measured: extracted Python + packages = 155–203 MB per platform (≈ 3× the archive + ~130 MB) (pyvalhalla, osmium, reportlab).
+        base_size = _dir_size(APP_DIR) + _dir_size(REPO_DIR / "pipeline") + sum(
+            int((r["size"] or 0) * 3) + 130_000_000 for r in self.runtimes)
         self.items = {i["id"]: i for i in items}
         presets = self._presets(items, base_size)
         for i in items:
@@ -161,7 +167,8 @@ class Setup:
             "region": {"bbox": bbox, "width_km": round((e - w) * km_lat * math.cos(math.radians((s + n) / 2))),
                        "height_km": round((n - s) * km_lat), "extract": extract["name"], "extract_id": extract["id"]},
             "groups": groups, "presets": presets,
-            "base": {"id": "app", "title": "The app itself + local emergency numbers", "size": base_size},
+            "base": {"id": "app", "title": "The app, portable Python for Mac/Windows/Linux, local emergency numbers",
+                     "size": base_size},
         }
         return self.last_plan
 
@@ -251,9 +258,12 @@ class Setup:
                             "locale": f"{lang or p['lang']}-{p['country']}", "bbox": p["region"]["bbox"],
                             "region": {k: p["region"][k] for k in ("extract", "extract_id")},
                             "selected": sorted(i["id"] for i in sel), "updated": time.strftime("%Y-%m-%d")})
-            downloads = [d for i in sel for d in i["downloads"]]
+            downloads = [d for i in sel for d in i["downloads"]] + list(self.runtimes)
             sources.fill_checksums(downloads)
             tasks = [self._app_task(kit)] + [self._task(d) for d in downloads]
+            for r in self.runtimes:
+                tasks.append(Task(id=f"packages:{r['plat']}", title=f"Install Python packages – {r['plat']}", kind="step",
+                                  after=[r["id"]], run=lambda log, kit=kit, plat=r["plat"]: install_packages(kit, plat, log)))
             ids_sel = {i["id"] for i in sel}
             if "routing" in ids_sel:
                 tasks.append(Task(id="routing", title="Build offline directions", kind="step", after=["map-extract"],
@@ -300,13 +310,16 @@ class Setup:
 
     def _app_task(self, kit: Path) -> Task:
         def run(log):
-            log("Copying the app to the drive")
-            _replace_dir(APP_DIR, kit / "app") if APP_DIR != (kit / "app").resolve() else None
-            if (REPO_DIR / "pipeline").is_dir() and REPO_DIR != kit:
-                _replace_dir(REPO_DIR / "pipeline", kit / "pipeline")
-            for name in ("QUICK_START.md",):
-                if (REPO_DIR / name).is_file():
-                    shutil.copy2(REPO_DIR / name, kit / name)
+            # When Update runs from the drive itself, the source IS the kit: nothing to copy.
+            # (Fetching newer app code needs a published release archive – see ROADMAP.)
+            if REPO_DIR.resolve() != kit.resolve():
+                log("Copying the app to the drive")
+                _replace_dir(APP_DIR, kit / "app")
+                if (REPO_DIR / "pipeline").is_dir():
+                    _replace_dir(REPO_DIR / "pipeline", kit / "pipeline")
+                for name in ("QUICK_START.md",):
+                    if (REPO_DIR / name).is_file():
+                        shutil.copy2(REPO_DIR / name, kit / name)
             write_launchers(kit)
         return Task(id="app", title="Install the app on the drive", kind="step", run=run)
 
@@ -333,6 +346,42 @@ class Setup:
         os.replace(tmp, kit / "maps" / "services.json")
 
 
+def install_packages(kit: Path, plat: str, log) -> None:
+    """pip-install RUNTIME_PACKAGES for `plat` using THIS Python's pip (it can't run the other platforms'
+    interpreters), as binary wheels only, into a local folder – then copy into the drive's site-packages."""
+    major, minor = sources.PYTHON_MINOR.split(".")
+    tag = sources.RUNTIMES[plat][1]
+    work = cache_dir() / "build" / f"packages-{plat}"
+    shutil.rmtree(work, ignore_errors=True)
+    cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "--no-input",
+           "--target", str(work), "--only-binary=:all:", "--platform", tag, "--python-version", f"{major}.{minor}",
+           "--implementation", "cp", "--upgrade", *sources.RUNTIME_PACKAGES]
+    log(f"Downloading packages for {plat}: {', '.join(sources.RUNTIME_PACKAGES)}")
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError(f"pip failed for {plat}: {(r.stderr or r.stdout).strip()[-400:]}")
+    dest = kit / "runtime" / plat / sources.site_packages(plat)
+    dest.mkdir(parents=True, exist_ok=True)
+    log(f"Copying packages to the drive ({plat})")
+    for item in work.iterdir():
+        if item.name in ("__pycache__", "bin"):
+            continue
+        target = dest / item.name
+        if target.is_dir():
+            shutil.rmtree(target)
+        elif target.exists():
+            target.unlink()
+        if item.is_dir():
+            shutil.copytree(item, target, symlinks=False, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            shutil.copy2(item, target)
+    # The valhalla tools must be executable after the copy (exFAT/zip may drop the bit).
+    for f in (dest / "valhalla" / "bin").glob("*"):
+        if f.is_file() and not WINDOWS:
+            f.chmod(f.stat().st_mode | 0o111)
+    shutil.rmtree(work, ignore_errors=True)
+
+
 def write_launchers(kit: Path) -> None:
     """Start scripts at the kit root. They prefer the bundled Python (runtime/<plat>/) and fall back to
     a system python3 ≥ 3.12 – the bundled runtime is a later roadmap step."""
@@ -341,7 +390,7 @@ def write_launchers(kit: Path) -> None:
 cd "$(dirname "$0")" || exit 1
 PY="runtime/macos-arm64/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
-exec "$PY" app/app.py
+exec "$PY" app/app.py "$@"
 """
     sh = """#!/bin/sh
 # Start the Survival Drive:  sh start.sh
@@ -349,10 +398,10 @@ cd "$(dirname "$0")" || exit 1
 case "$(uname -m)" in aarch64|arm64) P=linux-arm64 ;; *) P=linux-x64 ;; esac
 PY="runtime/$P/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
-exec "$PY" app/app.py
+exec "$PY" app/app.py "$@"
 """
     bat = "@echo off\r\nrem Double-click to start the Survival Drive.\r\ncd /d \"%~dp0\"\r\n" \
-          "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n\"%PY%\" app\\app.py\r\npause\r\n"
+          "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n\"%PY%\" app\\app.py %*\r\npause\r\n"
     for name, text in (("Start (Mac).command", mac), ("start.sh", sh)):
         p = kit / name
         p.write_text(text, newline="\n")
