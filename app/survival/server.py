@@ -1,0 +1,220 @@
+"""HTTP server on 127.0.0.1:8765 – serves the UI, proxies the local services, small JSON API.
+
+    /                    app/ui/*  (static, with HTTP Range support – needed for .pmtiles later)
+    /llm/*               → llama-server  :8081  (streams SSE)
+    /kiwix/*             → kiwix-serve   :8090  (kiwix sends no CORS headers, so always proxy)
+    /valhalla/*          → valhalla_service :8002 (raw)
+    /api/status          services + model state
+    /api/model   POST    {"size": "small"|"medium"}
+    /api/route           ?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=pt-BR → simplified route
+    /api/emergency       local emergency numbers for the configured country
+    /data/services.json  maps/services.json
+Private files (vault, 2fa.kdbx, documents) are never served from here.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import mimetypes
+import re
+import threading
+import urllib.parse
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from . import config as cfgmod
+from . import routing
+from .services import KIWIX_PORT, LLM_PORT, ROUTE_PORT, Services
+
+UI_PORT = 8765
+UI_DIR = Path(__file__).resolve().parent.parent / "ui"
+HOP = {"connection", "content-length", "host", "transfer-encoding", "upgrade", "expect", "keep-alive",
+       "te", "trailer", "proxy-connection", "http2-settings"}
+PROXIES = {"/llm": LLM_PORT, "/kiwix": KIWIX_PORT, "/valhalla": ROUTE_PORT}
+mimetypes.add_type("application/vnd.pmtiles", ".pmtiles")
+mimetypes.add_type("text/javascript", ".js")
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "SurvivalDrive/0.1"
+    svc: Services            # set by make_server
+    ui_dir: Path = UI_DIR
+
+    def log_message(self, fmt, *args):   # keep the console quiet; errors still go to stderr
+        pass
+
+    # ------------------------------------------------------------------ dispatch
+    def do_GET(self): self.route()
+    def do_POST(self): self.route()
+    def do_HEAD(self): self.route()
+    def do_OPTIONS(self): self.route()
+
+    def route(self):
+        u = urllib.parse.urlsplit(self.path)
+        path = u.path
+        try:
+            for prefix, port in PROXIES.items():
+                if path == prefix or path.startswith(prefix + "/"):
+                    return self.proxy(port, path[len(prefix):] or "/", u.query)
+            if path == "/api/status":
+                return self.json(200, {**self.svc.status(), "config": cfgmod.public(self.svc.L)})
+            if path == "/api/model" and self.command == "POST":
+                body = self.body_json()
+                size = "medium" if body.get("size") == "medium" else "small"
+                threading.Thread(target=self.svc.start_model, args=(size,), daemon=True).start()
+                return self.json(200, {"ok": True, "size": size})
+            if path == "/api/route":
+                return self.api_route(urllib.parse.parse_qs(u.query))
+            if path == "/api/emergency":
+                return self.api_emergency(urllib.parse.parse_qs(u.query))
+            if path == "/data/services.json":
+                return self.file(self.svc.L.services_json)
+            return self.static(path)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:  # noqa: BLE001 – report anything to the page
+            try:
+                self.json(502, {"error": str(e)})
+            except Exception:
+                pass
+
+    # ------------------------------------------------------------------ API
+    def api_route(self, q: dict):
+        def pt(name):
+            m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*", (q.get(name) or [""])[0])
+            if not m:
+                raise ValueError(f"'{name}' must be lat,lon")
+            return {"lat": float(m[1]), "lon": float(m[2])}
+        try:
+            a, b = pt("from"), pt("to")
+        except ValueError as e:
+            return self.json(400, {"error": str(e)})
+        mode = (q.get("mode") or ["car"])[0]
+        lang = (q.get("lang") or [cfgmod.load(self.svc.L).get("locale", "en-US")])[0]
+        body = json.dumps(routing.request(a, b, mode, lang)).encode()
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", ROUTE_PORT, timeout=60)
+            c.request("POST", "/route", body, {"Content-Type": "application/json"})
+            r = c.getresponse()
+            data = json.loads(r.read() or b"{}")
+        except OSError:
+            return self.json(503, {"error": "route planner is not running yet"})
+        if r.status != 200 or "trip" not in data:
+            return self.json(404 if r.status == 400 else 502, {"error": data.get("error", "No route found"), "code": data.get("error_code")})
+        return self.json(200, {"mode": mode, **routing.simplify(data)})
+
+    def api_emergency(self, q: dict):
+        try:
+            from . import emergency
+        except ImportError:
+            return self.json(404, {"error": "emergency numbers module not installed"})
+        conf = cfgmod.load(self.svc.L)
+        cc = (q.get("country") or [conf.get("country") or ""])[0]
+        lang = (q.get("lang") or [conf.get("lang") or "en"])[0]
+        if not cc:
+            return self.json(404, {"error": "no country configured – run the setup wizard"})
+        return self.json(200, {"country": cc.upper(), "lang": lang, "numbers": emergency.flat_list(cc, lang),
+                               "raw": emergency.numbers_for(cc)})
+
+    # ------------------------------------------------------------------ proxy
+    def proxy(self, port: int, rest: str, query: str):
+        n = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(n) if n else None
+        headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
+        try:
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=600)
+            c.request(self.command, rest + ("?" + query if query else ""), body, headers)
+            r = c.getresponse()
+        except OSError:
+            return self.json(503, {"error": f"service on port {port} is not running yet"})
+        self.send_response(r.status)
+        for k, v in r.getheaders():
+            if k.lower() not in HOP:
+                self.send_header(k, v)
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        while True:   # stream (the AI answer arrives word by word as SSE)
+            chunk = r.read1(8192) if hasattr(r, "read1") else r.read(8192)
+            if not chunk:
+                break
+            self.wfile.write(chunk)
+            self.wfile.flush()
+
+    # ------------------------------------------------------------------ files
+    def static(self, raw: str):
+        p = urllib.parse.unquote(raw)
+        if p.endswith("/"):
+            p += "index.html"
+        root = self.ui_dir.resolve()
+        f = (root / p.lstrip("/")).resolve()
+        if root not in f.parents and f != root:
+            return self.json(404, {"error": "not found"})
+        return self.file(f)
+
+    def file(self, f: Path):
+        if not f.is_file():
+            return self.json(404, {"error": "not found"})
+        size = f.stat().st_size
+        ctype = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype in ("application/json", "text/javascript"):
+            ctype += "; charset=utf-8"
+        start, end, status = 0, size - 1, 200
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+        if m and size:
+            if m[1] == "":                      # suffix range: last N bytes
+                start = max(0, size - int(m[2] or 0))
+            else:
+                start = int(m[1])
+                end = min(int(m[2]), size - 1) if m[2] else size - 1
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.end_headers()
+                return
+            status = 206
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(end - start + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "no-cache")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        with open(f, "rb") as fh:
+            fh.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = fh.read(min(1 << 20, left))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                left -= len(chunk)
+
+    # ------------------------------------------------------------------ helpers
+    def body_json(self) -> dict:
+        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            return json.loads(self.rfile.read(n) or b"{}") if n else {}
+        except ValueError:
+            return {}
+
+    def json(self, code: int, obj):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(b)
+
+
+def make_server(svc: Services, port: int = UI_PORT, host: str = "127.0.0.1") -> ThreadingHTTPServer:
+    handler = type("BoundHandler", (Handler,), {"svc": svc})
+    srv = ThreadingHTTPServer((host, port), handler)
+    srv.daemon_threads = True
+    return srv
