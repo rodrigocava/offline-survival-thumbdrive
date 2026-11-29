@@ -23,6 +23,13 @@ that every change must follow into the short list in `CLAUDE.md`.
 - The zimgit survival manuals have **no full-text index**: `/search` returns no results, so use title suggestions.
 - Multi-book search only works within one language (`books.filter.lang=eng|por`).
 - kiwix-serve sends **no CORS headers**, so the page always goes through the app's `/kiwix` proxy.
+- kiwix-serve **redirects to its own root** (`/content/<book>` → `/content/<book>/home`). Behind a path proxy
+  the `Location` must get the `/kiwix` prefix back (`server.proxied_location`), or the browser lands on our 404 JSON
+  (Chrome shows it as an empty "Pretty-print" page).
+- zimgit books (water, knots, food…) are **small JS apps** (pouchdb + jQuery) that open PDFs with `target=_blank`.
+  The Library page shows books from kiwix's own origin `http://127.0.0.1:8090` with
+  `sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"`. Because the
+  origin differs from the app's, book scripts can't reach the app or the vault API. kiwix also sends its own CSP sandbox.
 - The OPDS catalog uses **ISO 639-3** language codes (`por`, `eng`), not 2-letter codes.
 - In the live catalog `<name>` has **no flavour** (`wikipedia_pt_all` is maxi, nopic *and* mini; the
   flavour is in `<flavour>`). Track the newest book per (name, flavour), or editions collapse.

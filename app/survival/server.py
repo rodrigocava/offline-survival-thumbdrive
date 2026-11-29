@@ -35,6 +35,17 @@ mimetypes.add_type("application/vnd.pmtiles", ".pmtiles")
 mimetypes.add_type("text/javascript", ".js")
 
 
+def proxied_location(v: str, port: int, prefix: str) -> str:
+    """Redirects from a background program point at its own root (kiwix-serve: /content/<book>/ →
+    /content/<book>/home). Keep them inside our proxy prefix, or the browser lands on a 404."""
+    for origin in (f"http://127.0.0.1:{port}", f"http://localhost:{port}"):
+        if v.startswith(origin):
+            v = v[len(origin):] or "/"
+    if prefix and v.startswith("/") and not v.startswith("//") and not v.startswith(prefix + "/"):
+        v = prefix + v
+    return v
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "SurvivalDrive/0.1"
     svc: Services            # set by make_server
@@ -55,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             for prefix, port in PROXIES.items():
                 if path == prefix or path.startswith(prefix + "/"):
-                    return self.proxy(port, path[len(prefix):] or "/", u.query)
+                    return self.proxy(port, path[len(prefix):] or "/", u.query, prefix)
             if path == "/api/status":
                 ver = UI_DIR.parent / "VERSION"
                 return self.json(200, {**self.svc.status(), "config": cfgmod.public(self.svc.L),
@@ -234,7 +245,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(502, {"error": f"network or disk error: {e}"})
 
     # ------------------------------------------------------------------ proxy
-    def proxy(self, port: int, rest: str, query: str):
+    def proxy(self, port: int, rest: str, query: str, prefix: str = ""):
         n = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(n) if n else None
         headers = {k: v for k, v in self.headers.items() if k.lower() not in HOP}
@@ -247,6 +258,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(r.status)
         for k, v in r.getheaders():
             if k.lower() not in HOP:
+                if k.lower() == "location":
+                    v = proxied_location(v, port, prefix)
                 self.send_header(k, v)
         self.send_header("Connection", "close")
         self.end_headers()

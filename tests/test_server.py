@@ -116,3 +116,12 @@ def test_open_app_switches_from_setup_to_the_finished_kit(tmp_path, monkeypatch)
         svc.stop_all()
         srv.shutdown()
         srv.server_close()
+
+
+def test_proxy_keeps_redirects_inside_the_prefix():
+    from survival.server import proxied_location
+    assert proxied_location("/content/water/home", 8090, "/kiwix") == "/kiwix/content/water/home"
+    assert proxied_location("http://127.0.0.1:8090/content/x", 8090, "/kiwix") == "/kiwix/content/x"
+    assert proxied_location("/kiwix/content/x", 8090, "/kiwix") == "/kiwix/content/x"
+    assert proxied_location("home", 8090, "/kiwix") == "home"                       # relative stays relative
+    assert proxied_location("https://example.org/a", 8090, "/kiwix") == "https://example.org/a"
