@@ -141,6 +141,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, {"drives": drives.list_drives()})
             if action == "progress":
                 return self.json(200, setup.progress())
+            if action == "plan-progress":   # polled by the page while POST /plan is still working
+                return self.json(200, setup.plan_progress)
             if action == "drive-contents":
                 from . import erase
                 mount = (q.get("mount") or [""])[0]
@@ -152,8 +154,11 @@ class Handler(BaseHTTPRequestHandler):
             if action == "plan":
                 if not isinstance(body.get("place"), dict) or "bbox" not in body["place"]:
                     return self.json(400, {"error": "place (a geocode result) is required"})
-                return self.json(200, setup.plan(body["place"], body.get("lang"),
-                                                 self.headers.get("Accept-Language", "")))
+                try:
+                    return self.json(200, setup.plan(body["place"], body.get("lang"),
+                                                     self.headers.get("Accept-Language", "")))
+                finally:
+                    setup.plan_progress["running"] = False
             if action == "check":
                 return self.json(200, setup.check(body.get("mount", ""), list(body.get("items") or [])))
             if action == "start":

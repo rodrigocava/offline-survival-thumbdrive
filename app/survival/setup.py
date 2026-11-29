@@ -60,6 +60,7 @@ def _replace_dir(src: Path, dest: Path) -> None:
 class Setup:
     def __init__(self) -> None:
         self.runtimes: list[dict] = []
+        self.plan_progress: dict = {"running": False, "done": 0, "total": 0, "pending": []}
         self.app_updated = False
         self.engine: Engine | None = None
         self.kit: Path | None = None
@@ -73,7 +74,12 @@ class Setup:
         lang = lang or geo.pick_language(accept_language, cc)
         center = (place["lat"], place["lon"]) if "lat" in place else None
         bbox = geo.region_bbox(place["bbox"], center=center)
+        # Progress for /api/setup/plan-progress: the page shows "(n/total) – <what>" while it waits.
+        steps = ["regions", "map", "books", "manuals", "readers", "engines", "models", "organicmaps",
+                 "kiwix_android", "linux", "runtimes", "sizes"]
+        self.plan_progress = {"running": True, "done": 0, "total": len(steps), "pending": list(steps)}
         index = geo.load_index(cache_dir() / "geofabrik-index.json")
+        self._tick("regions")
         extract = geo.pick_extract(bbox, index)
         if not extract or not extract.get("parent"):
             # A continent (no parent) is a huge download – e.g. Luxembourg's padded area spills into
@@ -97,16 +103,20 @@ class Setup:
 
         # Resolve sources in parallel – each is a few HTTP requests.
         with ThreadPoolExecutor(8) as ex:
-            f_map = ex.submit(sources.map_extract, extract)
-            f_books = ex.submit(catalog.entries, geo.to_iso639_3(lang) or "eng")
-            f_manuals = ex.submit(sources.survival_manuals)
-            f_readers = ex.submit(sources.kiwix_readers)
-            f_engines = ex.submit(sources.llama_engines)
-            f_models = ex.submit(sources.ai_models)
-            f_om = ex.submit(sources.organic_maps_apk)
-            f_ka = ex.submit(sources.kiwix_android_apk)
-            f_iso = ex.submit(sources.linux_mint_iso)
-            f_rt = ex.submit(sources.python_runtimes)
+            def submit(key, fn, *args):
+                f = ex.submit(fn, *args)
+                f.add_done_callback(lambda _f, key=key: self._tick(key))
+                return f
+            f_map = submit("map", sources.map_extract, extract)
+            f_books = submit("books", catalog.entries, geo.to_iso639_3(lang) or "eng")
+            f_manuals = submit("manuals", sources.survival_manuals)
+            f_readers = submit("readers", sources.kiwix_readers)
+            f_engines = submit("engines", sources.llama_engines)
+            f_models = submit("models", sources.ai_models)
+            f_om = submit("organicmaps", sources.organic_maps_apk)
+            f_ka = submit("kiwix_android", sources.kiwix_android_apk)
+            f_iso = submit("linux", sources.linux_mint_iso)
+            f_rt = submit("runtimes", sources.python_runtimes)
         warnings: list[str] = []
 
         def optional(future, what, empty):
@@ -119,6 +129,7 @@ class Setup:
         pbf = f_map.result()
         readers = f_readers.result()
         sources.fill_sizes(readers)
+        self._tick("sizes")
         pbf_size = pbf.get("size") or 0
 
         items = [
@@ -182,6 +193,13 @@ class Setup:
                      "size": base_size},
         }
         return self.last_plan
+
+    def _tick(self, key: str) -> None:
+        with self.lock:
+            p = self.plan_progress
+            if key in p.get("pending", []):
+                p["pending"].remove(key)
+                p["done"] += 1
 
     def _presets(self, items: list[dict], base: int) -> dict:
         by = {i["id"]: i for i in items}
