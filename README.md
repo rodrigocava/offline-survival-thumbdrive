@@ -48,6 +48,25 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
 The drive carries its own Python for every system. Every ~6 months, with internet, use
 **Update everything** to get fresh maps and articles.
 
+## Built to be light and to adapt to your computer
+
+- **Works on modest laptops.** The step that prepares offline directions scales to the computer's
+  memory. On the whole São Paulo region (Brazil's Southeast map, 864 MB):
+
+  | Computer | Time | Peak memory |
+  |---|---|---|
+  | 12 cores, plenty of RAM | 65 s | 11.3 GB |
+  | 8 GB laptop (2 workers) | 102 s | 3.8 GB |
+
+- **Compact directions data.** Walking, bike and car routes for that whole region take 1.2 GB on the
+  drive.
+- **Downloads survive interruptions.** Every file resumes where it stopped and is checked against the
+  publisher's checksum before it's used.
+- **Updates only fetch what changed.** Files that are already current are skipped, including the app
+  itself.
+- **Only what's needed goes on the drive.** It uses trimmed builds of Python, about 150–300 MB per
+  system, and no Java.
+
 ## Status
 
 Work in progress. [ROADMAP.md](ROADMAP.md) lists what works and what's next.
