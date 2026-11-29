@@ -1,0 +1,50 @@
+# Learnings
+
+Things we found out the hard way. Add a dated entry whenever something surprises you, and move rules
+that every change must follow into the short list in `CLAUDE.md`.
+
+## Drive & file system
+- **exFAT has no symlinks.** Always copy with `cp -RL` (pyvalhalla, llama.cpp and kiwix archives contain symlinks).
+- **FAT32 can't hold files > 4 GB** (big .zim files, 9B models). Detect FAT32 and skip or warn; never format automatically.
+- **Copies to exFAT or out of zips can drop the executable bit.** The app re-adds `+x` before launching a binary.
+- **The mount point changes per computer** (`/Volumes/X`, `E:\`, `/media/user/X`), so everything on the drive uses paths relative to the kit folder.
+- **Atomic writes:** temp file + `os.replace` (for `config.json`, `assistant.jar` and future app updates), because people yank drives.
+
+## macOS
+- A downloaded `.command` file needs right-click → Open the first time. Files fetched with curl carry no quarantine flag.
+- `python3` on a clean Mac is a stub that asks to install Xcode Command Line Tools. Don't rely on it; bundle Python.
+
+## Shell scripts (legacy/)
+- `set -euo pipefail`. Any `$(…)` pipeline that may legitimately match nothing needs `|| true`.
+- Guard every `rm -rf` with `${VAR:?}`.
+- Pass negative bboxes as `--bbox="$X"`, because argparse reads `-46…` as a flag.
+
+## Kiwix
+- Multi-book search only works within one language (`books.filter.lang=eng|por`).
+- kiwix-serve sends **no CORS headers**, so the page always goes through the app's `/kiwix` proxy.
+- The OPDS catalog uses **ISO 639-3** language codes (`por`, `eng`), not 2-letter codes.
+
+## llama.cpp
+- Flags: `-m -c --host --port --jinja`, plus `-ngl 99` on Apple Silicon.
+- Turn off Qwen "thinking" per request with `chat_template_kwargs: {"enable_thinking": false}`. Reasoning text arrives in `reasoning_content`, which we ignore.
+- Loading the 4B model (2.7 GB) **from the thumb drive takes ~2 minutes** (USB read speed), so the UI must show a "loading" state.
+
+## Valhalla (tested 2026-11-29, pyvalhalla 3.9.3)
+- **Wheels** are `cp312-abi3` (any Python ≥ 3.12) for macOS arm64 (needs **macOS 15+**), manylinux x86_64/aarch64 and win_amd64. There's **no Intel Mac wheel** in any release.
+- **The wheel ships the C++ tools** in `site-packages/valhalla/bin/`: `valhalla_build_tiles`, `valhalla_service`, `valhalla_build_admins`, …
+- **Its pip entry points are broken:** `venv/bin/valhalla_build_tiles` raises `FileNotFoundError` unless that folder is on `PATH` (`_scripts.py` checks `shutil.which`). Call the binaries in `valhalla/bin/` directly. On Windows, also put `site-packages/pyvalhalla.libs` on `PATH`.
+- `valhalla.get_config()` resolves tile paths with `strict=True`, so passing paths that don't exist yet raises. Pass `""` and set `mjolnir.*` afterwards.
+- **Relative paths work:** with `tile_dir: "tiles"` and the process cwd at `routing/`, the same config works wherever the drive is mounted.
+- `valhalla_service valhalla.json 2` is a real HTTP server (prime_server). Bind it to `tcp://127.0.0.1:8002`, never `*`.
+- **SP region extract (153 MB PBF):** builds in **12.8 s**, uses 1.6 GB peak RAM, and produces 157 MB of tiles. Praça da Sé → MASP routes: car 3.4 km / 75 ms, bike 3.7 km / 7 ms, foot 3.0 km / 3 ms.
+- **Directions language:** `"language": "pt-BR"` gives Portuguese instructions ("Vire à direita para Rua Senador Feijó").
+- Route shapes are polyline **precision 6** (not Google's 5).
+- No road near a point → HTTP 400 with `error_code` 171 ("No suitable edges near location").
+- `valhalla_service` **ignores SIGTERM**. Kill it after a grace period.
+- The old GraphHopper setup needed `import.osm.ignored_highways` in its config (GraphHopper 11). That's irrelevant now, but don't resurrect GraphHopper without it.
+
+## Assistant UI
+- Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.
+
+## Process
+- Codex agents can run in parallel from the terminal: `codex exec -s workspace-write -C <repo> -o <summary.md> "<brief>"`. Its sandbox has **no network**, so give agents fixture-based tasks and a pre-made `.venv`. Give each agent its own files, and tell them not to commit.
