@@ -147,3 +147,20 @@ def test_check_requires_a_bootable_drive_when_linux_is_chosen(tmp_path, monkeypa
     monkeypatch.setattr(setupmod.erase, "boot_partition", lambda m: {"kind": "linuxboot", "mount": "/x"})
     res = s.check(str(tmp_path), ["linux:mint"])
     assert res["needs_boot"] is False and res["ok"] is True and res["boot"] == "linuxboot"
+
+
+def test_check_counts_files_already_on_the_drive_by_manifest_not_exact_size(tmp_path, monkeypatch):
+    import json as _json
+    kit = tmp_path / "SurvivalDrive"
+    (kit / ".setup").mkdir(parents=True)
+    (kit / "library" / "zims").mkdir(parents=True)
+    (kit / "library" / "zims" / "wp.zim").write_bytes(b"x" * 100)
+    (kit / ".setup" / "manifest.json").write_text(_json.dumps({"zim:wp": {"version": "wp.zim"}}))
+    s = Setup()
+    # The catalog says 1 KB more than the real file (Kiwix rounds sizes).
+    s.items = {"zim:wp": item("zim:wp", 10**10, downloads=[{"id": "zim:wp", "dest": "library/zims/wp.zim",
+                                                             "size": 10**10, "version": "wp.zim"}])}
+    monkeypatch.setattr(setupmod.drives, "check", lambda mount, need: [])
+    monkeypatch.setattr(setupmod.drives, "list_drives", lambda: [])
+    monkeypatch.setattr(setupmod.erase, "boot_partition", lambda m: {"kind": None, "mount": None})
+    assert s.check(str(tmp_path), ["zim:wp"])["need"] == 0

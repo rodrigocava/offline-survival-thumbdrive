@@ -247,12 +247,24 @@ class Setup:
                     "issues": ["The list of downloads expired – refreshing it."]}
         sel = self._selection(ids)
         need = sum(i["size"] or 0 for i in sel) + (self.last_plan or {}).get("base", {}).get("size", 0)
-        # Already-present downloads don't need space again.
+        # Already-present downloads don't need space again. Use the download manifest (what the engine
+        # itself uses to skip): catalog sizes are only approximate – Kiwix rounds to the kilobyte, so an
+        # exact size match failed for every book and a Resume asked for 30 GB that was already there.
+        try:
+            manifest = json.loads((kit / ".setup" / "manifest.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            manifest = {}
         for i in sel:
             for d in i["downloads"]:
-                f = kit / d["dest"]
-                if f.is_file() and d.get("size") and f.stat().st_size == d["size"]:
-                    need -= d["size"]
+                rec = manifest.get(d["id"]) or {}
+                if rec.get("version") == d.get("version") and (kit / d["dest"]).exists():
+                    need -= d.get("size") or 0
+            built = {"routing": kit / "routing" / "tiles", "services": kit / "maps" / "services.json"}.get(i["id"])
+            if built is not None and built.exists():
+                need -= i["size"] or 0
+        if all((manifest.get(r["id"]) or {}).get("version") == r.get("version") for r in self.runtimes):
+            need -= (self.last_plan or {}).get("base", {}).get("size", 0)   # Python runtimes already there
+        need = max(0, need)
         try:
             free = shutil.disk_usage(mount_p).free
         except OSError:
