@@ -24,6 +24,7 @@ moves, update ROADMAP.md.
 | `app/survival/{emergency,cards}.py` + `app/data/emergency_numbers.json` | Local emergency numbers and the emergency cards PDF |
 | `app/survival/{net,geo,catalog,drives}.py` | Wizard backend: Nominatim, Geofabrik extract choice, languages, Kiwix catalog, drive detection |
 | `app/survival/setup.py` · `sources.py` · `downloads.py` | Wizard/Update: plan + presets, live download sources, download engine (resume, checksums, archives, manifest) – API in `docs/setup-api.md` |
+| `app/survival/erase.py` | Opt-in "Erase and format as exFAT" (macOS `diskutil eraseDisk … MBR`, Windows `Format-Volume` via UAC, Linux: instructions only) |
 | `app/ui/setup.html` | Setup wizard page (EN/PT/ES) at `/setup`; `tools/mock_setup_server.py` serves it with canned data |
 | `pipeline/services.py` | Generic services.json builder (any country, bbox-filtered) |
 | `bootstrap.sh` · `bootstrap.ps1` | One-liner setup: checksum-pinned CPython 3.13 + packages in a user cache, then `/setup` |
@@ -41,7 +42,7 @@ moves, update ROADMAP.md.
 - **Bind everything to 127.0.0.1.** Private files (vault, `2fa.kdbx`, documents) are never served over HTTP.
 - **Keep every piece runnable without the app** (separate start scripts, PDFs).
 - **Shell:** `set -euo pipefail`, `|| true` on pipelines that may match nothing, `${VAR:?}` before `rm -rf`, `--bbox="$X"` for negative numbers.
-- **Never auto-format a drive. Never write outside the kit folder** (people keep personal files on the same drive).
+- **Never format a drive without explicit consent:** only the wizard's opt-in Erase (`survival/erase.py`), and only for removable/external drives that aren't the system disk, after the person types the drive's name. **Never write outside the kit folder** (people keep personal files on the same drive).
 
 ## Testing
 - Dev env: `.venv` (see QUICK_START.md). `.venv/bin/python -m pytest tests -q`.

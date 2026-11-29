@@ -107,6 +107,15 @@ class Setup:
             f_ka = ex.submit(sources.kiwix_android_apk)
             f_iso = ex.submit(sources.linux_mint_iso)
             f_rt = ex.submit(sources.python_runtimes)
+        warnings: list[str] = []
+
+        def optional(future, what, empty):
+            """Nice-to-have sources (manuals, phone apps, Linux ISO) must not sink the whole plan."""
+            try:
+                return future.result()
+            except Exception as e:  # noqa: BLE001
+                warnings.append(f"{what} unavailable right now ({e}) – try again later")
+                return empty
         pbf = f_map.result()
         readers = f_readers.result()
         sources.fill_sizes(readers)
@@ -127,7 +136,7 @@ class Setup:
                               f"{b['group'].title()} · {b['flavour'] or 'standard'}", [sources.kiwix_book(b)],
                               requires=["readers"], recommended=False, book_group=b["group"], flavour=b["flavour"],
                               work=b["work"]))
-        for m in f_manuals.result():
+        for m in optional(f_manuals, "Survival manuals", []):
             items.append(item(m["id"], "library", m["title"], "Practical humanitarian manual (English).", [m],
                               requires=["readers"]))
         items.append(item("readers", "library", "Library readers (Mac, Windows, Linux)",
@@ -138,10 +147,10 @@ class Setup:
             items.append(item(m["id"], "ai", m["title"],
                               "Fast, works on most laptops (8 GB RAM)." if size == "small" else "Smarter, needs 16 GB RAM.",
                               [m], requires=["ai-engine"], model_size=size))
-        for apk in (f_om.result(), f_ka.result()):
+        for apk in (optional(f_om, "Organic Maps", None), optional(f_ka, "Kiwix for Android", None)):
             if apk:
                 items.append(item(apk["id"], "apps", apk["title"], "Install on an Android phone from the drive.", [apk]))
-        iso = f_iso.result()
+        iso = optional(f_iso, "Linux ISO", None)
         if iso:
             items.append(item(iso["id"], "linux", iso["title"],
                               "Only for drives prepared with Ventoy: boot any PC or older Intel Mac into Linux.",
@@ -168,7 +177,7 @@ class Setup:
             "place": place, "country": cc, "lang": lang, "languages": geo.languages_for(cc) + (["en"] if "en" not in geo.languages_for(cc) else []),
             "region": {"bbox": bbox, "width_km": round((e - w) * km_lat * math.cos(math.radians((s + n) / 2))),
                        "height_km": round((n - s) * km_lat), "extract": extract["name"], "extract_id": extract["id"]},
-            "groups": groups, "presets": presets,
+            "groups": groups, "presets": presets, "warnings": warnings,
             "base": {"id": "app", "title": "The app, portable Python for Mac/Windows/Linux, local emergency numbers",
                      "size": base_size},
         }

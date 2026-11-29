@@ -9,6 +9,7 @@ cwd=routing/, so the drive can be mounted anywhere – /Volumes/X, E:\\, /media/
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -18,7 +19,18 @@ PORT = 8002
 MODES = {"foot": "pedestrian", "bike": "bicycle", "car": "auto"}
 
 
-def write_config(routing_dir: Path, port: int = PORT) -> Path:
+def build_threads() -> int:
+    """Worker threads for valhalla_build_tiles. Each thread holds its own share of the graph in memory:
+    Sudeste (864 MB PBF) peaked at 11.3 GB RSS with 12 threads, so cap by RAM, not just by cores.
+    SURVIVAL_BUILD_THREADS overrides (tests)."""
+    if os.environ.get("SURVIVAL_BUILD_THREADS"):
+        return max(1, int(os.environ["SURVIVAL_BUILD_THREADS"]))
+    from .platform_info import ram_gb
+    ram = ram_gb() or 8
+    return max(1, min(os.cpu_count() or 1, int((ram - 4) // 1.5)))
+
+
+def write_config(routing_dir: Path, port: int = PORT, threads: int | None = None) -> Path:
     """Create routing/valhalla.json with relative paths (uses valhalla_build_config's defaults)."""
     from valhalla import get_config  # type: ignore  # build-time only
 
@@ -27,6 +39,8 @@ def write_config(routing_dir: Path, port: int = PORT) -> Path:
     m = cfg["mjolnir"]
     m.update(tile_dir="tiles", tile_extract="tiles.tar", admin="tiles/admins.sqlite",
              timezone="tiles/tz.sqlite", traffic_extract="traffic.tar")
+    if threads:
+        m["concurrency"] = threads      # only used by the tile build; valhalla_service has its own argument
     cfg["httpd"]["service"]["listen"] = f"tcp://127.0.0.1:{port}"
     cfg["httpd"]["service"]["loopback"] = f"ipc:///tmp/valhalla_loopback_{port}"
     cfg["httpd"]["service"]["interrupt"] = f"ipc:///tmp/valhalla_interrupt_{port}"
@@ -41,7 +55,9 @@ def build_tiles(pbf: Path, routing_dir: Path, log=print) -> None:
     b = valhalla_bin_dir()
     if not b:
         raise RuntimeError("pyvalhalla is not installed in this Python")
-    cfg = write_config(routing_dir)
+    threads = build_threads()
+    cfg = write_config(routing_dir, threads=threads)
+    log(f"Building with {threads} thread(s)")
     (routing_dir / "tiles").mkdir(exist_ok=True)
     cmd = [str(b / exe("valhalla_build_tiles")), "-c", cfg.name, str(pbf.resolve())]
     log("Running " + " ".join(cmd))

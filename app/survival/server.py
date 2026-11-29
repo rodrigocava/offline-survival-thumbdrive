@@ -141,6 +141,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.json(200, {"drives": drives.list_drives()})
             if action == "progress":
                 return self.json(200, setup.progress())
+            if action == "drive-contents":
+                from . import erase
+                mount = (q.get("mount") or [""])[0]
+                ok, why = erase.eligible(mount)
+                return self.json(200, {**erase.contents(mount), "erasable": ok, "reason": why})
             if self.command != "POST":
                 return self.json(405, {"error": "POST required"})
             body = self.body_json()
@@ -154,6 +159,15 @@ class Handler(BaseHTTPRequestHandler):
             if action == "start":
                 setup.start(body.get("mount", ""), list(body.get("items") or []), body.get("place"), body.get("lang"))
                 return self.json(200, {"ok": True})
+            if action == "erase":
+                # Opt-in only: the page makes the person type the drive's name, which we check again here.
+                from . import erase
+                if setup.running():
+                    return self.json(409, {"error": "A download is running on a drive"})
+                try:
+                    return self.json(200, erase.erase(body.get("mount", ""), body.get("confirm", ""), body.get("label")))
+                except PermissionError as e:
+                    return self.json(403, {"error": str(e)})
             if action == "cancel":
                 setup.cancel()
                 return self.json(200, {"ok": True})

@@ -38,9 +38,19 @@ def _vkey(s: str):
     return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", s)]
 
 
+_LISTINGS: dict[str, tuple[float, list[str]]] = {}
+
+
 def _listing(path: str) -> list[str]:
+    """A Kiwix folder listing, cached 30 min – download.kiwix.org rate-limits listings (HTTP 429)."""
+    import time
+    hit = _LISTINGS.get(path)
+    if hit and time.time() - hit[0] < 1800:
+        return hit[1]
     html = net.get_text(f"{KIWIX}/{path.strip('/')}/")
-    return sorted(set(re.findall(r'href="([^"?/]+)"', html)))
+    names = sorted(set(re.findall(r'href="([^"?/]+)"', html)))
+    _LISTINGS[path] = (time.time(), names)
+    return names
 
 
 def _sha256_file(url: str) -> str | None:

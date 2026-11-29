@@ -32,6 +32,8 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
    - ✅ Tested end to end with Luxembourg into a scratch "drive", then ran the app from that kit: routes in French, services, library, emergency numbers.
    - ✅ Bootstrap: `bootstrap.sh` (macOS arm64, Linux x64/arm64) and `bootstrap.ps1` (Windows x64) fetch a checksum-pinned CPython 3.13 + packages into a user cache and open `/setup`. Tested on this Mac (checkout and app archive) and on Windows 11 pt-BR over SSH (`irm … | iex` from GitHub).
    - ✅ Portable Python on the drive: CPython 3.13 `install_only_stripped` per platform in `runtime/<plat>/`, plus pyvalhalla/osmium/reportlab installed as wheels for each platform with this computer's pip (`--platform --only-binary`). 155–203 MB per platform. Tested: the launcher runs the drive's Python and its valhalla_service.
+   - ✅ Opt-in **Erase drive** on the drive step: lists what's on the drive and requires typing its name. Removable drives only, never the system disk. macOS uses `diskutil eraseDisk ExFAT <NAME> MBR`; Windows uses `Format-Volume` elevated through UAC (untested on a real USB stick); Linux shows instructions.
+   - ✅ Dry-run on the real Sudeste extract (864 MB) on this Mac: routing 65 s / 11.3 GB RAM with 12 threads (102 s / 3.8 GB with 2), services 168 s / 2.9 GB, tiles 1.2 GB. Build threads are now capped by RAM.
    - ✅ Published at https://github.com/rodrigocava/offline-survival-thumbdrive. The one-liner (`curl -fsSL …/main/bootstrap.sh | sh`) was tested from GitHub on this Mac.
    - ✅ Update fetches the newest app code: the `main` commit SHA (GitHub API) → archive → `.app-source/` → `app/` + `pipeline/`, with `app/VERSION` holding the SHA. Skipped when unchanged; a restart notice appears afterwards. Tested from a kit on this Mac and on Windows: replacing `app\` under the running Python works; full restart → Update → restart → Update cycle clean.
    - ✅ **Windows end to end** (GameDeck, Windows 11 pt-BR): one-liner, wizard install with all four Python runtimes prepared on Windows, `Start (Windows).bat`, library + routing (French directions) + services + emergency numbers, Update.
@@ -50,7 +52,7 @@ Optional later: share on the local Wi-Fi with a PIN (off by default) so phones c
 
 ## Known issues
 - **Unsupported content:** the assistant page (`index.html`) still has a São Paulo title and system prompt (feature 3), and the wizard's item titles come only in English.
-- **Big extracts:** routing covers the whole Geofabrik extract. For a big one (Sudeste 864 MB → ~1 GB tiles) the build needs several GB of RAM and a few minutes; not yet measured.
+- **Big extracts:** routing covers the whole Geofabrik extract (Sudeste → 1.2 GB tiles, 1,546 files). Measured; see the dry-run above. Country-size extracts (e.g. all of Germany) are not measured yet.
 - **No full-text search:** the zimgit manuals have no full-text index, so `search_library` finds nothing in them (title search only).
 - **Kiwix readers and Kiwix Android APK have no published checksum;** they're verified by size only.
 - `resolveLocation` in the UI matches names against `services.json` only. Same-named streets are now tie-broken by distance to the route start or home; a proper fix is SQLite FTS with city ranking (feature 4).

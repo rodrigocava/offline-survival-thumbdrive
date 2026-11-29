@@ -89,6 +89,23 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **Windows locks a running `python.exe` and its DLLs.** When Update runs on the drive's own Windows
   Python, that platform's runtime download is skipped; its packages are still refreshed.
 
+## Big-region builds (Sudeste 864 MB, measured 2026-11-29 on a 12-core / 26 GB Mac)
+- **Routing (valhalla_build_tiles):** 65 s, **11.3 GB peak RSS with 12 threads** (the default is all cores),
+  4.9 GB temporary disk, 1.2 GB / 1,546 tiles. With 2 threads: 102 s, 3.8 GB. Memory ≈ 2.4 GB + ~0.75 GB per
+  thread, so `routing.build_threads()` = (RAM − 4) / 1.5, capped at the core count (`mjolnir.concurrency`).
+- **Services (pipeline/services.py):** 168 s, 2.9 GB RSS, 2.2 GB temporary disk (sparse location file),
+  10.8 MB JSON (4,340 services, 4,379 places, 132k streets for the 97 × 122 km region).
+- **Geofabrik download:** 864 MB in 3.6 min (~4 MB/s) from here.
+- **download.kiwix.org rate-limits folder listings (HTTP 429)** after a burst of plans. `net.get_text`
+  retries 429/503 with backoff, listings are cached for 30 min, and optional sources (manuals, APKs, ISO)
+  become plan warnings instead of failing the plan.
+
+## Formatting drives
+- **macOS:** `diskutil eraseDisk ExFAT <LABEL> MBR /dev/diskN` needs no admin for external disks (~10 s for 64 GB).
+  Re-check the identifier right before erasing: disk numbers change after a reboot or replug.
+- **exFAT labels:** at most 11 characters; we keep them to A–Z, 0–9, `_` and `-` so every OS accepts them.
+- **MBR, not GPT,** for the widest compatibility (old Windows, TVs, car stereos); Ventoy also uses MBR by default.
+
 ## Windows (tested on Windows 11 pt-BR, 2026-11-29)
 - **Text files are written in cp1252 by default**: `write_text()` without `encoding="utf-8"` crashed on "→" in
   the launchers. Always pass the encoding.
