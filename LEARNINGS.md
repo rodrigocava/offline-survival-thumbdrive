@@ -20,6 +20,7 @@ that every change must follow into the short list in `CLAUDE.md`.
 - Pass negative bboxes as `--bbox="$X"`, because argparse reads `-46…` as a flag.
 
 ## Kiwix
+- The zimgit survival manuals have **no full-text index**: `/search` returns no results, so use title suggestions.
 - Multi-book search only works within one language (`books.filter.lang=eng|por`).
 - kiwix-serve sends **no CORS headers**, so the page always goes through the app's `/kiwix` proxy.
 - The OPDS catalog uses **ISO 639-3** language codes (`por`, `eng`), not 2-letter codes.
@@ -57,6 +58,16 @@ that every change must follow into the short list in `CLAUDE.md`.
   contain the centre and ≥ 80 % of a 7×7 sample grid; smallest wins. Results: São Paulo → sudeste
   (864 MB), Lisboa → portugal, Buenos Aires → argentina, Berlin → brandenburg (includes Berlin),
   Tokyo → kanto, Porto Alegre → sul, Nairobi → kenya.
+
+## Setup & downloads (tested live 2026-11-29)
+- **llama.cpp marks every build as a GitHub "prerelease".** Filter by tag `b\d+`, not by `prerelease`. Assets per platform: `bin-macos-arm64.tar.gz`, `bin-ubuntu-x64.tar.gz`, `bin-ubuntu-arm64.tar.gz`, `bin-win-cpu-x64.zip`. Each asset has a `digest: sha256:…`.
+- **Checksums:** Hugging Face `api/models/<repo>?blobs=true` gives `size` and `lfs.sha256` per file. Organic Maps' GitHub assets carry digests. Linux Mint has `sha256sum.txt` per version (22.3 cinnamon = 3.09 GB). kiwix-tools and the Kiwix APK publish none.
+- **Avoid continent extracts:** padding a country (Luxembourg) spills into neighbours, and the only extract covering 80 % of that is `europe` (35 GB). Never pick a continent when the place's own point sits in a smaller extract.
+- **Cutting a bbox out of a PBF in Python is slow:** pyosmium + `BackReferenceWriter` takes 130 s for 23 M objects, and C++-side `EmptyTagFilter` only saves 20 % while breaking multipolygons. So we route the whole extract and filter services by bbox instead.
+- **Valhalla narrative locales:** only listed ones work. `fr-LU` silently gives English, while `fr` gives French. Use the bare language when the locale isn't in the list.
+- **Engine task ids end up in temp file names.** Make them file-safe, since `:` isn't allowed on Windows.
+- **Wizard drive list:** re-rendering the list on every 3-second poll swallowed clicks, so only re-render when something changed.
+- **This dev Mac's system disk is nearly full (~1–2 GB free).** Keep end-to-end tests small (Luxembourg is 48 MB) and clean up `~/.cache/survival-drive/build`.
 
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.

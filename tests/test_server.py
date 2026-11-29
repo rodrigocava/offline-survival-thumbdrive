@@ -82,3 +82,10 @@ def test_route_validation_and_backend_down(app):
     assert r.status == 400
     r, body = get(app, "/llm/health")
     assert r.status in (200, 503)   # 503 unless a real llama-server happens to run on :8081
+
+
+def test_valhalla_language_falls_back_to_bare_language():
+    assert routing.language("pt-BR") == "pt-BR"
+    assert routing.language("fr-LU") == "fr"      # not a Valhalla locale → "fr" still gives French
+    assert routing.language("pt_PT") == "pt-PT"
+    assert routing.language(None) == "en-US"

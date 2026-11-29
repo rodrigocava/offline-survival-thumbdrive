@@ -1,0 +1,62 @@
+from survival import setup as setupmod
+from survival.setup import Setup, write_launchers
+
+GB = 10**9
+
+
+def item(id_, size, requires=(), **kw):
+    return {"id": id_, "group": kw.pop("group", "x"), "title": id_, "size": size, "requires": list(requires),
+            "downloads": [], "recommended": False, **kw}
+
+
+def book(id_, size, group, flavour, work):
+    return item("zim:" + id_, size, ["readers"], group="library", book_group=group, flavour=flavour, work=work)
+
+
+def test_selection_pulls_in_requirements():
+    s = Setup()
+    s.items = {i["id"]: i for i in [item("map-extract", 1), item("routing", 1, ["map-extract"]),
+                                     item("readers", 1), book("w_maxi", 1, "wikipedia", "maxi", "w")]}
+    assert {i["id"] for i in s._selection(["routing"])} == {"routing", "map-extract"}
+    assert {i["id"] for i in s._selection(["zim:w_maxi"])} == {"zim:w_maxi", "readers"}
+    assert s._selection(["unknown"]) == []
+
+
+def test_presets_pick_best_flavour_that_fits_and_one_per_work():
+    items = [item("map-extract", 1 * GB), item("routing", 1 * GB), item("readers", GB // 10),
+             item("ai-engine", GB // 10), item("model-small", 3 * GB), item("model-medium", 6 * GB),
+             book("med_maxi", GB // 3, "medicine", "maxi", "med"), book("med_nopic", GB // 10, "medicine", "nopic", "med"),
+             book("wp_maxi", 21 * GB, "wikipedia", "maxi", "wp"), book("wp_nopic", 7 * GB, "wikipedia", "nopic", "wp"),
+             book("wp_mini", 2 * GB, "wikipedia", "mini", "wp")]
+    p = Setup()._presets(items, 0)
+    assert "zim:wp_maxi" in p["32"] and "zim:wp_nopic" not in p["32"]
+    assert "zim:med_maxi" in p["32"] and "zim:med_nopic" not in p["32"]
+    assert "model-medium" not in p["32"] and "model-medium" in p["64"]
+    size32 = sum(i["size"] for i in items if i["id"] in p["32"])
+    assert size32 <= 32 * GB * 0.92
+
+
+def test_presets_fall_back_to_smaller_flavour():
+    items = [item("model-small", 3 * GB), book("wp_maxi", 40 * GB, "wikipedia", "maxi", "wp"),
+             book("wp_nopic", 12 * GB, "wikipedia", "nopic", "wp")]
+    p = Setup()._presets(items, 0)
+    assert "zim:wp_nopic" in p["32"] and "zim:wp_maxi" in p["64"]
+
+
+def test_launchers(tmp_path):
+    write_launchers(tmp_path)
+    mac = (tmp_path / "Start (Mac).command").read_text()
+    assert "app/app.py" in mac and (tmp_path / "Start (Mac).command").stat().st_mode & 0o111
+    assert b"\r\n" in (tmp_path / "Start (Windows).bat").read_bytes()
+    assert "linux-arm64" in (tmp_path / "start.sh").read_text()
+
+
+def test_replace_dir_swaps_atomically(tmp_path):
+    src, dest = tmp_path / "src", tmp_path / "dest"
+    src.mkdir()
+    (src / "a.txt").write_text("new")
+    dest.mkdir()
+    (dest / "old.txt").write_text("old")
+    setupmod._replace_dir(src, dest)
+    assert (dest / "a.txt").read_text() == "new" and not (dest / "old.txt").exists()
+    assert not (tmp_path / "dest.new").exists() and not (tmp_path / "dest.old").exists()

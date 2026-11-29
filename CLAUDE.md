@@ -23,6 +23,9 @@ moves, update ROADMAP.md.
 | `app/survival/config.py` | `config.json` on the drive (wizard choices), atomic writes |
 | `app/survival/{emergency,cards}.py` + `app/data/emergency_numbers.json` | Local emergency numbers and the emergency cards PDF |
 | `app/survival/{net,geo,catalog,drives}.py` | Wizard backend: Nominatim, Geofabrik extract choice, languages, Kiwix catalog, drive detection |
+| `app/survival/setup.py` · `sources.py` · `downloads.py` | Wizard/Update: plan + presets, live download sources, download engine (resume, checksums, archives, manifest) – API in `docs/setup-api.md` |
+| `app/ui/setup.html` | Setup wizard page (EN/PT/ES) at `/setup`; `tools/mock_setup_server.py` serves it with canned data |
+| `pipeline/services.py` | Generic services.json builder (any country, bbox-filtered) |
 | `app/ui/index.html` | Single-file assistant page (vanilla JS, PT/EN, prompt-based tool loop with `<tool>{json}</tool>`) |
 | `pipeline/build_routing.py` | PBF → `routing/valhalla.json` + `routing/tiles/` |
 | `legacy/` | The SP-only shell scripts, Java hub and PDF renderers that build today's drives. They keep their own frozen UI copy. `render_map.py` / `poi_directory.py` move to `pipeline/` during the generalize step. |

@@ -55,9 +55,21 @@ def service_cmd(routing_dir: Path) -> list[str] | None:
     return [str(b / exe("valhalla_service")), "valhalla.json", "2"]
 
 
+# Narrative locales Valhalla ships. Anything else (e.g. "fr-LU") silently falls back to English,
+# while the bare language ("fr") works – so use the full locale only when it is in this list.
+LOCALES = {"bg-BG", "ca-ES", "cs-CZ", "da-DK", "de-DE", "el-GR", "en-GB", "en-US", "es-ES", "et-EE", "fi-FI",
+           "fr-FR", "hi-IN", "hu-HU", "it-IT", "ja-JP", "nb-NO", "nl-NL", "pl-PL", "pt-BR", "pt-PT", "ro-RO",
+           "ru-RU", "sk-SK", "sl-SI", "sv-SE", "tr-TR", "uk-UA"}
+
+
+def language(locale: str | None) -> str:
+    loc = (locale or "en-US").replace("_", "-")
+    return loc if loc in LOCALES else loc.split("-")[0].lower() or "en"
+
+
 def request(a: dict, b: dict, mode: str, lang: str) -> dict:
     return {"locations": [{"lat": a["lat"], "lon": a["lon"]}, {"lat": b["lat"], "lon": b["lon"]}],
-            "costing": MODES.get(mode, "auto"), "language": lang or "en-US",
+            "costing": MODES.get(mode, "auto"), "language": language(lang),
             "directions_options": {"units": "kilometers"}}
 
 

@@ -1,8 +1,20 @@
 # Quick start
 
-> **Status (2026-11-29):** the new Python app runs from a developer checkout against an existing
-> drive. The one-command setup wizard and the drive launchers aren't built yet (see
-> [ROADMAP.md](ROADMAP.md)). Drives built today still use the scripts in `legacy/`.
+> **Status (2026-11-29):** the setup wizard works from a developer checkout: it downloads
+> everything onto a drive and installs the app and launchers. The bootstrap one-liner and the bundled
+> Python aren't built yet, so the drive's launchers use the computer's `python3` (≥ 3.12, with
+> pyvalhalla, pyosmium and reportlab installed) for now. See [ROADMAP.md](ROADMAP.md).
+
+## Set up a drive (wizard)
+
+```bash
+.venv/bin/python app/app.py
+```
+
+With no kit around, the page opens at http://localhost:8765/setup: pick the city, the contents and
+the drive, and press Start. Everything goes into `<drive>/SurvivalDrive/`. To develop the page
+without network, use `python3 tools/mock_setup_server.py`, then open http://127.0.0.1:8766/setup.
+`SURVIVAL_DEV=1` lets you target a folder on the system disk (for tests).
 
 ## Developers: run the app
 

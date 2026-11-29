@@ -69,6 +69,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_emergency(urllib.parse.parse_qs(u.query))
             if path == "/data/services.json":
                 return self.file(self.svc.L.services_json)
+            if path.startswith("/api/setup/") or path == "/api/update":
+                return self.api_setup(path, urllib.parse.parse_qs(u.query))
+            if path == "/setup" or (path == "/" and not self.is_kit()):
+                return self.file(self.ui_dir / "setup.html")
             return self.static(path)
         except (BrokenPipeError, ConnectionResetError):
             pass
@@ -115,6 +119,66 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(404, {"error": "no country configured – run the setup wizard"})
         return self.json(200, {"country": cc.upper(), "lang": lang, "numbers": emergency.flat_list(cc, lang),
                                "raw": emergency.numbers_for(cc)})
+
+    # ------------------------------------------------------------------ setup wizard + update
+    def is_kit(self) -> bool:
+        L = self.svc.L
+        return L.config.is_file() or L.services_json.is_file() or (L.root / "ai").is_dir()
+
+    def api_setup(self, path: str, q: dict):
+        from . import drives, geo
+        setup = get_setup()
+        action = path.rsplit("/", 1)[1]
+        try:
+            if action == "geocode":
+                text = (q.get("q") or [""])[0].strip()
+                if len(text) < 2:
+                    return self.json(400, {"error": "type a city or town"})
+                return self.json(200, {"results": geo.geocode(text, (q.get("lang") or ["en"])[0])})
+            if action == "drives":
+                return self.json(200, {"drives": drives.list_drives()})
+            if action == "progress":
+                return self.json(200, setup.progress())
+            if self.command != "POST":
+                return self.json(405, {"error": "POST required"})
+            body = self.body_json()
+            if action == "plan":
+                if not isinstance(body.get("place"), dict) or "bbox" not in body["place"]:
+                    return self.json(400, {"error": "place (a geocode result) is required"})
+                return self.json(200, setup.plan(body["place"], body.get("lang"),
+                                                 self.headers.get("Accept-Language", "")))
+            if action == "check":
+                return self.json(200, setup.check(body.get("mount", ""), list(body.get("items") or [])))
+            if action == "start":
+                setup.start(body.get("mount", ""), list(body.get("items") or []), body.get("place"), body.get("lang"))
+                return self.json(200, {"ok": True})
+            if action == "cancel":
+                setup.cancel()
+                return self.json(200, {"ok": True})
+            if action == "update":
+                if not self.svc.L.config.is_file():
+                    return self.json(400, {"error": "this drive has no config.json – run the setup wizard"})
+                svc = self.svc
+                if setup.running():
+                    return self.json(409, {"error": "A download is already running"})
+                svc.stop_all()     # Windows locks open files; also frees the model/zims being replaced
+                try:
+                    setup.update(svc.L.root)
+                except Exception:
+                    threading.Thread(target=svc.start_all, daemon=True).start()
+                    raise
+
+                def restart():
+                    if setup.engine:
+                        setup.engine.wait()
+                    svc.start_all()
+                threading.Thread(target=restart, daemon=True).start()
+                return self.json(200, {"ok": True})
+            return self.json(404, {"error": "unknown setup action"})
+        except RuntimeError as e:
+            return self.json(409, {"error": str(e)})
+        except OSError as e:
+            return self.json(502, {"error": f"network or disk error: {e}"})
 
     # ------------------------------------------------------------------ proxy
     def proxy(self, port: int, rest: str, query: str):
@@ -211,6 +275,18 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(b)
+
+
+_setup = None
+
+
+def get_setup():
+    """One Setup (download job) per app process, created on first use."""
+    global _setup
+    if _setup is None:
+        from .setup import Setup
+        _setup = Setup()
+    return _setup
 
 
 def make_server(svc: Services, port: int = UI_PORT, host: str = "127.0.0.1") -> ThreadingHTTPServer:

@@ -22,21 +22,17 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
 1. 🚧 **Python app core.**
    - ✅ The app itself: static UI with Range support, proxies to `/llm` `/kiwix` `/valhalla`, `/api/status`, `/api/model`, `/api/route`, `/api/emergency`. It starts and stops llama-server, kiwix-serve and valhalla_service.
    - ✅ Routing data build: `pipeline/build_routing.py`.
-   - ⬜ Bundle python-build-standalone on the drive.
-   - ⬜ Start launchers: `Start (Mac).command`, `Start (Windows).bat`, `start.sh`.
-2. ⬜ **Setup wizard.** Steps:
-   1. Bootstrap script (fetch the portable Python and the app into a cache, open the browser).
-   2. Explain what the drive is and what gets downloaded.
-   3. City: Nominatim lookup, at most 1 request per second, generic User-Agent.
-   4. Work out the bbox and country, and pick the smallest Geofabrik extract that covers it.
-   5. Language, from the browser and the country.
-   6. Choose items, with sizes, plus 32 / 64 / 128 GB presets.
-   7. Pick the drive and check free space and file system. Never format it.
-   8. Download: `.part` + resume + checksum + rename, progress over SSE, keeps going if the tab is closed.
-
-   Choices are saved to `config.json` on the drive.
-   - ✅ Backend helpers (`survival/geo.py`, `catalog.py`, `drives.py`, `net.py`), checked against the live Nominatim, Geofabrik and Kiwix services and this Mac's drive.
-   - ⬜ Wizard UI pages and `/api/setup/*` endpoints; the download engine.
+   - ✅ Start launchers written by setup (`Start (Mac).command`, `Start (Windows).bat`, `start.sh`).
+2. 🚧 **Setup wizard + downloads.** Contract: [docs/setup-api.md](docs/setup-api.md).
+   - ✅ Wizard page `app/ui/setup.html` (EN/PT/ES): welcome → city → contents with sizes and 32/64/128 GB presets → drive check → download progress → done. Served at `/setup`, and at `/` when the app has no kit.
+   - ✅ Planner `survival/setup.py` + live sources `survival/sources.py`: Geofabrik extract (md5), Kiwix books and survival manuals (sha256), kiwix-serve and llama.cpp for 4 platforms, Qwen small/medium (sha256), Organic Maps and Kiwix APKs, Linux Mint ISO.
+   - ✅ Download engine `survival/downloads.py`: `.part` + Range resume, retries, sha256/md5, safe archive install (no symlinks), manifest-based skip, `replaces` old versions, progress persisted. The job keeps running if the tab is closed.
+   - ✅ Build steps: Valhalla tiles for the **whole extract** (built in a local cache, then copied) and a generic `pipeline/services.py` (any country, bbox-filtered, localized categories).
+   - ✅ Installs the app, `pipeline/`, launchers and `config.json` on the drive. `/api/update` re-plans from `config.json`.
+   - ✅ Tested end to end with Luxembourg into a scratch "drive", then ran the app from that kit: routes in French, services, library, emergency numbers.
+   - ⬜ Bootstrap one-liner (fetch the app + portable Python, open `/setup`). Today: run `app/app.py` from a checkout.
+   - ⬜ Bundle python-build-standalone on the drive. The launchers fall back to a system `python3` until then.
+   - ⬜ Not yet run as a full real-size install (São Paulo, 27 GB) onto a real drive.
 3. ⬜ **Generalize the pipeline.** Region, bboxes, language and PBF URL come from `config.json`. Templated assistant prompt (it's SP-specific today). Rename `SaoPauloOffline/` to a generic folder.
 4. ⬜ **Home + Services tabs.** Home: emergency numbers, service status, data dates, free space. Services: search, filter, sort by distance, "route here". Services move into SQLite (FTS5).
 5. 🚧 **Local emergency numbers.** ✅ Data and module (67 countries; BO and ID marked verify). A per-country table (`app/data/emergency_numbers.json`, `survival/emergency.py`). Shown on Home, in the services PDF and on the cards.
@@ -44,11 +40,15 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
 7. ⬜ **Personal vault.** Upload documents, photos and contacts (`.vcf`). Encrypted at rest with a passphrase, unlocked only in the localhost page, never served when Wi-Fi sharing is on.
 8. 🚧 **Emergency cards PDF.** ✅ Generator (`python -m survival.cards`); ⬜ form in the app; ⬜ localized country names and notes on the cards. Wallet size (85.6 × 54 mm), duplex. Front: the person's medical info. Back: personal contacts + local numbers (`survival/cards.py`).
 9. ⬜ **Bootable Linux.** Guided Ventoy setup; it wipes the drive and has no macOS installer, so it's a manual first step. The wizard detects Ventoy and offers a live ISO.
-10. ⬜ **Update tab.** Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
+10. 🚧 **Update tab.** ✅ `POST /api/update` (stops services, re-plans from `config.json`, restarts after); ⬜ the button and progress view in the app. Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
 11. ⬜ **Phone page.** Organic Maps, Kiwix, KeePassDX/Strongbox and PocketPal, with QR codes and steps.
 
 Optional later: share on the local Wi-Fi with a PIN (off by default) so phones can use one laptop.
 
 ## Known issues
+- **Unsupported content:** the assistant page (`index.html`) still has a São Paulo title and system prompt (feature 3), and the wizard's item titles come only in English.
+- **Big extracts:** routing covers the whole Geofabrik extract. For a big one (Sudeste 864 MB → ~1 GB tiles) the build needs several GB of RAM and a few minutes; not yet measured.
+- **No full-text search:** the zimgit manuals have no full-text index, so `search_library` finds nothing in them (title search only).
+- **Kiwix readers and Kiwix Android APK have no published checksum;** they're verified by size only.
 - `resolveLocation` in the UI matches names against `services.json` only. Same-named streets are now tie-broken by distance to the route start or home; a proper fix is SQLite FTS with city ranking (feature 4).
 - `valhalla_service` ignores SIGTERM, so it's killed after the 5 s grace period on app exit.

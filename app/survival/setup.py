@@ -1,0 +1,363 @@
+"""Setup wizard + Update: plan what to download, check the drive, run the job.
+
+    plan(place, lang)        → the /api/setup/plan answer (items with sizes, presets)
+    check(mount, ids)        → space / file-system issues for that selection
+    start(mount, ids, ...)   → writes config.json, runs downloads + build steps in the background
+    update(kit)              → re-plan from the kit's config.json with the newest versions and start
+
+Everything is written inside <mount>/SurvivalDrive (KIT_NAME). Heavy builds (Valhalla tiles,
+services.json) run in a local cache folder and are then copied onto the drive.
+"""
+from __future__ import annotations
+
+import math
+import os
+import shutil
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from . import catalog, config as cfgmod, drives, geo, routing, sources
+from .downloads import Engine, Task
+from .platform_info import WINDOWS, Layout
+
+KIT_NAME = "SurvivalDrive"
+APP_DIR = Path(__file__).resolve().parent.parent          # …/app
+REPO_DIR = APP_DIR.parent                                  # …/ (has pipeline/, docs)
+GB = 1_000_000_000
+
+
+def cache_dir() -> Path:
+    base = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") if WINDOWS \
+        else Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
+    d = base / "survival-drive"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _dir_size(p: Path) -> int:
+    return sum(f.stat().st_size for f in p.rglob("*") if f.is_file()) if p.is_dir() else 0
+
+
+def _replace_dir(src: Path, dest: Path) -> None:
+    """Copy src → dest.new, then swap (old → dest.old → deleted). No symlinks on exFAT."""
+    new, old = dest.with_name(dest.name + ".new"), dest.with_name(dest.name + ".old")
+    for p in (new, old):
+        if p.exists():
+            shutil.rmtree(p)
+    shutil.copytree(src, new, symlinks=False, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
+    if dest.exists():
+        dest.rename(old)
+    new.rename(dest)
+    if old.exists():
+        shutil.rmtree(old)
+
+
+class Setup:
+    def __init__(self) -> None:
+        self.engine: Engine | None = None
+        self.kit: Path | None = None
+        self.items: dict[str, dict] = {}      # id → item (from the last plan)
+        self.last_plan: dict | None = None
+        self.lock = threading.Lock()
+
+    # ------------------------------------------------------------------ plan
+    def plan(self, place: dict, lang: str | None = None, accept_language: str = "") -> dict:
+        cc = (place.get("country_code") or "").upper()
+        lang = lang or geo.pick_language(accept_language, cc)
+        center = (place["lat"], place["lon"]) if "lat" in place else None
+        bbox = geo.region_bbox(place["bbox"], center=center)
+        index = geo.load_index(cache_dir() / "geofabrik-index.json")
+        extract = geo.pick_extract(bbox, index)
+        if not extract or not extract.get("parent"):
+            # A continent (no parent) is a huge download – e.g. Luxembourg's padded area spills into
+            # three neighbours → "europe" (~30 GB). Prefer the extract that holds the place itself.
+            # Use the point itself: a country's shape fills too little of its bbox to pass coverage.
+            lat, lon = center or ((place["bbox"][1] + place["bbox"][3]) / 2, (place["bbox"][0] + place["bbox"][2]) / 2)
+            near = geo.pick_extract([lon - 0.01, lat - 0.01, lon + 0.01, lat + 0.01], index)
+            if near and near.get("parent"):
+                extract = near
+        if not extract:
+            raise RuntimeError("No OpenStreetMap extract covers this place")
+
+        def item(id_, group, title, desc, downloads=(), size=None, requires=(), recommended=True, **kw):
+            dl = list(downloads)
+            if size is None:
+                size = sum(d.get("size") or 0 for d in dl) if dl and all(d.get("size") for d in dl) else (
+                    sum(d.get("size") or 0 for d in dl) or None)
+            return {"id": id_, "group": group, "title": title, "desc": desc, "size": size,
+                    "recommended": recommended, "required": False, "requires": list(requires),
+                    "downloads": dl, **kw}
+
+        # Resolve sources in parallel – each is a few HTTP requests.
+        with ThreadPoolExecutor(8) as ex:
+            f_map = ex.submit(sources.map_extract, extract)
+            f_books = ex.submit(catalog.entries, geo.to_iso639_3(lang) or "eng")
+            f_manuals = ex.submit(sources.survival_manuals)
+            f_readers = ex.submit(sources.kiwix_readers)
+            f_engines = ex.submit(sources.llama_engines)
+            f_models = ex.submit(sources.ai_models)
+            f_om = ex.submit(sources.organic_maps_apk)
+            f_ka = ex.submit(sources.kiwix_android_apk)
+            f_iso = ex.submit(sources.linux_mint_iso)
+        pbf = f_map.result()
+        readers = f_readers.result()
+        sources.fill_sizes(readers)
+        pbf_size = pbf.get("size") or 0
+
+        items = [
+            item("map-extract", "maps", pbf["title"], "Raw map data for the area (also used to rebuild routes offline).", [pbf]),
+            item("routing", "maps", "Offline directions (walk, bike, car)",
+                 f"Route planner covering all of {extract['name']}.", size=int(pbf_size * 1.15) or None,
+                 requires=["map-extract"]),
+            item("services", "maps", "Hospitals, pharmacies, police, shelters, water…",
+                 "A searchable directory of emergency services around you.", size=max(int(pbf_size * 0.03), 5_000_000),
+                 requires=["map-extract"]),
+        ]
+        books = catalog.suggest(f_books.result())
+        for b in books:
+            items.append(item("zim:" + b["key"], "library", b["title"],
+                              f"{b['group'].title()} · {b['flavour'] or 'standard'}", [sources.kiwix_book(b)],
+                              requires=["readers"], recommended=False, book_group=b["group"], flavour=b["flavour"],
+                              work=b["work"]))
+        for m in f_manuals.result():
+            items.append(item(m["id"], "library", m["title"], "Practical humanitarian manual (English).", [m],
+                              requires=["readers"]))
+        items.append(item("readers", "library", "Library readers (Mac, Windows, Linux)",
+                          "Programs that open the library offline.", readers))
+        models = {m["size_label"]: m for m in f_models.result()}
+        items.append(item("ai-engine", "ai", "AI engine (Mac, Windows, Linux)", "Runs the AI models offline.", f_engines.result()))
+        for size, m in models.items():
+            items.append(item(m["id"], "ai", m["title"],
+                              "Fast, works on most laptops (8 GB RAM)." if size == "small" else "Smarter, needs 16 GB RAM.",
+                              [m], requires=["ai-engine"], model_size=size))
+        for apk in (f_om.result(), f_ka.result()):
+            if apk:
+                items.append(item(apk["id"], "apps", apk["title"], "Install on an Android phone from the drive.", [apk]))
+        iso = f_iso.result()
+        if iso:
+            items.append(item(iso["id"], "linux", iso["title"],
+                              "Only for drives prepared with Ventoy: boot any PC or older Intel Mac into Linux.",
+                              [iso], recommended=False))
+
+        base_size = _dir_size(APP_DIR) + _dir_size(REPO_DIR / "pipeline")
+        self.items = {i["id"]: i for i in items}
+        presets = self._presets(items, base_size)
+        for i in items:
+            i["recommended"] = i["id"] in presets["64"]
+        groups = []
+        titles = {"maps": "Maps & routes", "library": "Offline library", "ai": "AI assistant", "apps": "Phone apps",
+                  "linux": "Bootable Linux (Ventoy drives only)"}
+        for g, t in titles.items():
+            gi = [{k: v for k, v in i.items() if k != "downloads"} for i in items if i["group"] == g]
+            if gi:
+                groups.append({"id": g, "title": t, "items": gi})
+        w, s, e, n = bbox
+        km_lat = 111.2
+        self.last_plan = {
+            "place": place, "country": cc, "lang": lang, "languages": geo.languages_for(cc) + (["en"] if "en" not in geo.languages_for(cc) else []),
+            "region": {"bbox": bbox, "width_km": round((e - w) * km_lat * math.cos(math.radians((s + n) / 2))),
+                       "height_km": round((n - s) * km_lat), "extract": extract["name"], "extract_id": extract["id"]},
+            "groups": groups, "presets": presets,
+            "base": {"id": "app", "title": "The app itself + local emergency numbers", "size": base_size},
+        }
+        return self.last_plan
+
+    def _presets(self, items: list[dict], base: int) -> dict:
+        by = {i["id"]: i for i in items}
+        sz = lambda ids: sum(by[i]["size"] or 0 for i in ids if i in by)  # noqa: E731
+        core = [i for i in ("map-extract", "routing", "services", "readers", "ai-engine", "app:organicmaps",
+                            "app:kiwix-android") if i in by]
+        manuals = [i["id"] for i in items if i["id"].startswith("zim:zimgit-")]
+        out = {}
+        for gb, models in ((32, ["model-small"]), (64, ["model-small", "model-medium"]), (128, ["model-small", "model-medium"])):
+            ids = core + manuals + [m for m in models if m in by]
+            budget = gb * GB * 0.92 - base - sz(ids)      # 8 % headroom (formatting, file system)
+            # Greedy like catalog.suggest: medicine > travel > Wikipedia > dictionary > how-to,
+            # best flavour (maxi > nopic > mini) that still fits, one flavour per work.
+            prio = {"medicine": 0, "wikivoyage": 1, "wikipedia": 2, "wiktionary": 3, "how-to": 4}
+            fl = {"maxi": 0, "nopic": 1, "mini": 2}
+            books = sorted((i for i in items if i.get("book_group")),
+                           key=lambda i: (prio.get(i["book_group"], 9), fl.get(i["flavour"], 3)))
+            works = set()
+            for b in books:
+                work = b["work"]
+                if work in works or not b["size"] or b["size"] > budget:
+                    continue
+                ids.append(b["id"])
+                works.add(work)
+                budget -= b["size"]
+            out[str(gb)] = ids
+        return out
+
+    # ------------------------------------------------------------------ check
+    def _selection(self, ids: list[str]) -> list[dict]:
+        sel, todo = {}, list(ids)
+        while todo:
+            i = todo.pop()
+            if i in self.items and i not in sel:
+                sel[i] = self.items[i]
+                todo += self.items[i]["requires"]
+        return list(sel.values())
+
+    def check(self, mount: str, ids: list[str]) -> dict:
+        mount_p = Path(mount)
+        kit = mount_p / KIT_NAME
+        sel = self._selection(ids)
+        need = sum(i["size"] or 0 for i in sel) + (self.last_plan or {}).get("base", {}).get("size", 0)
+        # Already-present downloads don't need space again.
+        for i in sel:
+            for d in i["downloads"]:
+                f = kit / d["dest"]
+                if f.is_file() and d.get("size") and f.stat().st_size == d["size"]:
+                    need -= d["size"]
+        try:
+            free = shutil.disk_usage(mount_p).free
+        except OSError:
+            return {"ok": False, "need": need, "free": 0, "kit": str(kit), "issues": ["Drive not found"], "existing": False}
+        issues = drives.check(str(mount_p), need)
+        info = next((d for d in drives.list_drives() if d["mount"] == str(mount_p)), {})
+        if info.get("fat32"):
+            big = [d["dest"].rsplit("/", 1)[-1] for i in sel for d in i["downloads"] if (d.get("size") or 0) >= 4 * 2**30]
+            if big:
+                issues.append("FAT32 can't hold files over 4 GB – these would be skipped: " + ", ".join(big))
+        dev = os.environ.get("SURVIVAL_DEV") == "1"   # tests: allow a scratch folder on the system disk
+        blocking = [x for x in issues if x.startswith("Not enough space") or "read-only" in x.lower()
+                    or ("system" in x.lower() and not dev)]
+        return {"ok": not blocking, "need": need, "free": free, "kit": str(kit), "issues": issues,
+                "existing": (kit / "config.json").is_file()}
+
+    # ------------------------------------------------------------------ run
+    def running(self) -> bool:
+        return bool(self.engine and self.engine.snapshot().get("state") == "running")
+
+    def start(self, mount: str, ids: list[str], place: dict | None = None, lang: str | None = None) -> None:
+        with self.lock:
+            if self.running():
+                raise RuntimeError("A download is already running")
+            if not self.last_plan:
+                raise RuntimeError("Plan first")
+            chk = self.check(mount, ids)
+            if not chk["ok"]:
+                raise RuntimeError("; ".join(chk["issues"]) or "The drive can't be used")
+            kit = Path(mount) / KIT_NAME
+            sel = self._selection(ids)
+            L = Layout(kit)
+            p = self.last_plan
+            prev = cfgmod.load(L)
+            cfgmod.save(L, {**prev, "place": place or p["place"], "country": p["country"], "lang": lang or p["lang"],
+                            "locale": f"{lang or p['lang']}-{p['country']}", "bbox": p["region"]["bbox"],
+                            "region": {k: p["region"][k] for k in ("extract", "extract_id")},
+                            "selected": sorted(i["id"] for i in sel), "updated": time.strftime("%Y-%m-%d")})
+            downloads = [d for i in sel for d in i["downloads"]]
+            sources.fill_checksums(downloads)
+            tasks = [self._app_task(kit)] + [self._task(d) for d in downloads]
+            ids_sel = {i["id"] for i in sel}
+            if "routing" in ids_sel:
+                tasks.append(Task(id="routing", title="Build offline directions", kind="step", after=["map-extract"],
+                                  run=lambda log, kit=kit: self._build_routing(kit, log)))
+            if "services" in ids_sel:
+                tasks.append(Task(id="services", title="Build the services directory", kind="step", after=["map-extract"],
+                                  run=lambda log, kit=kit, p=p: self._build_services(kit, p, log)))
+            for i in sel:
+                if i.get("model_size"):
+                    d = i["downloads"][0]
+                    tasks.append(Task(id=f"pointer:{i['model_size']}", title=f"Select the {i['model_size']} AI model",
+                                      kind="step", after=[d["id"]],
+                                      run=lambda log, kit=kit, s=i["model_size"], n=d["dest"]: (
+                                          (kit / "ai" / "models" / f"{s}.current").write_text(Path(n).name + "\n"))))
+            self.kit = kit
+            self.engine = Engine(kit)
+            self.engine.start(tasks)
+
+    def update(self, kit: Path) -> None:
+        conf = cfgmod.load(Layout(kit))
+        if not conf.get("place"):
+            raise RuntimeError("This drive has no config.json – run the setup wizard")
+        self.plan(conf["place"], conf.get("lang"))
+        self.start(str(kit.parent), conf.get("selected", []), conf["place"], conf.get("lang"))
+
+    def cancel(self) -> None:
+        if self.engine:
+            self.engine.cancel()
+
+    def progress(self) -> dict:
+        if not self.engine:
+            return {"state": "idle", "kit": None, "bytes": 0, "total": 0, "speed_bps": 0, "eta_s": None,
+                    "started": None, "tasks": []}
+        conf = cfgmod.load(Layout(self.kit)) if self.kit else {}
+        return {**self.engine.snapshot(), "kit": str(self.kit),
+                "place": (conf.get("place") or {}).get("display_name"), "lang": conf.get("lang")}
+
+    # ------------------------------------------------------------------ tasks
+    @staticmethod
+    def _task(d: dict) -> Task:
+        return Task(id=d["id"], title=d["title"], kind=d.get("kind", "file"), url=d["url"], dest=d["dest"],
+                    size=d.get("size"), sha256=d.get("sha256"), md5=d.get("md5"), version=d.get("version"),
+                    pick=d.get("pick"), replaces=list(d.get("replaces") or []))
+
+    def _app_task(self, kit: Path) -> Task:
+        def run(log):
+            log("Copying the app to the drive")
+            _replace_dir(APP_DIR, kit / "app") if APP_DIR != (kit / "app").resolve() else None
+            if (REPO_DIR / "pipeline").is_dir() and REPO_DIR != kit:
+                _replace_dir(REPO_DIR / "pipeline", kit / "pipeline")
+            for name in ("QUICK_START.md",):
+                if (REPO_DIR / name).is_file():
+                    shutil.copy2(REPO_DIR / name, kit / name)
+            write_launchers(kit)
+        return Task(id="app", title="Install the app on the drive", kind="step", run=run)
+
+    def _build_routing(self, kit: Path, log) -> None:
+        pbf = kit / "maps" / "region.osm.pbf"
+        work = cache_dir() / "build" / "routing"
+        if work.exists():
+            shutil.rmtree(work)
+        log("Building routing tiles (this can take a few minutes)")
+        routing.build_tiles(pbf, work, log=log)
+        log("Copying routing tiles to the drive")
+        _replace_dir(work / "tiles", kit / "routing" / "tiles")
+        shutil.copy2(work / "valhalla.json", kit / "routing" / "valhalla.json")
+        shutil.rmtree(work, ignore_errors=True)
+
+    def _build_services(self, kit: Path, plan: dict, log) -> None:
+        sys.path.insert(0, str(REPO_DIR / "pipeline"))
+        import services as svcbuild  # pipeline/services.py
+        out = cache_dir() / "build" / "services.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        svcbuild.build(kit / "maps" / "region.osm.pbf", tuple(plan["region"]["bbox"]), out, lang=plan["lang"], log=log)
+        tmp = kit / "maps" / "services.json.new"
+        shutil.copy2(out, tmp)
+        os.replace(tmp, kit / "maps" / "services.json")
+
+
+def write_launchers(kit: Path) -> None:
+    """Start scripts at the kit root. They prefer the bundled Python (runtime/<plat>/) and fall back to
+    a system python3 ≥ 3.12 – the bundled runtime is a later roadmap step."""
+    mac = """#!/bin/sh
+# Double-click to start the Survival Drive (first time: right-click → Open).
+cd "$(dirname "$0")" || exit 1
+PY="runtime/macos-arm64/bin/python3"
+[ -x "$PY" ] || PY="$(command -v python3)"
+exec "$PY" app/app.py
+"""
+    sh = """#!/bin/sh
+# Start the Survival Drive:  sh start.sh
+cd "$(dirname "$0")" || exit 1
+case "$(uname -m)" in aarch64|arm64) P=linux-arm64 ;; *) P=linux-x64 ;; esac
+PY="runtime/$P/bin/python3"
+[ -x "$PY" ] || PY="$(command -v python3)"
+exec "$PY" app/app.py
+"""
+    bat = "@echo off\r\nrem Double-click to start the Survival Drive.\r\ncd /d \"%~dp0\"\r\n" \
+          "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n\"%PY%\" app\\app.py\r\npause\r\n"
+    for name, text in (("Start (Mac).command", mac), ("start.sh", sh)):
+        p = kit / name
+        p.write_text(text, newline="\n")
+        try:
+            p.chmod(0o755)
+        except OSError:
+            pass
+    (kit / "Start (Windows).bat").write_bytes(bat.encode())
