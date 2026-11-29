@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {"id": "south-america", "name": "South America", "parent": null, "urls": {"pbf": "https://download.geofabrik.de/south-america-latest.osm.pbf"}},
+      "geometry": {"type": "Polygon", "coordinates": [[[-82, -57], [-34, -57], [-34, 13], [-82, 13], [-82, -57]]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"id": "brazil", "name": "Brazil", "parent": "south-america", "urls": {"pbf": "https://download.geofabrik.de/south-america/brazil-latest.osm.pbf"}},
+      "geometry": {"type": "Polygon", "coordinates": [[[-74, -34], [-34, -34], [-34, 6], [-74, 6], [-74, -34]]]}
+    },
+    {
+      "type": "Feature",
+      "properties": {"id": "sudeste", "name": "Sudeste", "parent": "brazil", "urls": {"pbf": "https://download.geofabrik.de/south-america/brazil/sudeste-latest.osm.pbf"}},
+      "geometry": {"type": "Polygon", "coordinates": [[[-52, -26], [-39, -26], [-39, -14], [-52, -14], [-52, -26]]]}
+    }
+  ]
+}

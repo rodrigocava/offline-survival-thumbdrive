@@ -1,0 +1,19 @@
+[
+  {
+    "place_id": 12345,
+    "licence": "Data © OpenStreetMap contributors, ODbL 1.0.",
+    "osm_type": "relation",
+    "osm_id": 298285,
+    "lat": "-23.5506507",
+    "lon": "-46.6333824",
+    "category": "boundary",
+    "type": "administrative",
+    "place_rank": 16,
+    "importance": 0.8,
+    "addresstype": "city",
+    "name": "São Paulo",
+    "display_name": "São Paulo, Região Imediata de São Paulo, São Paulo, Brasil",
+    "address": {"city": "São Paulo", "state": "São Paulo", "country": "Brasil", "country_code": "br"},
+    "boundingbox": ["-24.008", "-23.356", "-46.826", "-46.365"]
+  }
+]

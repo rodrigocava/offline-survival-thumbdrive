@@ -1,0 +1,16 @@
+{
+  "blockdevices": [
+    {"name": "nvme0n1", "mountpoint": null, "fstype": null, "rm": false, "hotplug": false, "label": null, "size": 512000000000,
+     "children": [
+       {"name": "nvme0n1p1", "mountpoint": "/boot/efi", "fstype": "vfat", "rm": false, "hotplug": false, "label": "EFI", "size": 536870912},
+       {"name": "nvme0n1p2", "mountpoint": null, "fstype": "crypto_LUKS", "rm": false, "hotplug": false, "label": null, "size": 500000000000,
+        "children": [{"name": "cryptroot", "mountpoint": "/", "fstype": "ext4", "rm": false, "hotplug": false, "label": "Linux", "size": 500000000000}]},
+       {"name": "nvme0n1p3", "mountpoint": "[SWAP]", "fstype": "swap", "rm": false, "hotplug": false, "label": null, "size": 4000000000}
+     ]},
+    {"name": "sdb", "mountpoint": null, "fstype": null, "rm": true, "hotplug": true, "label": null, "size": 64000000000,
+     "children": [{"name": "sdb1", "mountpoint": "/media/alice/Survival Kit", "fstype": "exfat", "rm": false, "hotplug": false, "label": "Survival Kit", "size": 63999000000}]},
+    {"name": "sdc", "mountpoint": "/media/alice/OLD", "fstype": "vfat", "rm": "1", "hotplug": "0", "label": "OLD", "size": "8000000000"},
+    {"name": "sdd", "mountpoint": "/media/alice/Backup", "fstype": "ntfs", "rm": false, "hotplug": true, "label": "Backup", "size": 1000000000000},
+    {"name": "sde", "mountpoint": null, "fstype": null, "rm": false, "hotplug": false, "label": null, "size": 0}
+  ]
+}

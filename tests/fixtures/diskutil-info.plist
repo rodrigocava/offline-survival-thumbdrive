@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>DeviceIdentifier</key><string>disk4s2</string>
+  <key>DeviceNode</key><string>/dev/disk4s2</string>
+  <key>Internal</key><false/>
+  <key>Removable</key><false/>
+  <key>RemovableMedia</key><true/>
+  <key>Whole</key><false/>
+  <key>Mounted</key><true/>
+  <key>MountPoint</key><string>/Volumes/Survival Kit</string>
+  <key>VolumeName</key><string>Survival Kit</string>
+  <key>FilesystemType</key><string>exfat</string>
+  <key>FilesystemName</key><string>ExFAT</string>
+  <key>TotalSize</key><integer>63790284800</integer>
+  <key>VolumeTotalSpace</key><integer>63790284800</integer>
+  <key>VolumeFreeSpace</key><integer>60000000000</integer>
+  <key>ReadOnlyVolume</key><false/>
+  <key>ReadOnlyMedia</key><false/>
+</dict></plist>

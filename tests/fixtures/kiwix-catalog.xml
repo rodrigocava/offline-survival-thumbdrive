@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"
+      xmlns:dc="http://purl.org/dc/terms/"
+      xmlns:opds="http://opds-spec.org/2010/catalog">
+  <id>https://library.kiwix.org/catalog/v2/entries?lang=eng&amp;count=-1</id>
+  <title>Kiwix library</title>
+  <updated>2026-11-20T12:00:00Z</updated>
+  <link rel="self" href="/catalog/v2/entries?lang=eng&amp;count=-1" type="application/atom+xml;profile=opds-catalog;kind=acquisition"/>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000001</id>
+    <title>Wikipedia (English, all articles, with pictures)</title>
+    <updated>2025-01-10T00:00:00Z</updated>
+    <summary>Older full edition</summary><language>eng</language>
+    <name>wikipedia_en_all_maxi_2025-01</name><flavour>maxi</flavour><category>wikipedia</category>
+    <author><name>Wikipedia</name></author>
+    <link rel="http://opds-spec.org/image/thumbnail" href="/catalog/v2/illustration/old/?size=48" type="image/png"/>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2025-01.zim.meta4" length="79000000000"><opds:indirectAcquisition type="application/x-zim"/></link>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000002</id>
+    <title>Wikipedia (English, all articles, with pictures)</title>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <language>eng</language><name>wikipedia_en_all_maxi_2026-11</name><flavour>maxi</flavour><category>wikipedia</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-11.zim.meta4" length="80000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000003</id>
+    <title>Wikipedia (English, no pictures)</title><updated>2026-11-10T00:00:00Z</updated>
+    <language>eng</language><name>wikipedia_en_all_nopic</name><flavour>nopic</flavour><category>wikipedia</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="//download.kiwix.org/zim/wikipedia/wikipedia_en_all_nopic_2026-11.zim.meta4" length="30000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000004</id>
+    <title>Wikipedia (English, introductions)</title><updated>2026-11-10T00:00:00Z</updated>
+    <dc:language>eng</dc:language><name>wikipedia_en_all_mini</name><flavour>mini</flavour><category term="wikipedia"/>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_mini_2026-11.zim.meta4" length="10000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000005</id>
+    <title>Wikivoyage</title><updated>2026-10-01T00:00:00Z</updated>
+    <language>eng</language><name>wikivoyage_en_all_maxi</name><flavour>maxi</flavour><category>wikivoyage</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikivoyage/wikivoyage_en_all_maxi_2026-10.zim.meta4" length="2000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000006</id>
+    <title>Wiktionary</title><updated>2026-10-01T00:00:00Z</updated>
+    <language>eng</language><name>wiktionary_en_all_maxi</name><flavour>maxi</flavour><category>wiktionary</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wiktionary/wiktionary_en_all_maxi_2026-10.zim.meta4" length="3000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000007</id>
+    <title>WikiMed Medical Encyclopedia</title><updated>2026-09-01T00:00:00Z</updated>
+    <language>eng</language><name>mdwiki_en_all_maxi</name><flavour>maxi</flavour><category>wikimed</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/other/mdwiki_en_all_maxi_2026-09.zim.meta4" length="1000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000008</id>
+    <title>wikiHow</title><updated>2026-08-01T00:00:00Z</updated>
+    <language>eng</language><name>wikihow_en_maxi</name><flavour>maxi</flavour><category>wikihow</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/wikihow/wikihow_en_maxi_2026-08.zim.meta4" length="4000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000009</id>
+    <title>iFixit repair guides</title><updated>2026-08-01T00:00:00Z</updated>
+    <language>eng</language><name>ifixit_en_all</name><flavour></flavour><category>other</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/other/ifixit_en_all_2026-08.zim.meta4" length="2000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000010</id>
+    <title>Unrelated videos</title><updated>2026-08-01T00:00:00Z</updated>
+    <language>eng</language><name>ted_en_all</name><category>videos</category>
+    <link rel="http://opds-spec.org/acquisition/open-access" type="application/x-zim" href="https://download.kiwix.org/zim/videos/ted_en_all_2026-08.zim.meta4" length="9000000000"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:00000000-0000-0000-0000-000000000011</id>
+    <title>A navigation entry without an acquisition</title>
+    <link rel="subsection" href="/catalog/v2/categories"/>
+  </entry>
+</feed>
