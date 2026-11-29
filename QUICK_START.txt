@@ -1,0 +1,31 @@
+QUICK START – no internet needed
+================================
+
+ASK THE AI        "Start assistant (Mac).command"   ·   ai/start-assistant-windows.bat
+                  → browser opens localhost:8765 (also starts the library and routes)
+                  → buttons for hospital, pharmacy, routes, first aid… or just type
+                  → ⚙ set your usual bairro; choose Small (fast) or Medium (smarter) model
+
+PAPER MAPS        maps/sao-paulo-A0.pdf            whole city (zoom in, Cmd/Ctrl+F finds streets)
+                  maps/sao-paulo-centro-A1.pdf     centro expandido
+                  maps/servicos-de-emergencia.pdf  hospitals, UPAs, pharmacies, police, fire…
+
+ROUTES            routing/Start (Mac).command   ·  start-windows.bat
+                  → browser opens localhost:8989
+                  → layers button (top right) → tick "Routing Graph" to see roads
+                  → right-click map to set start/end, or paste coordinates from the services PDF
+
+LIBRARY           library/Start library (Mac).command   ·  start-library-windows.bat
+                  → browser opens localhost:8090 (Wikipedia, medicine, survival manuals…)
+
+PASSWORDS / 2FA   open the .kdbx file with KeePassXC (installers in apps/KeePassXC)
+
+ANDROID           apps/OrganicMaps-Android  (GPS navigation)  ·  library/readers/*.apk  (library)
+
+EMERGENCY         190 police · 192 SAMU · 193 fire · 199 Defesa Civil · 188 CVV
+
+UPDATE (needs internet, every ~6 months)
+                  "Update everything (Mac).command" – maps, routes, library, apps, AI models
+
+Mac blocks a .command the first time? Right-click → Open.
+Close a window to stop what it started.   Details: README.txt

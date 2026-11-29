@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.jar
+out/
+.venv/
+venv/
+._*
+.DS_Store
+# build outputs / downloads never go in git
+/build/
+/dist/
+*.pbf
+*.zim
+*.gguf
+*.pmtiles
