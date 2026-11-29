@@ -1,0 +1,1101 @@
+{
+  "_meta": {
+    "updated": "2026-11-29",
+    "note": "Conservative offline reference: empty categories mean not listed, not unavailable. verify=true entries deliberately omit uncertain numbers; confirm these locally before relying on them. General lists contain all-services numbers only. Sources are retained for future review.",
+    "mobile_note": "112/911 usually work from GSM phones in many countries, but local numbers are preferred. Routing depends on the country, network and handset; connection is not guaranteed."
+  },
+  "countries": {
+    "AE": {
+      "name": "United Arab Emirates",
+      "police": [
+        "999"
+      ],
+      "ambulance": [
+        "998"
+      ],
+      "fire": [
+        "997"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/united-arab-emirates/getting-help"
+      ]
+    },
+    "AR": {
+      "name": "Argentina",
+      "police": [
+        "101"
+      ],
+      "ambulance": [
+        "107"
+      ],
+      "fire": [
+        "100"
+      ],
+      "general": [],
+      "other": [
+        {
+          "label": "911 (Buenos Aires and several provinces)",
+          "number": "911"
+        }
+      ],
+      "verify": false,
+      "sources": [
+        "https://www.smartraveller.gov.au/destinations/americas/argentina"
+      ]
+    },
+    "AT": {
+      "name": "Austria",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "AU": {
+      "name": "Australia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "000"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/australia/getting-help"
+      ]
+    },
+    "BD": {
+      "name": "Bangladesh",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "999"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/bangladesh/getting-help"
+      ]
+    },
+    "BE": {
+      "name": "Belgium",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "BG": {
+      "name": "Bulgaria",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "BO": {
+      "name": "Bolivia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [],
+      "other": [],
+      "verify": true,
+      "note": "National coverage and ambulance numbers need local verification; numbers deliberately omitted."
+    },
+    "BR": {
+      "name": "Brazil",
+      "police": [
+        "190"
+      ],
+      "ambulance": [
+        "192"
+      ],
+      "fire": [
+        "193"
+      ],
+      "general": [],
+      "other": [
+        {
+          "label": "Defesa Civil",
+          "number": "199"
+        },
+        {
+          "label": "CVV – apoio emocional 24h",
+          "number": "188"
+        },
+        {
+          "label": "Defesa Civil – SMS alerts",
+          "number": "40199",
+          "note": "SMS your CEP (postcode) to subscribe"
+        }
+      ],
+      "verify": false,
+      "sources": [
+        "https://www.gov.br/mcom/pt-br/noticias/2026/setembro/emergencia-voce-sabe-para-quem-ligar-quando-precisa-de-ajuda/",
+        "https://www.gov.br/mdr/pt-br/assuntos/protecao-e-defesa-civil/chuvas_intensas.pdf"
+      ]
+    },
+    "CA": {
+      "name": "Canada",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.canada.ca/en/health-canada/services/substance-use/get-help-with-substance-use.html",
+        "https://www.rcmp.ca/en/bc/corporate-information/newcomers-guide/contact-police"
+      ]
+    },
+    "CH": {
+      "name": "Switzerland",
+      "police": [
+        "117"
+      ],
+      "ambulance": [
+        "144"
+      ],
+      "fire": [
+        "118"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/switzerland/getting-help"
+      ]
+    },
+    "CL": {
+      "name": "Chile",
+      "police": [
+        "133"
+      ],
+      "ambulance": [
+        "131"
+      ],
+      "fire": [
+        "132"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/chile/getting-help"
+      ]
+    },
+    "CN": {
+      "name": "China",
+      "police": [
+        "110"
+      ],
+      "ambulance": [
+        "120"
+      ],
+      "fire": [
+        "119"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/china/getting-help"
+      ]
+    },
+    "CO": {
+      "name": "Colombia",
+      "police": [
+        "123"
+      ],
+      "ambulance": [
+        "123"
+      ],
+      "fire": [
+        "119"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/colombia/getting-help"
+      ]
+    },
+    "CY": {
+      "name": "Cyprus",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "CZ": {
+      "name": "Czechia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "DE": {
+      "name": "Germany",
+      "police": [
+        "110"
+      ],
+      "ambulance": [
+        "112"
+      ],
+      "fire": [
+        "112"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "DK": {
+      "name": "Denmark",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "EC": {
+      "name": "Ecuador",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/ecuador/getting-help"
+      ]
+    },
+    "EE": {
+      "name": "Estonia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "EG": {
+      "name": "Egypt",
+      "police": [
+        "122"
+      ],
+      "ambulance": [
+        "123"
+      ],
+      "fire": [
+        "180"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"
+      ]
+    },
+    "ES": {
+      "name": "Spain",
+      "police": [
+        "091"
+      ],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "FI": {
+      "name": "Finland",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "FR": {
+      "name": "France",
+      "police": [
+        "17"
+      ],
+      "ambulance": [
+        "15"
+      ],
+      "fire": [
+        "18"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [
+        {
+          "label": "SMS/fax for deaf and hard of hearing",
+          "number": "114"
+        }
+      ],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "GB": {
+      "name": "United Kingdom",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "999",
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"
+      ]
+    },
+    "GR": {
+      "name": "Greece",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "GY": {
+      "name": "Guyana",
+      "police": [
+        "911"
+      ],
+      "ambulance": [
+        "913"
+      ],
+      "fire": [
+        "912"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/guyana/getting-help"
+      ]
+    },
+    "HR": {
+      "name": "Croatia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "HU": {
+      "name": "Hungary",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "ID": {
+      "name": "Indonesia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [],
+      "other": [],
+      "verify": true,
+      "note": "Emergency numbers and 112 coverage vary by region; verify locally before use."
+    },
+    "IE": {
+      "name": "Ireland",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "IL": {
+      "name": "Israel",
+      "police": [
+        "100"
+      ],
+      "ambulance": [
+        "101"
+      ],
+      "fire": [
+        "102"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/israel/getting-help"
+      ]
+    },
+    "IN": {
+      "name": "India",
+      "police": [
+        "100"
+      ],
+      "ambulance": [
+        "102",
+        "108"
+      ],
+      "fire": [
+        "101"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/india/getting-help"
+      ]
+    },
+    "IS": {
+      "name": "Iceland",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/iceland/getting-help"
+      ]
+    },
+    "IT": {
+      "name": "Italy",
+      "police": [
+        "113"
+      ],
+      "ambulance": [
+        "118"
+      ],
+      "fire": [
+        "115"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "JP": {
+      "name": "Japan",
+      "police": [
+        "110"
+      ],
+      "ambulance": [
+        "119"
+      ],
+      "fire": [
+        "119"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/japan/getting-help"
+      ]
+    },
+    "KR": {
+      "name": "South Korea",
+      "police": [
+        "112"
+      ],
+      "ambulance": [
+        "119"
+      ],
+      "fire": [
+        "119"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/south-korea/getting-help"
+      ]
+    },
+    "LI": {
+      "name": "Liechtenstein",
+      "police": [
+        "117"
+      ],
+      "ambulance": [
+        "144"
+      ],
+      "fire": [
+        "118"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/liechtenstein/getting-help"
+      ]
+    },
+    "LT": {
+      "name": "Lithuania",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "LU": {
+      "name": "Luxembourg",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "LV": {
+      "name": "Latvia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "MT": {
+      "name": "Malta",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "MX": {
+      "name": "Mexico",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/mexico/getting-help"
+      ]
+    },
+    "NG": {
+      "name": "Nigeria",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/nigeria/getting-help"
+      ],
+      "note": "Ambulance availability is limited; local transport may be needed."
+    },
+    "NL": {
+      "name": "Netherlands",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "NO": {
+      "name": "Norway",
+      "police": [
+        "112"
+      ],
+      "ambulance": [
+        "113"
+      ],
+      "fire": [
+        "110"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.smartraveller.gov.au/destinations/europe/norway"
+      ]
+    },
+    "NZ": {
+      "name": "New Zealand",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "111"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/new-zealand/getting-help"
+      ]
+    },
+    "PE": {
+      "name": "Peru",
+      "police": [
+        "105"
+      ],
+      "ambulance": [
+        "106"
+      ],
+      "fire": [
+        "116"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/peru/getting-help"
+      ]
+    },
+    "PH": {
+      "name": "Philippines",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/philippines/getting-help"
+      ]
+    },
+    "PL": {
+      "name": "Poland",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "PT": {
+      "name": "Portugal",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "PY": {
+      "name": "Paraguay",
+      "police": [
+        "911"
+      ],
+      "ambulance": [
+        "141"
+      ],
+      "fire": [
+        "132"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/paraguay/getting-help"
+      ]
+    },
+    "RO": {
+      "name": "Romania",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "RU": {
+      "name": "Russia",
+      "police": [
+        "102"
+      ],
+      "ambulance": [
+        "103"
+      ],
+      "fire": [
+        "101"
+      ],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/russia/getting-help"
+      ]
+    },
+    "SE": {
+      "name": "Sweden",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "SG": {
+      "name": "Singapore",
+      "police": [
+        "999"
+      ],
+      "ambulance": [
+        "995"
+      ],
+      "fire": [
+        "995"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/singapore/getting-help"
+      ]
+    },
+    "SI": {
+      "name": "Slovenia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "SK": {
+      "name": "Slovakia",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://europa.eu/youreurope/citizens/travel/security-and-emergencies/emergency/index_en.htm"
+      ]
+    },
+    "SR": {
+      "name": "Suriname",
+      "police": [],
+      "ambulance": [
+        "113"
+      ],
+      "fire": [
+        "110"
+      ],
+      "general": [
+        "115"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/suriname/getting-help"
+      ]
+    },
+    "TH": {
+      "name": "Thailand",
+      "police": [
+        "191"
+      ],
+      "ambulance": [
+        "1669"
+      ],
+      "fire": [
+        "199"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"
+      ]
+    },
+    "TR": {
+      "name": "Türkiye",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "112"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/turkey/getting-help"
+      ]
+    },
+    "UA": {
+      "name": "Ukraine",
+      "police": [
+        "102"
+      ],
+      "ambulance": [
+        "103"
+      ],
+      "fire": [
+        "101"
+      ],
+      "general": [],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/ukraine/getting-help"
+      ]
+    },
+    "US": {
+      "name": "United States",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/usa/getting-help"
+      ]
+    },
+    "UY": {
+      "name": "Uruguay",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/uruguay/getting-help"
+      ]
+    },
+    "VE": {
+      "name": "Venezuela",
+      "police": [],
+      "ambulance": [],
+      "fire": [],
+      "general": [
+        "911"
+      ],
+      "other": [],
+      "verify": false,
+      "sources": [
+        "https://www.smartraveller.gov.au/destinations/americas/venezuela"
+      ]
+    },
+    "VN": {
+      "name": "Vietnam",
+      "police": [
+        "113"
+      ],
+      "ambulance": [
+        "115"
+      ],
+      "fire": [
+        "114"
+      ],
+      "general": [],
+      "other": [
+        {
+          "label": "National search and rescue",
+          "number": "112"
+        }
+      ],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"
+      ]
+    },
+    "ZA": {
+      "name": "South Africa",
+      "police": [
+        "10111"
+      ],
+      "ambulance": [
+        "10177"
+      ],
+      "fire": [
+        "10177"
+      ],
+      "general": [],
+      "other": [
+        {
+          "label": "All services (mobile only)",
+          "number": "112",
+          "note": "From mobile phones only; use the service-specific numbers on landlines."
+        }
+      ],
+      "verify": false,
+      "sources": [
+        "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"
+      ]
+    }
+  }
+}
