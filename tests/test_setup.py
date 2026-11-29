@@ -128,3 +128,9 @@ def test_running_runtime_detects_bundled_python(tmp_path, monkeypatch):
     assert setupmod._running_runtime(kit) == "windows-x64"
     monkeypatch.setattr(setupmod.sys, "executable", "/usr/bin/python3")
     assert setupmod._running_runtime(kit) is None
+
+
+def test_check_asks_the_page_to_replan_after_an_app_restart(tmp_path):
+    # A fresh process has no plan; the page still has its old one in sessionStorage.
+    res = Setup().check(str(tmp_path), ["map-extract"])
+    assert res["replan"] is True and res["ok"] is False

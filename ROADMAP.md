@@ -45,7 +45,11 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
 6. ⬜ **Offline map.** PMTiles + MapLibre GL (bundled, with fonts and sprites), Valhalla route lines, service pins, assistant results.
 7. ⬜ **Personal vault.** Upload documents, photos and contacts (`.vcf`). Encrypted at rest with a passphrase, unlocked only in the localhost page, never served when Wi-Fi sharing is on.
 8. 🚧 **Emergency cards PDF.** ✅ Generator (`python -m survival.cards`); ⬜ form in the app; ⬜ localized country names and notes on the cards. Wallet size (85.6 × 54 mm), duplex. Front: the person's medical info. Back: personal contacts + local numbers (`survival/cards.py`).
-9. ⬜ **Bootable Linux.** Guided Ventoy setup; it wipes the drive and has no macOS installer, so it's a manual first step. The wizard detects Ventoy and offers a live ISO.
+9. 🚧 **Bootable Linux without Ventoy.** "Erase and make bootable" (drive step) creates an MBR layout: exFAT kit first, then a 5 GB FAT32 `LINUXBOOT` partition. When Linux Mint is selected, setup unpacks the ISO onto it (`EFI/BOOT/BOOTX64.EFI` → UEFI boot, Secure Boot via Mint's signed shim). Works the same from macOS, Windows and Linux; no Ventoy and no VM needed.
+   - ✅ macOS partitioning, detection and unpacking (tested on a real 64 GB stick).
+   - ⬜ Real boot test on a PC (GameDeck: boot menu → USB).
+   - ⬜ Windows partitioning on a real USB stick (needs a spare stick in GameDeck).
+   - ✅ Ventoy drives are recognized (`VTOYEFI` partition); the ISO just goes on the data partition.
 10. 🚧 **Update.** ✅ "⟳ Update" button in the app header (confirm → `/setup` shows progress); ✅ `POST /api/update` (stops services, re-plans from `config.json`, skips current files, rebuilds, restarts after – tested from a kit on its bundled Python); ⬜ restart the app automatically after an app-code update. Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
 11. ⬜ **Phone page.** Organic Maps, Kiwix, KeePassDX/Strongbox and PocketPal, with QR codes and steps.
 

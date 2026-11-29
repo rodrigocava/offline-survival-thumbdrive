@@ -21,7 +21,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import catalog, config as cfgmod, drives, geo, routing, sources
+from . import catalog, config as cfgmod, drives, erase, geo, routing, sources
 from .downloads import Engine, Task
 from .platform_info import WINDOWS, Layout
 
@@ -164,7 +164,8 @@ class Setup:
         iso = optional(f_iso, "Linux ISO", None)
         if iso:
             items.append(item(iso["id"], "linux", iso["title"],
-                              "Only for drives prepared with Ventoy: boot any PC or older Intel Mac into Linux.",
+                              "Boot any PC (and Intel Macs) from this drive into Linux. Needs a drive prepared with "
+                              "'Erase and make bootable' on the drive step (or Ventoy).",
                               [iso], recommended=False))
 
         self.runtimes = f_rt.result()
@@ -177,7 +178,7 @@ class Setup:
             i["recommended"] = i["id"] in presets["64"]
         groups = []
         titles = {"maps": "Maps & routes", "library": "Offline library", "ai": "AI assistant", "apps": "Phone apps",
-                  "linux": "Bootable Linux (Ventoy drives only)"}
+                  "linux": "Bootable Linux"}
         for g, t in titles.items():
             gi = [{k: v for k, v in i.items() if k != "downloads"} for i in items if i["group"] == g]
             if gi:
@@ -241,6 +242,9 @@ class Setup:
     def check(self, mount: str, ids: list[str]) -> dict:
         mount_p = Path(mount)
         kit = mount_p / KIT_NAME
+        if not self.items:   # the app restarted since the page planned: it must plan again
+            return {"ok": False, "need": 0, "free": 0, "kit": str(kit), "replan": True, "existing": False,
+                    "issues": ["The list of downloads expired – refreshing it."]}
         sel = self._selection(ids)
         need = sum(i["size"] or 0 for i in sel) + (self.last_plan or {}).get("base", {}).get("size", 0)
         # Already-present downloads don't need space again.
@@ -259,11 +263,15 @@ class Setup:
             big = [d["dest"].rsplit("/", 1)[-1] for i in sel for d in i["downloads"] if (d.get("size") or 0) >= 4 * 2**30]
             if big:
                 issues.append("FAT32 can't hold files over 4 GB – these would be skipped: " + ", ".join(big))
+        boot = erase.boot_partition(str(mount_p))
+        if any(i["group"] == "linux" for i in sel) and not boot["kind"]:
+            issues.append("Linux will be saved on the drive, but the drive can't start from it yet: use "
+                          "'Erase and make bootable' below, or prepare the drive with Ventoy.")
         dev = os.environ.get("SURVIVAL_DEV") == "1"   # tests: allow a scratch folder on the system disk
         blocking = [x for x in issues if x.startswith("Not enough space") or "read-only" in x.lower()
                     or ("system" in x.lower() and not dev)]
         return {"ok": not blocking, "need": need, "free": free, "kit": str(kit), "issues": issues,
-                "existing": (kit / "config.json").is_file()}
+                "existing": (kit / "config.json").is_file(), "boot": boot["kind"]}
 
     # ------------------------------------------------------------------ run
     def running(self) -> bool:
@@ -308,6 +316,13 @@ class Setup:
             if "routing" in ids_sel:
                 tasks.append(Task(id="routing", title="Build offline directions", kind="step", after=["map-extract"],
                                   run=lambda log, kit=kit: self._build_routing(kit, log)))
+            boot = erase.boot_partition(mount)
+            for i in sel:   # Linux ISO + our LINUXBOOT partition → unpack it there so the drive boots
+                if i["group"] == "linux" and boot["kind"] == "linuxboot":
+                    d = i["downloads"][0]
+                    tasks.append(Task(id="linux-boot", title="Make the drive bootable (Linux)", kind="step",
+                                      after=[d["id"]], run=lambda log, kit=kit, d=d, b=boot["mount"]:
+                                      erase.make_bootable(kit / d["dest"], Path(b), d["version"], log)))
             if "services" in ids_sel:
                 tasks.append(Task(id="services", title="Build the services directory", kind="step", after=["map-extract"],
                                   run=lambda log, kit=kit, p=p: self._build_services(kit, p, log)))

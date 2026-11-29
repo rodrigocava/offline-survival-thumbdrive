@@ -138,7 +138,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(400, {"error": "type a city or town"})
                 return self.json(200, {"results": geo.geocode(text, (q.get("lang") or ["en"])[0])})
             if action == "drives":
-                return self.json(200, {"drives": drives.list_drives()})
+                # Boot partitions (ours or Ventoy's) aren't places to put the kit.
+                hidden = {"LINUXBOOT", "VTOYEFI"}
+                return self.json(200, {"drives": [d for d in drives.list_drives() if d["label"].upper() not in hidden]})
             if action == "progress":
                 return self.json(200, setup.progress())
             if action == "plan-progress":   # polled by the page while POST /plan is still working
@@ -170,7 +172,8 @@ class Handler(BaseHTTPRequestHandler):
                 if setup.running():
                     return self.json(409, {"error": "A download is running on a drive"})
                 try:
-                    return self.json(200, erase.erase(body.get("mount", ""), body.get("confirm", ""), body.get("label")))
+                    return self.json(200, erase.erase(body.get("mount", ""), body.get("confirm", ""), body.get("label"),
+                                                         bool(body.get("bootable"))))
                 except PermissionError as e:
                     return self.json(403, {"error": str(e)})
             if action == "cancel":
