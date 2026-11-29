@@ -148,9 +148,9 @@ class Setup:
                               [iso], recommended=False))
 
         self.runtimes = f_rt.result()
-        # Measured: extracted Python + packages = 155–203 MB per platform (≈ 3× the archive + ~130 MB) (pyvalhalla, osmium, reportlab).
+        # Measured on NTFS: all four runtimes + packages = 1.09 GB (≈ 3× the archive + ~200 MB each).
         base_size = _dir_size(APP_DIR) + _dir_size(REPO_DIR / "pipeline") + sum(
-            int((r["size"] or 0) * 3) + 130_000_000 for r in self.runtimes)
+            int((r["size"] or 0) * 3) + 200_000_000 for r in self.runtimes)
         self.items = {i["id"]: i for i in items}
         presets = self._presets(items, base_size)
         for i in items:
@@ -273,8 +273,10 @@ class Setup:
             sources.fill_checksums(downloads)
             tasks = [self._app_task(kit, from_kit)] + [self._task(d) for d in downloads]
             for r in self.runtimes:
+                # The running Windows runtime isn't re-downloaded, so its packages step has no download to wait for.
                 tasks.append(Task(id=f"packages:{r['plat']}", title=f"Install Python packages – {r['plat']}", kind="step",
-                                  after=[r["id"]], run=lambda log, kit=kit, plat=r["plat"]: install_packages(kit, plat, log)))
+                                  after=[r["id"]] if r in runtimes else [],
+                                  run=lambda log, kit=kit, plat=r["plat"]: install_packages(kit, plat, log)))
             ids_sel = {i["id"] for i in sel}
             if "routing" in ids_sel:
                 tasks.append(Task(id="routing", title="Build offline directions", kind="step", after=["map-extract"],
