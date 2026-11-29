@@ -210,7 +210,7 @@ def linux_mint_iso(edition: str = "cinnamon") -> dict | None:
     except Exception:
         pass
     url = f"{base}/{v}/{name}"
-    return {"id": "linux:mint", "title": f"Linux Mint {v} ({edition}) – live system for Ventoy", "kind": "file",
+    return {"id": "linux:mint", "title": f"Linux Mint {v} ({edition.title()}) – start any PC from this drive", "kind": "file",
             "url": url, "dest": f"linux/{name}", "size": net.head_size(url), "sha256": sha, "version": name,
             "replaces": ["linux/linuxmint-*.iso"]}
 

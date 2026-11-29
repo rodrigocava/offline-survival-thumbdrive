@@ -164,8 +164,8 @@ class Setup:
         iso = optional(f_iso, "Linux ISO", None)
         if iso:
             items.append(item(iso["id"], "linux", iso["title"],
-                              "Boot any PC (and Intel Macs) from this drive into Linux. Needs a drive prepared with "
-                              "'Erase and make bootable' on the drive step (or Ventoy).",
+                              "Start any PC from about 2012 on (and Intel Macs) from this drive. On the drive step, use "
+                              "'Erase this drive…' → 'Also make it bootable' (a Ventoy drive works too).",
                               [iso], recommended=False))
 
         self.runtimes = f_rt.result()
@@ -265,8 +265,8 @@ class Setup:
                 issues.append("FAT32 can't hold files over 4 GB – these would be skipped: " + ", ".join(big))
         boot = erase.boot_partition(str(mount_p))
         if any(i["group"] == "linux" for i in sel) and not boot["kind"]:
-            issues.append("Linux will be saved on the drive, but the drive can't start from it yet: use "
-                          "'Erase and make bootable' below, or prepare the drive with Ventoy.")
+            issues.append("Linux will be saved on the drive, but computers can't start from it yet: use "
+                          "'Erase this drive…' → 'Also make it bootable' below.")
         dev = os.environ.get("SURVIVAL_DEV") == "1"   # tests: allow a scratch folder on the system disk
         blocking = [x for x in issues if x.startswith("Not enough space") or "read-only" in x.lower()
                     or ("system" in x.lower() and not dev)]
