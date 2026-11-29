@@ -16,6 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -23,12 +24,17 @@ from pathlib import Path
 
 from . import catalog, config as cfgmod, drives, erase, geo, routing, sources
 from .downloads import Engine, Task
-from .platform_info import WINDOWS, Layout
+from .platform_info import WINDOWS, Layout, plat
 
 KIT_NAME = "SurvivalDrive"
 APP_DIR = Path(__file__).resolve().parent.parent          # …/app
 REPO_DIR = APP_DIR.parent                                  # …/ (has pipeline/, docs)
 GB = 1_000_000_000
+
+
+def _map_size(bbox: list[float]) -> int:
+    w, s, e, n = bbox
+    return int(max(20, min(800, 115 * (e - w) * (n - s))) * 1_000_000)
 
 
 def cache_dir() -> Path:
@@ -69,13 +75,14 @@ class Setup:
         self.lock = threading.Lock()
 
     # ------------------------------------------------------------------ plan
-    def plan(self, place: dict, lang: str | None = None, accept_language: str = "") -> dict:
+    def plan(self, place: dict, lang: str | None = None, accept_language: str = "", *,
+             bbox: list[float] | None = None) -> dict:
         cc = (place.get("country_code") or "").upper()
         lang = lang or geo.pick_language(accept_language, cc)
         center = (place["lat"], place["lon"]) if "lat" in place else None
-        bbox = geo.region_bbox(place["bbox"], center=center)
+        bbox = bbox if bbox is not None else geo.region_bbox(place["bbox"], center=center)
         # Progress for /api/setup/plan-progress: the page shows "(n/total) – <what>" while it waits.
-        steps = ["regions", "map", "books", "manuals", "readers", "engines", "models", "organicmaps",
+        steps = ["regions", "map", "street_map", "books", "manuals", "readers", "engines", "models", "organicmaps",
                  "kiwix_android", "linux", "runtimes", "sizes"]
         self.plan_progress = {"running": True, "done": 0, "total": len(steps), "pending": list(steps)}
         index = geo.load_index(cache_dir() / "geofabrik-index.json")
@@ -108,6 +115,7 @@ class Setup:
                 f.add_done_callback(lambda _f, key=key: self._tick(key))
                 return f
             f_map = submit("map", sources.map_extract, extract)
+            f_street = submit("street_map", sources.street_map)
             f_books = submit("books", catalog.entries, geo.to_iso639_3(lang) or "eng")
             f_manuals = submit("manuals", sources.survival_manuals)
             f_readers = submit("readers", sources.kiwix_readers)
@@ -131,8 +139,13 @@ class Setup:
         sources.fill_sizes(readers)
         self._tick("sizes")
         pbf_size = pbf.get("size") or 0
+        street_source = optional(f_street, "Street map", None)
 
         items = [
+            item("map-view", "maps", "Street map",
+                 "Offline streets and landmarks for your area, with fonts and icons. Space is estimated.",
+                 [sources.map_assets()], size=_map_size(bbox) + sources.MAP_ASSETS_SIZE,
+                 map_source=street_source),
             item("map-extract", "maps", pbf["title"], "Raw map data for the area (also used to rebuild routes offline).", [pbf]),
             item("routing", "maps", "Offline directions (walk, bike, car)",
                  f"Route planner covering all of {extract['name']}.", size=int(pbf_size * 1.15) or None,
@@ -180,7 +193,8 @@ class Setup:
         titles = {"maps": "Maps & routes", "library": "Offline library", "ai": "AI assistant", "apps": "Phone apps",
                   "linux": "Bootable Linux"}
         for g, t in titles.items():
-            gi = [{k: v for k, v in i.items() if k != "downloads"} for i in items if i["group"] == g]
+            gi = [{k: v for k, v in i.items() if k not in {"downloads", "map_source"}}
+                  for i in items if i["group"] == g]
             if gi:
                 groups.append({"id": g, "title": t, "items": gi})
         w, s, e, n = bbox
@@ -205,7 +219,7 @@ class Setup:
     def _presets(self, items: list[dict], base: int) -> dict:
         by = {i["id"]: i for i in items}
         sz = lambda ids: sum(by[i]["size"] or 0 for i in ids if i in by)  # noqa: E731
-        core = [i for i in ("map-extract", "routing", "services", "readers", "ai-engine", "app:organicmaps",
+        core = [i for i in ("map-view", "map-extract", "routing", "services", "readers", "ai-engine", "app:organicmaps",
                             "app:kiwix-android") if i in by]
         manuals = [i["id"] for i in items if i["id"].startswith("zim:zimgit-")]
         out = {}
@@ -258,7 +272,13 @@ class Setup:
             for d in i["downloads"]:
                 rec = manifest.get(d["id"]) or {}
                 if rec.get("version") == d.get("version") and (kit / d["dest"]).exists():
-                    need -= d.get("size") or 0
+                    need -= sources.MAP_ASSETS_SIZE if i["id"] == "map-view" else (d.get("size") or 0)
+            if i["id"] == "map-view":
+                source = i.get("map_source") or {}
+                rec = manifest.get("map-view") or {}
+                if (source.get("version") and rec.get("version") == source["version"]
+                        and (kit / "maps" / "map.pmtiles").is_file()):
+                    need -= (i["size"] or 0) - sources.MAP_ASSETS_SIZE
             built = {"routing": kit / "routing" / "tiles", "services": kit / "maps" / "services.json"}.get(i["id"])
             if built is not None and built.exists():
                 need -= i["size"] or 0
@@ -324,6 +344,8 @@ class Setup:
                                   after=[r["id"]] if r in runtimes else [],
                                   run=lambda log, kit=kit, plat=r["plat"]: install_packages(kit, plat, log)))
             ids_sel = {i["id"] for i in sel}
+            if "map-view" in ids_sel:
+                tasks.append(self._map_task(kit, p, self.items["map-view"].get("map_source")))
             if "routing" in ids_sel:
                 tasks.append(Task(id="routing", title="Build offline directions", kind="step", after=["map-extract"],
                                   run=lambda log, kit=kit: self._build_routing(kit, log)))
@@ -353,7 +375,7 @@ class Setup:
         conf = cfgmod.load(Layout(kit))
         if not conf.get("place"):
             raise RuntimeError("This drive has no config.json – run the setup wizard")
-        self.plan(conf["place"], conf.get("lang"))
+        self.plan(conf["place"], conf.get("lang"), bbox=conf.get("bbox"))
         self.start(str(kit.parent), conf.get("selected", []), conf["place"], conf.get("lang"))
 
     def cancel(self) -> None:
@@ -375,7 +397,66 @@ class Setup:
     def _task(d: dict) -> Task:
         return Task(id=d["id"], title=d["title"], kind=d.get("kind", "file"), url=d["url"], dest=d["dest"],
                     size=d.get("size"), sha256=d.get("sha256"), md5=d.get("md5"), version=d.get("version"),
-                    pick=d.get("pick"), replaces=list(d.get("replaces") or []), exclude=list(d.get("exclude") or []))
+                    pick=d.get("pick"), replaces=list(d.get("replaces") or []), exclude=list(d.get("exclude") or []),
+                    include=list(d.get("include") or []))
+
+    def _map_task(self, kit: Path, plan: dict, source: dict | None) -> Task:
+        area = (plan.get("place") or {}).get("display_name", "").split(",")[0]
+
+        def run(log):
+            if not source:
+                raise RuntimeError("Street map build unavailable – try again later")
+            tool = self._pmtiles_tool(log)
+            work = cache_dir() / "build"
+            work.mkdir(parents=True, exist_ok=True)
+            with tempfile.TemporaryDirectory(prefix="street-map-", dir=work) as temporary:
+                out = Path(temporary) / "map.pmtiles"
+                bbox_arg = ",".join(str(v) for v in plan["region"]["bbox"])
+                cmd = [str(tool), "extract", source["url"], str(out), f"--bbox={bbox_arg}", "--maxzoom=15"]
+                log("Cutting the street map for your area")
+                with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                      text=True, encoding="utf-8", errors="replace") as process:
+                    try:
+                        for line in process.stdout:
+                            log(line.rstrip())
+                        if process.wait():
+                            raise RuntimeError(f"Street map extraction failed (exit {process.returncode})")
+                    except BaseException:
+                        process.kill()
+                        process.wait()
+                        raise
+                if not out.is_file() or not out.stat().st_size:
+                    raise RuntimeError("Street map extraction produced no map")
+                log("Copying the street map to the drive")
+                dest = kit / "maps" / "map.pmtiles"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                tmp = dest.with_name(dest.name + ".new")
+                shutil.copy2(out, tmp)
+                log("Street map ready")
+                os.replace(tmp, dest)
+
+        # No dependency on routing, services or assets: each can finish even if another fails.
+        return Task(id="map-view", title=f"Street map: {area} area" if area else "Cutting the street map for your area",
+                    kind="step", dest="maps/map.pmtiles", version=source["version"] if source else None, run=run)
+
+    def _pmtiles_tool(self, log) -> Path:
+        host = plat()
+        d = sources.pmtiles_tool(host)
+        root = cache_dir() / "tools" / f"pmtiles-{sources.PMTILES_VERSION}"
+        engine = Engine(root)
+        log("Preparing the street map extraction tool")
+        engine.start([self._task(d)])
+        try:
+            while not engine.wait(1):
+                log("Preparing the street map extraction tool…")
+        finally:
+            if not engine.wait(0):
+                engine.cancel()
+                engine.wait()
+        row = engine.snapshot()["tasks"][0]
+        if row["state"] not in {"done", "skipped"}:
+            raise RuntimeError(f"Street map tool: {row['error'] or row['state']}")
+        return root / host / ("pmtiles.exe" if host.startswith("windows") else "pmtiles")
 
     def _app_task(self, kit: Path, from_kit: bool = False) -> Task:
         """Install app/ + pipeline/ on the drive: from this checkout during setup, or – when Update runs

@@ -135,6 +135,19 @@ that every change must follow into the short list in `CLAUDE.md`.
   ssh → cmd → PowerShell. Set `$ProgressPreference='SilentlyContinue'` to avoid CLIXML noise. Run `.bat` files with
   `< NUL` so their final `pause` doesn't hang. Forward the app port with `ssh -L` and drive the API from the Mac.
 
+## Street map (tested live 2026-11-29)
+- `pmtiles extract https://build.protomaps.com/<YYYYMMDD>.pmtiles out.pmtiles --bbox=… --maxzoom=15` only fetches the
+  bbox with HTTP Range requests: São Paulo + 25 km at z15 = **126 MB in 16 s** (z14 42 MB, z13 18 MB). The newest build
+  is the last entry of https://build-metadata.protomaps.dev/builds.json. The whole install to an exFAT stick took 87 s
+  (the 1,000+ small font files are the slow part).
+- The basemaps-assets tarball from codeload at a fixed commit is byte-stable (same sha256 on repeated downloads), so it
+  is pinned by commit + sha256.
+- `pmtiles.mjs` imports `fflate` by bare name → unusable without a bundler. Use `dist/pmtiles.js` as a classic
+  `<script>` (global `pmtiles`). MapLibre 6's `.mjs` finds `maplibre-gl-worker.mjs` next to itself; the server must
+  send `.mjs` as `text/javascript`.
+- MapLibre's CSS sets `.maplibregl-map{position:relative}`, which beats a plain `.my-class{position:absolute;inset:0}`
+  → the map collapses to 0 px height. Use a more specific selector (`.map-canvas.maplibregl-map`).
+
 ## Starting from the USB stick (measured 2026-11-29, 64 GB USB 3 stick, exFAT)
 - kiwix-serve with 10 books (25 GB, incl. 19.7 GB Wikipedia maxi) takes **~3 min** before it answers on :8090; with one small book it is instant. Valhalla answers in ~30 s, the 9B model (5.7 GB) loads in ~2+ min.
 - Python itself also feels it: the first vault request takes ~2.5 s (importing `cryptography` from the stick).

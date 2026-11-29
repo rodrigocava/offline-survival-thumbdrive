@@ -125,3 +125,24 @@ def test_proxy_keeps_redirects_inside_the_prefix():
     assert proxied_location("/kiwix/content/x", 8090, "/kiwix") == "/kiwix/content/x"
     assert proxied_location("home", 8090, "/kiwix") == "home"                       # relative stays relative
     assert proxied_location("https://example.org/a", 8090, "/kiwix") == "https://example.org/a"
+
+
+def test_map_tiles_and_assets(tmp_path):
+    (tmp_path / "maps" / "map-assets" / "fonts" / "Noto Sans Regular").mkdir(parents=True)
+    (tmp_path / "maps" / "map.pmtiles").write_bytes(b"PMTiles" + b"\0" * 100)
+    (tmp_path / "maps" / "map-assets" / "fonts" / "Noto Sans Regular" / "0-255.pbf").write_bytes(b"glyphs")
+    (tmp_path / "maps" / "secret.txt").write_text("private")
+    port = free_port()
+    srv = make_server(Services(Layout(tmp_path)), port)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        r, body = get(port, "/data/map.pmtiles", {"Range": "bytes=0-6"})
+        assert r.status == 206 and body == b"PMTiles"
+        r, body = get(port, "/data/map-assets/fonts/Noto%20Sans%20Regular/0-255.pbf")
+        assert r.status == 200 and body == b"glyphs"
+        for p in ("/data/map-assets/../secret.txt", "/data/map-assets/%2e%2e/secret.txt", "/data/map-assets/..%2fsecret.txt"):
+            r, body = get(port, p)
+            assert r.status == 404 and b"private" not in body
+    finally:
+        srv.shutdown()
+        srv.server_close()

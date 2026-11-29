@@ -18,7 +18,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | id | Page | Owner |
 |---|---|---|
 | `home` | Emergency numbers, status, quick actions | shell |
-| `map` | Directions A→B (walk/bike/car), turn-by-turn. A map view comes later (PMTiles). | shell |
+| `map` | Offline street map (PMTiles), services, and directions A→B (walk/bike/car), turn-by-turn. | shell |
 | `services` | Search/filter hospitals, pharmacies… by distance; "Route here" | shell |
 | `library` | Search across all books, read articles in the page | shell |
 | `assistant` | The existing chat (moved from the old index.html, same tools) | shell |
@@ -55,3 +55,37 @@ article HTML) · `/llm/*` · `/api/update` · `/diagnostics` · **new:** `/api/c
 New server endpoints live in their own module with
 `def handle(handler, path: str, query: dict) -> bool` (return True if handled). `server.py` calls it;
 only the lead edits `server.py`.
+
+## Map
+
+`app/ui/pages/map.js` owns the Directions form, suggestions, saved home, `?to=lat,lon&label=…`
+links, routing errors and turn-by-turn list. The map sits beside the form on desktop and above it
+at ≤ 1000 px. Directions also work without map data or WebGL. A missing map explains how to add it
+with Update on the Drive page. The services checkbox defaults on and is saved as
+`survival.map.services` in localStorage. The route API currently omits maneuver shape indices, so
+steps are text rather than map zoom controls.
+
+`app/ui/pages/map-view.js` exports `async createMap(container, ctx, opts)` and owns MapLibre,
+PMTiles, the legend and popups. It returns `null` with a friendly message if the map is missing or
+cannot initialize. Otherwise it returns:
+
+```js
+{ map, showRoute(shape, from, to), clearRoute(),
+  setMarker(kind, lat, lon, label), showServices(on), destroy() }
+```
+
+`shape` is the route API's `[[lat, lon], …]`; endpoints are `{lat, lon, label}`. Marker kinds are
+`from`, `to`, and `home`. Options are `showServices` (default true),
+`onSelect(kind, {lat, lon, label})` (popup actions fill the form), and an optional `signal` to cancel
+initialization. The page aborts initialization and destroys its map on navigation. Route/service
+layers survive live light/dark style changes; map labels use `ctx.lang`. Services are decoded using
+`fields.services` from `ctx.data()`, and points appear at zoom 12 and above.
+
+All resources are local: `/vendor/maplibre-gl.mjs` (with its adjacent worker),
+`/vendor/maplibre-gl.css`, `/vendor/basemaps.mjs`, and `/vendor/pmtiles.js` (a classic script).
+The stylesheet and PMTiles protocol are registered once per page load. Data endpoints are
+`HEAD /data/map.pmtiles` (availability), Range requests to `/data/map.pmtiles`,
+`/data/map-assets/fonts/{fontstack}/{range}.pbf`, and
+`/data/map-assets/sprites/v4/{light|dark}` (`.json`, `.png`, `@2x` variants).
+Routing still uses `/api/route?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=`.
+No remote styles, assets, geocoder or CDN are used. Map layout rules are appended to `app/ui/style.css`.

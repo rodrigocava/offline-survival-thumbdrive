@@ -9,6 +9,8 @@
     /api/route           ?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=pt-BR → simplified route
     /api/emergency       local emergency numbers for the configured country
     /data/services.json  maps/services.json
+    /data/map.pmtiles    maps/map.pmtiles (vector tiles, Range requests)
+    /data/map-assets/*   maps/map-assets/ (map fonts and icons)
 Private files (vault, 2fa.kdbx, documents) are never served from here.
 """
 from __future__ import annotations
@@ -33,6 +35,8 @@ HOP = {"connection", "content-length", "host", "transfer-encoding", "upgrade", "
 PROXIES = {"/llm": LLM_PORT, "/kiwix": KIWIX_PORT, "/valhalla": ROUTE_PORT}
 mimetypes.add_type("application/vnd.pmtiles", ".pmtiles")
 mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/javascript", ".mjs")
+mimetypes.add_type("application/x-protobuf", ".pbf")
 
 
 def proxied_location(v: str, port: int, prefix: str) -> str:
@@ -82,6 +86,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_emergency(urllib.parse.parse_qs(u.query))
             if path == "/data/services.json":
                 return self.file(self.svc.L.services_json)
+            if path == "/data/map.pmtiles":
+                return self.file(self.svc.L.maps / "map.pmtiles")
+            if path.startswith("/data/map-assets/"):
+                root = (self.svc.L.maps / "map-assets").resolve()
+                f = (root / urllib.parse.unquote(path[len("/data/map-assets/"):])).resolve()
+                if root not in f.parents:
+                    return self.json(404, {"error": "not found"})
+                return self.file(f)
             # Feature modules own their endpoints: def handle(handler, path, query) -> bool.
             for mod in ("api_vault", "api_cards"):
                 if path.startswith(("/api/vault", "/api/cards")):

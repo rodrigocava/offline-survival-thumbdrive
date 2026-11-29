@@ -68,6 +68,51 @@ def _digest(asset: dict) -> str | None:
 
 
 # ---------------------------------------------------------------------- maps
+PMTILES_VERSION = "1.31.2"
+PMTILES_TOOLS = {
+    "macos-arm64": ("go-pmtiles-1.31.2_Darwin_arm64.zip",
+                    "40528f7f616fcbf91207cd48c8fc023d213f6d86c0cbf1f748732803d1880f3d"),
+    "linux-x64": ("go-pmtiles_1.31.2_Linux_x86_64.tar.gz",
+                  "3ed7dbf4ec2e6dfe5e25b6f70d1ffc932729f93c86db353bf514dd71010a312f"),
+    "linux-arm64": ("go-pmtiles_1.31.2_Linux_arm64.tar.gz",
+                    "f8bd47e7ea866863489cad588fbaf2f31f42e5821f7a03f009b3769f05801cb1"),
+    "windows-x64": ("go-pmtiles-1.31.2_Windows_x86_64.zip",
+                    "a658baa4d7e55020aef6ca17bd9ff9faa1582671266b36f58c52db0ac8e785a1"),
+}
+MAP_ASSETS_VERSION = "028c18f713baecad011301ff7a69acc39bcc2ae7"
+MAP_ASSETS_SIZE = 14_000_000             # installed fonts + icons (archive is about 6.1 MB)
+
+
+def street_map() -> dict:
+    """Daily world builds are ordered oldest first; the key is the installed version."""
+    builds = net.get_json("https://build-metadata.protomaps.dev/builds.json")
+    if not builds:
+        raise RuntimeError("No Protomaps street map build available")
+    key = builds[-1]["key"]
+    if not re.fullmatch(r"\d{8}\.pmtiles", key):
+        raise ValueError("Invalid Protomaps build key")
+    return {"url": f"https://build.protomaps.com/{key}", "version": key}
+
+
+def pmtiles_tool(plat: str) -> dict:
+    """Setup-host tool only: install into the setup cache, never onto the drive."""
+    if plat not in PMTILES_TOOLS:
+        raise RuntimeError(f"Street map extraction is not supported on {plat}")
+    name, sha = PMTILES_TOOLS[plat]
+    return {"id": "pmtiles-tool", "title": "Street map extraction tool", "kind": "archive",
+            "url": f"https://github.com/protomaps/go-pmtiles/releases/download/v{PMTILES_VERSION}/{name}",
+            "sha256": sha, "version": PMTILES_VERSION, "dest": plat, "pick": "pmtiles"}
+
+
+def map_assets() -> dict:
+    top = f"basemaps-assets-{MAP_ASSETS_VERSION}"
+    return {"id": "map-assets", "title": "Street map: fonts and icons", "kind": "archive",
+            "url": f"https://codeload.github.com/protomaps/basemaps-assets/tar.gz/{MAP_ASSETS_VERSION}",
+            "sha256": "57e40e8c512bd8042d0a3a251f19d0d1c8523ad963c666c3c6643bada4dc92d0",
+            "version": MAP_ASSETS_VERSION, "size": 6_100_000, "dest": "maps/map-assets",
+            "pick": "sprites/v4/light.json", "include": [f"{top}/fonts/*", f"{top}/sprites/v4/*"]}
+
+
 def map_extract(extract: dict) -> dict:
     url = extract["pbf_url"]
     md5 = None
