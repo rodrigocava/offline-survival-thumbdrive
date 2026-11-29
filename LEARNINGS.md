@@ -150,6 +150,7 @@ that every change must follow into the short list in `CLAUDE.md`.
 
 ## Starting from the USB stick (measured 2026-11-29, 64 GB USB 3 stick, exFAT)
 - kiwix-serve with 10 books (25 GB, incl. 19.7 GB Wikipedia maxi) takes **~3 min** before it answers on :8090; with one small book it is instant. Valhalla answers in ~30 s, the 9B model (5.7 GB) loads in ~2+ min.
+- **"Model loaded" isn't "model read".** llama-server maps the GGUF and only pulls pages off the stick when they're used, so after `/health` said OK the first question still crawled: 1.2 s per prompt token on the 5.7 GB model (a 600-token chat prompt ≈ 12 min, which looked like no answer). Once paged in: 23 prompt tokens in 0.2 s, 31 tokens/s output. The app now asks one 1-token question before it reports the AI ready (`Services._warm_up`), so the Starting up panel includes that time.
 - Python itself also feels it: the first vault request takes ~2.5 s (importing `cryptography` from the stick).
 - So the app shows a **Starting up** panel. First-start estimates come from file sizes (library ≈ 20 s + 7 s/GB, AI ≈ 15 s + 20 s/GB); after that the real time from `logs/startup.json` (per model size for the AI).
 

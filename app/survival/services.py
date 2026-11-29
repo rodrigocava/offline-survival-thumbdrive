@@ -235,6 +235,9 @@ class Services:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{LLM_PORT}/health", timeout=2) as r:
                     if r.status == 200:
+                        self._warm_up(p)
+                        if p is not self.llm:
+                            return
                         self.llm_state = "ready"
                         self._boot_end("ai", True)
                         return log("AI model ready")
@@ -244,6 +247,26 @@ class Services:
         if p is self.llm:
             self.llm_state, self.llm_error = "error", "The AI engine stopped - see logs/ai-engine.log"
             self._boot_end("ai", False)
+
+    def _warm_up(self, p: subprocess.Popen) -> None:
+        """Answer one tiny question before saying "ready".
+
+        llama-server maps the model file and only reads it from the stick when it's first used, so on a
+        slow USB drive the person's first question took minutes (measured: 1.2 s per prompt token, 5.7 GB
+        model) and looked like no answer. One token of output touches every weight, so later questions
+        are fast (23 prompt tokens in 0.2 s)."""
+        body = json.dumps({"messages": [{"role": "user", "content": "Hi"}], "max_tokens": 1,
+                           "chat_template_kwargs": {"enable_thinking": False}}).encode()
+        req = urllib.request.Request(f"http://127.0.0.1:{LLM_PORT}/v1/chat/completions", body,
+                                     {"Content-Type": "application/json"})
+        t = time.time()
+        try:
+            with urllib.request.urlopen(req, timeout=1800) as r:
+                r.read()
+            log(f"AI model warmed up in {time.time() - t:.0f} s")
+        except Exception as e:  # still usable, just slow at first
+            if p is self.llm:
+                log(f"AI warm-up failed ({e}); the first answer may be slow")
 
     def _stop_model_locked(self) -> None:
         p, self.llm = self.llm, None
