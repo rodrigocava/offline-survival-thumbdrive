@@ -32,7 +32,8 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
    - ✅ Tested end to end with Luxembourg into a scratch "drive", then ran the app from that kit: routes in French, services, library, emergency numbers.
    - ✅ Bootstrap: `bootstrap.sh` (macOS arm64, Linux x64/arm64) and `bootstrap.ps1` (Windows x64) fetch a checksum-pinned CPython 3.13 + packages into a user cache and open `/setup`. Tested on this Mac, both from a checkout and from an app archive. `bootstrap.ps1` is untested (no Windows machine here).
    - ✅ Portable Python on the drive: CPython 3.13 `install_only_stripped` per platform in `runtime/<plat>/`, plus pyvalhalla/osmium/reportlab installed as wheels for each platform with this computer's pip (`--platform --only-binary`). 155–203 MB per platform. Tested: the launcher runs the drive's Python and its valhalla_service.
-   - ⬜ Publish the repo/release so the one-liner has a URL (replace `__APP_ARCHIVE_URL__`), and let Update fetch newer app code from it.
+   - ✅ Published at https://github.com/rodrigocava/offline-survival-thumbdrive. The one-liner (`curl -fsSL …/main/bootstrap.sh | sh`) was tested from GitHub on this Mac.
+   - ⬜ Let Update fetch newer app code from the `main` archive (today it reuses the drive's copy).
    - ⬜ Not yet run as a full real-size install (São Paulo, 27 GB) onto a real drive.
 3. ⬜ **Generalize the pipeline.** Region, bboxes, language and PBF URL come from `config.json`. Templated assistant prompt (it's SP-specific today). Rename `SaoPauloOffline/` to a generic folder.
 4. ⬜ **Home + Services tabs.** Home: emergency numbers, service status, data dates, free space. Services: search, filter, sort by distance, "route here". Services move into SQLite (FTS5).
