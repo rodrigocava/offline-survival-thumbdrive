@@ -70,4 +70,6 @@ else
 fi
 
 say "Opening the setup page – keep this window open until the drive is ready (Ctrl+C to stop)"
+# Keep the Mac from idle-sleeping while the setup page and downloads run (closing the lid still sleeps).
+if command -v caffeinate >/dev/null 2>&1; then exec caffeinate -i "$PY" "$SRC/app/app.py" "$@"; fi
 exec "$PY" "$SRC/app/app.py" "$@"
