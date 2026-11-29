@@ -35,13 +35,14 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
    8. Download: `.part` + resume + checksum + rename, progress over SSE, keeps going if the tab is closed.
 
    Choices are saved to `config.json` on the drive.
-   - 🚧 Backend helpers (`survival/geo.py`, `catalog.py`, `drives.py`, `net.py`), being built by a codex agent.
+   - ✅ Backend helpers (`survival/geo.py`, `catalog.py`, `drives.py`, `net.py`), checked against the live Nominatim, Geofabrik and Kiwix services and this Mac's drive.
+   - ⬜ Wizard UI pages and `/api/setup/*` endpoints; the download engine.
 3. ⬜ **Generalize the pipeline.** Region, bboxes, language and PBF URL come from `config.json`. Templated assistant prompt (it's SP-specific today). Rename `SaoPauloOffline/` to a generic folder.
 4. ⬜ **Home + Services tabs.** Home: emergency numbers, service status, data dates, free space. Services: search, filter, sort by distance, "route here". Services move into SQLite (FTS5).
-5. 🚧 **Local emergency numbers.** A per-country table (`app/data/emergency_numbers.json`, `survival/emergency.py`). Shown on Home, in the services PDF and on the cards.
+5. 🚧 **Local emergency numbers.** ✅ Data and module (67 countries; BO and ID marked verify). A per-country table (`app/data/emergency_numbers.json`, `survival/emergency.py`). Shown on Home, in the services PDF and on the cards.
 6. ⬜ **Offline map.** PMTiles + MapLibre GL (bundled, with fonts and sprites), Valhalla route lines, service pins, assistant results.
 7. ⬜ **Personal vault.** Upload documents, photos and contacts (`.vcf`). Encrypted at rest with a passphrase, unlocked only in the localhost page, never served when Wi-Fi sharing is on.
-8. 🚧 **Emergency cards PDF.** Wallet size (85.6 × 54 mm), duplex. Front: the person's medical info. Back: personal contacts + local numbers (`survival/cards.py`).
+8. 🚧 **Emergency cards PDF.** ✅ Generator (`python -m survival.cards`); ⬜ form in the app; ⬜ localized country names and notes on the cards. Wallet size (85.6 × 54 mm), duplex. Front: the person's medical info. Back: personal contacts + local numbers (`survival/cards.py`).
 9. ⬜ **Bootable Linux.** Guided Ventoy setup; it wipes the drive and has no macOS installer, so it's a manual first step. The wizard detects Ventoy and offers a live ISO.
 10. ⬜ **Update tab.** Re-run the `config.json` choices with streamed progress. Stop services first, replace app files via temp file + rename, restart after.
 11. ⬜ **Phone page.** Organic Maps, Kiwix, KeePassDX/Strongbox and PocketPal, with QR codes and steps.

@@ -23,6 +23,11 @@ that every change must follow into the short list in `CLAUDE.md`.
 - Multi-book search only works within one language (`books.filter.lang=eng|por`).
 - kiwix-serve sends **no CORS headers**, so the page always goes through the app's `/kiwix` proxy.
 - The OPDS catalog uses **ISO 639-3** language codes (`por`, `eng`), not 2-letter codes.
+- In the live catalog `<name>` has **no flavour** (`wikipedia_pt_all` is maxi, nopic *and* mini; the
+  flavour is in `<flavour>`). Track the newest book per (name, flavour), or editions collapse.
+- Many per-topic subsets exist (`wikipedia_pt_football`, …) and `ted_mul_medicine` is video. Only
+  suggest `_all_` editions plus `wikipedia_*_medicine` / mdwiki / wikimed. pt sizes (2026-10):
+  Wikipedia maxi 20.6 GB, nopic 7.1 GB, mini 1.7 GB; medicine maxi 0.3 GB; iFixit 3.6 GB.
 
 ## llama.cpp
 - Flags: `-m -c --host --port --jinja`, plus `-ngl 99` on Apple Silicon.
@@ -42,6 +47,16 @@ that every change must follow into the short list in `CLAUDE.md`.
 - No road near a point → HTTP 400 with `error_code` 171 ("No suitable edges near location").
 - `valhalla_service` **ignores SIGTERM**. Kill it after a grace period.
 - The old GraphHopper setup needed `import.osm.ignored_highways` in its config (GraphHopper 11). That's irrelevant now, but don't resurrect GraphHopper without it.
+
+## Geocoding & extracts (tested live 2026-11-29)
+- Nominatim `boundingbox` is `[south, north, west, east]` as **strings**. Our code converts it to `[w, s, e, n]` floats.
+- Admin bboxes can be huge: **Tokyo's reaches its Pacific islands** (~1,000 km). Cap the region at 150 km
+  around the geocoded point (not the bbox centre, which can be in the ocean).
+- Geofabrik `index-v1.json` has 554 features and loads in ~3.6 s. "Contains every corner" was too strict:
+  Buenos Aires' padded box reaches Uruguay → `south-america` (a huge download). Rule now: the extract must
+  contain the centre and ≥ 80 % of a 7×7 sample grid; smallest wins. Results: São Paulo → sudeste
+  (864 MB), Lisboa → portugal, Buenos Aires → argentina, Berlin → brandenburg (includes Berlin),
+  Tokyo → kanto, Porto Alegre → sul, Nairobi → kenya.
 
 ## Assistant UI
 - Same-named streets are common across a metro region (e.g. "Avenida Paulista" exists in several municipalities). Without a tie-breaker, the route went 35 km to the wrong one. Break ties by distance to the route's start or home.
