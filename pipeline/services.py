@@ -49,7 +49,10 @@ CITY_KINDS = {"city", "town", "village"}
 PLACE_KINDS = AREA_KINDS | CITY_KINDS | {"hamlet"}
 MINOR_ROADS = {"footway", "path", "service", "track", "steps"}
 CANDIDATE_KEYS = ("amenity", "healthcare", "social_facility", "emergency", "office", "place", "boundary", "highway", "water_point")
-HEALTH_AMENITIES = {"hospital", "clinic", "doctors", "health_post", "pharmacy", "dentist", "nursing_home"}
+# amenity values that contradict a healthcare=* tag (real OSM mistakes: a restaurant tagged hospital, a vet tagged clinic).
+# Schools and universities stay: teaching clinics are real clinics.
+NOT_HEALTH = {"restaurant", "cafe", "fast_food", "bar", "pub", "food_court", "ice_cream", "biergarten",
+              "veterinary", "marketplace", "fuel", "parking", "bank", "place_of_worship"}
 URGENT = re.compile(r"\b(?:urgenc\w*|urgencias?|emergency|urgent\w*|pronto\s+(?:socorro|soccorso|atendimento)|upa|notaufnahme|notfall\w*)\b")
 
 
@@ -61,8 +64,8 @@ def _norm(value):
 
 def _category(tags):
     amenity, healthcare = tags.get("amenity"), tags.get("healthcare")
-    if amenity and amenity not in HEALTH_AMENITIES:
-        healthcare = None   # e.g. amenity=restaurant + healthcare=hospital: a mapping mistake, not a hospital
+    if amenity in NOT_HEALTH:
+        healthcare = None
     hospital = amenity == "hospital" or healthcare == "hospital"
     clinic = amenity in {"clinic", "doctors", "health_post"} or healthcare in {
         "clinic", "doctor", "doctors", "health_post", "centre", "health_centre"}

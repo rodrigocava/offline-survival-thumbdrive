@@ -178,6 +178,8 @@ def test_urgent_names(name):
     ({"office": "government", "government": "tax"}, None),
     ({"amenity": "restaurant", "healthcare": "hospital", "name": "A Toca Restaurante"}, None),   # real OSM mistake
     ({"amenity": "hospital", "healthcare": "hospital"}, "hospital"),
+    ({"amenity": "veterinary", "healthcare": "clinic"}, None),
+    ({"amenity": "university", "healthcare": "clinic"}, "ubs"),                                  # teaching clinic
 ])
 def test_generic_categories(tags, expected):
     assert services._category(tags) == expected

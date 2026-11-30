@@ -164,6 +164,6 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **Don't name the kit language in the system prompt.** With `kit language: pt` in it, Qwen3.5 9B answered English questions in Portuguese every time, even with "reply in the user's language" in the same prompt, at the end of the prompt, or after tool results. Removing that one phrase fixed it (tested both languages via `/v1/chat/completions`). The library search still defaults to the kit language in code.
 
 ## Services directory
-- **OSM has contradictory tags.** "A Toca Restaurante" in São Paulo is `amenity=restaurant` + `healthcare=hospital`, so it showed up as a hospital. `pipeline/services.py` now ignores `healthcare=*` when `amenity` names something that isn't health-related.
+- **OSM has contradictory tags.** "A Toca Restaurante" in São Paulo is `amenity=restaurant` + `healthcare=hospital`, so it showed up as a hospital. `pipeline/services.py` now ignores `healthcare=*` when `amenity` is food/drink, a vet, a shop-like place and similar (`NOT_HEALTH`). Not "any non-health amenity": teaching clinics are tagged `amenity=university`/`school` + `healthcare=clinic` and are real.
 - **Category names come from the UI, not the data.** `services.json` labels categories in the kit's language only (`"Hospitais"`), which looked wrong in an English UI. The keys are fixed, so `app.js` `CATEGORIES` / `categoryLabel()` names them in en/pt/es and falls back to the data's label for unknown keys.
 
