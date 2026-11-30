@@ -11,6 +11,8 @@ An offline emergency kit on a USB drive, for your own city. It includes:
 
 Once the drive is ready, **everything works without internet** on Apple Silicon Macs, Windows and Linux.
 
+![The app's home page: emergency numbers and shortcuts](docs/screenshots/home.png)
+
 ## Set up a drive
 
 You need internet and a USB drive (64 GB recommended, formatted exFAT). Run one line:
@@ -33,6 +35,8 @@ A page opens in your browser (http://localhost:8765/setup):
 3. Choose the drive.
 4. Press Start.
 
+![Setup wizard, step 1 of 6](docs/screenshots/setup.png)
+
 Nothing is installed on your computer: the setup keeps its own Python in a cache folder
 (`~/.cache/survival-drive`, or `%LOCALAPPDATA%\survival-drive` on Windows).
 
@@ -44,6 +48,29 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
    - Windows: `Start (Windows).bat`.
    - Linux: `start.sh`.
 3. Your browser opens at http://localhost:8765.
+
+### What's inside
+
+| | |
+|---|---|
+| **Directions** on an offline street map, with services as colored dots. Walk, bike or car. | ![Directions with the street map](docs/screenshots/directions.png) |
+| **Assistant**: a local AI that answers in your language and can search the drive's books and services. | ![Assistant answering a question](docs/screenshots/assistant.png) |
+| **Emergency cards**: wallet cards with blood type, allergies and contacts, as a PDF. | ![Emergency cards form](docs/screenshots/cards.png) |
+| Works on a phone-sized window too, in light or dark mode. | <img src="docs/screenshots/phone-light.png" alt="Home page on a narrow screen, light mode" width="220"> |
+
+### Remove the drive safely
+
+1. In the Terminal window the launcher opened, press **Ctrl+C**. Wait for `Stopping…`; it stops the
+   AI, library and routes.
+2. Eject the drive:
+   - **Mac:** click ⏏ next to SURVIVAL in Finder, or drag the drive to the Trash.
+   - **Windows:** **Safely Remove Hardware** in the taskbar, or right-click the drive in File Explorer → **Eject**.
+   - **Linux:** the eject button in the file manager.
+3. Unplug it when the system says it's safe. If it says the drive is in use, close the browser tab and
+   any Finder/Explorer window showing the drive, then try again.
+
+Pulling it out while the app runs won't break the maps or books (they're only read), but a setup or
+Update in progress would have to be resumed.
 
 The drive carries its own Python for every system. Every ~6 months, with internet, use
 **Update everything** to get fresh maps and articles.

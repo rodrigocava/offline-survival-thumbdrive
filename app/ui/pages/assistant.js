@@ -188,9 +188,9 @@ const TOOLS = {
 function systemPrompt() {
   const c = S.status?.config || {};
   const numbers = emergency.map(n => `${n.label}: ${n.number}${n.note ? ' ('+n.note+')' : ''}`).join('; ');
-  return `You are the offline assistant on an emergency USB drive for ${placeName(c)}; country: ${c.country || 'unspecified'}; kit language: ${c.lang || 'unspecified'}. There is NO internet. Now: ${new Date().toLocaleString(S.lang)}.
+  return `You are the offline assistant on an emergency USB drive for ${placeName(c)}; country: ${c.country || 'unspecified'}. There is NO internet. Now: ${new Date().toLocaleString(S.lang)}.
 The user's usual location: ${ctx.home() ? JSON.stringify(ctx.home()) : 'unknown; ask for a neighborhood, street or coordinates'}.
-Reply in the user's language: Portuguese, English or Spanish. UI language: ${S.lang}. Be brief and practical, with short steps.
+Always reply in the language of the user's latest message (Portuguese, English or Spanish), even when the kit, the library results or the tool results are in another language. UI language: ${S.lang}. Be brief and practical, with short steps.
 SAFETY
 - For life-threatening situations FIRST tell the user to call the appropriate local emergency service. Verified kit numbers: ${numbers || 'unavailable; ask the user to check local emergency numbers; never invent a number'}.
 - For medical facts, first aid, medicine and doses, search the library first and read an article before answering. Name the source. If unsure, say so. You are not a doctor.
@@ -309,7 +309,7 @@ async function send(textIn) {
       }
       if(disposed || turn!==generation)return;
       S.history.push({ role: "assistant", content: `<tool>${JSON.stringify({ name: call.name, args: call.args || {} })}</tool>` });
-      S.history.push({ role: "user", tool: true, content: `<tool_result name="${call.name}">\n${result.text.slice(0, 5000)}\n</tool_result>\nAnswer the user's question now (or use another tool if really needed).` });
+      S.history.push({ role: "user", tool: true, content: `<tool_result name="${call.name}">\n${result.text.slice(0, 5000)}\n</tool_result>\nAnswer the user's question now (or use another tool if really needed), in the language the user wrote in, not the language of this result.` });
     }
   } catch (e) {
     if(disposed || turn!==generation)return;

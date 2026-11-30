@@ -159,3 +159,7 @@ that every change must follow into the short list in `CLAUDE.md`.
 
 ## Process
 - Codex agents can run in parallel from the terminal: `codex exec -s workspace-write -C <repo> -o <summary.md> "<brief>"`. Its sandbox has **no network**, so give agents fixture-based tasks and a pre-made `.venv`. Give each agent its own files, and tell them not to commit.
+
+## Assistant language
+- **Don't name the kit language in the system prompt.** With `kit language: pt` in it, Qwen3.5 9B answered English questions in Portuguese every time, even with "reply in the user's language" in the same prompt, at the end of the prompt, or after tool results. Removing that one phrase fixed it (tested both languages via `/v1/chat/completions`). The library search still defaults to the kit language in code.
+
