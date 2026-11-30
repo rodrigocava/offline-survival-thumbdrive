@@ -49,6 +49,7 @@ CITY_KINDS = {"city", "town", "village"}
 PLACE_KINDS = AREA_KINDS | CITY_KINDS | {"hamlet"}
 MINOR_ROADS = {"footway", "path", "service", "track", "steps"}
 CANDIDATE_KEYS = ("amenity", "healthcare", "social_facility", "emergency", "office", "place", "boundary", "highway", "water_point")
+HEALTH_AMENITIES = {"hospital", "clinic", "doctors", "health_post", "pharmacy", "dentist", "nursing_home"}
 URGENT = re.compile(r"\b(?:urgenc\w*|urgencias?|emergency|urgent\w*|pronto\s+(?:socorro|soccorso|atendimento)|upa|notaufnahme|notfall\w*)\b")
 
 
@@ -60,6 +61,8 @@ def _norm(value):
 
 def _category(tags):
     amenity, healthcare = tags.get("amenity"), tags.get("healthcare")
+    if amenity and amenity not in HEALTH_AMENITIES:
+        healthcare = None   # e.g. amenity=restaurant + healthcare=hospital: a mapping mistake, not a hospital
     hospital = amenity == "hospital" or healthcare == "hospital"
     clinic = amenity in {"clinic", "doctors", "health_post"} or healthcare in {
         "clinic", "doctor", "doctors", "health_post", "centre", "health_centre"}

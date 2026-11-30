@@ -1,15 +1,9 @@
 // All map assets are served by this drive. No style or geocoding service is used.
+import { categoryLabel as sharedCategoryLabel } from '../app.js';
 let assetsPromise, protocol;
 const colors = {
  hospital:'#e44755', urgent:'#ef8435', ubs:'#27aa91', pharmacy:'#a569dc',
  fire:'#cc4b19', police:'#3986d7', civil:'#b09b23', shelter:'#d75da1', water:'#20b6d0'
-};
-const categoryNames = {
- hospital:['Hospital','Hospital','Hospital'], urgent:['Urgent care','Pronto atendimento','Urgencias'],
- ubs:['Health clinic','Unidade de saúde','Centro de salud'], pharmacy:['Pharmacy','Farmácia','Farmacia'],
- fire:['Fire station','Bombeiros','Bomberos'], police:['Police','Polícia','Policía'],
- civil:['Civil defense','Defesa civil','Protección civil'], shelter:['Shelter','Abrigo','Refugio'],
- water:['Water','Água','Agua']
 };
 
 function loadAssets() {
@@ -129,11 +123,7 @@ export async function createMap(container, ctx, opts = {}) {
    : tr('Services','Serviços','Servicios'); };
   legendText(); map.on('zoomend', legendText);
   legend.append(summary);
-  const categoryLabel = cat => {
-   const label = data.categories?.[cat];
-   return label ? (typeof label === 'string' ? label : label[ctx.lang] || label.en || cat) :
-    (categoryNames[cat]?.[{en:0,pt:1,es:2}[ctx.lang] ?? 0] || cat);
-  };
+  const categoryLabel = cat => sharedCategoryLabel(cat, data);
   for (const [cat, color] of Object.entries(colors)) {
    const row = document.createElement('div'), dot = document.createElement('i');
    dot.style.backgroundColor = color; dot.setAttribute('aria-hidden','true');

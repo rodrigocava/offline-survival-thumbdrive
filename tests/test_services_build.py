@@ -176,6 +176,8 @@ def test_urgent_names(name):
     ({"amenity": "water_point"}, "water"), ({"emergency": "water_point"}, "water"),
     ({"amenity": "shelter", "shelter_type": "picnic_shelter"}, None),
     ({"office": "government", "government": "tax"}, None),
+    ({"amenity": "restaurant", "healthcare": "hospital", "name": "A Toca Restaurante"}, None),   # real OSM mistake
+    ({"amenity": "hospital", "healthcare": "hospital"}, "hospital"),
 ])
 def test_generic_categories(tags, expected):
     assert services._category(tags) == expected

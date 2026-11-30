@@ -1,4 +1,4 @@
-import { esc, norm, setHome, setLang, suggestions, placeName, language3, kiwixPath } from '../app.js';
+import { categoryLabel, esc, norm, setHome, setLang, suggestions, placeName, language3, kiwixPath } from '../app.js';
 import {catalog, titleSuggestions, parseSearch} from './library.js';
 let cleanup = () => {};
 let history = [], transcript = '';
@@ -115,9 +115,9 @@ const TOOLS = {
     const lines = list.map((s, i) => `${i + 1}. ${s.name}${s.flags ? " [" + s.flags + "]" : ""} – ${s.dist.toFixed(1)} km` +
       `${s.addr ? " – " + s.addr : ""}${s.bairro ? ", " + s.bairro : ""}${s.city ? " (" + s.city + ")" : ""}` +
       `${s.phone ? " – tel " + s.phone : ""}${s.a0 ? " – map A0 " + s.a0 + (s.a1 ? " / A1 " + s.a1 : "") : ""} – ${s.lat},${s.lon}`);
-    const text = `${ctx.t(d.categories[cat])} nearest to ${here.label}${here.note ? " (" + here.note + ")" : ""} – straight-line distance, OpenStreetMap data from ${d.data_date}:\n` +
+    const text = `${categoryLabel(cat,d)} nearest to ${here.label}${here.note ? " (" + here.note + ")" : ""} – straight-line distance, OpenStreetMap data from ${d.data_date}:\n` +
       (lines.join("\n") || "none found") + (cat === "pharmacy" && !args.open_24h ? "\n(24h = open 24/7 according to OpenStreetMap; others: hours unknown)" : "");
-    return { text, summary: `${ctx.t(d.categories[cat])} · ${here.label}`, links: list.map(s=>[s.name,'#/map?'+new URLSearchParams({to:s.lat+','+s.lon,label:s.name})]) };
+    return { text, summary: `${categoryLabel(cat,d)} · ${here.label}`, links: list.map(s=>[s.name,'#/map?'+new URLSearchParams({to:s.lat+','+s.lon,label:s.name})]) };
   },
 
   async route(args) {

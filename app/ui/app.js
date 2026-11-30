@@ -21,6 +21,16 @@ export const norm = value => String(value ?? '').toLowerCase().normalize('NFD').
   .replace(/\bjd\.?\s/g,'jardim ').replace(/\bvl\.?\s/g,'vila ').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 export function placeName(config={}) { const p=config.place; return typeof p==='string'?p:p?.display_name || p?.name || t({en:'Offline kit',pt:'Kit offline',es:'Kit sin conexión'}); }
 export function language3(value) { return {en:'eng',pt:'por',es:'spa',fr:'fra',de:'deu',it:'ita',ar:'ara',ru:'rus',zh:'zho',ja:'jpn',hi:'hin',nl:'nld'}[shortLang(value)] || (/^[a-z]{3}$/.test(value || '') ? value : ''); }
+// services.json labels its categories in the kit's language only; the UI names the fixed keys itself.
+export const CATEGORIES = {
+ hospital:{en:'Hospitals',pt:'Hospitais',es:'Hospitales'}, urgent:{en:'Urgent care',pt:'Urgência',es:'Urgencias'},
+ ubs:{en:'Clinics and health posts',pt:'Clínicas e postos de saúde',es:'Clínicas y centros de salud'},
+ pharmacy:{en:'Pharmacies',pt:'Farmácias',es:'Farmacias'}, fire:{en:'Fire stations',pt:'Bombeiros',es:'Bomberos'},
+ police:{en:'Police',pt:'Polícia',es:'Policía'}, civil:{en:'Civil protection',pt:'Defesa Civil',es:'Protección Civil'},
+ shelter:{en:'Shelters and assembly points',pt:'Abrigos e pontos de encontro',es:'Refugios y puntos de encuentro'},
+ water:{en:'Drinking water',pt:'Água potável',es:'Agua potable'},
+};
+export const categoryLabel = (key, data) => t(CATEGORIES[key] || data?.categories?.[key] || key);
 export const t = dict => typeof dict==='string' ? dict : dict?.[lang] ?? dict?.en ?? Object.values(dict || {})[0] ?? '';
 export async function api(path, body) {
   const response=await fetch(path,{cache:'no-store',...(body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})});
