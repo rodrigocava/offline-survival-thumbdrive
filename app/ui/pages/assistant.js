@@ -185,12 +185,31 @@ const TOOLS = {
 };
 
 
+// Which language the user's latest message is in, by common words (models follow a named language far
+// better than "the user's language", especially after reading a library article in another one).
+const LANG_NAMES = { en: 'English', pt: 'Portuguese', es: 'Spanish' };
+const LANG_WORDS = {
+  en: 'the a an is are how what where when why do does i my you your to of in on for with if can should it this that and or not stops working water help',
+  pt: 'o a os as um uma é são como que onde quando por porque eu meu minha você seu sua de do da dos das em no na para com se pode devo isso não e ou água ajuda está estou tem',
+  es: 'el la los las un una es son cómo como qué que dónde cuándo por porque yo mi tú usted su de del en para con si puedo debo esto no y o agua ayuda está estoy tiene',
+};
+function guessLang(text, fallback = 'en') {
+  const words = String(text || '').toLowerCase().match(/[a-zà-ÿ]+/g) || [];
+  const score = Object.fromEntries(Object.entries(LANG_WORDS).map(([k, list]) => {
+    const set = new Set(list.split(' '));
+    return [k, words.filter(w => set.has(w)).length + (k === 'pt' && /ção|ões|ã|õ|ê/.test(text) ? 2 : 0) + (k === 'es' && /ñ|¿|¡|ción\b/.test(text) ? 2 : 0)];
+  }));
+  const best = Object.entries(score).sort((a, b) => b[1] - a[1]);
+  return best[0][1] > 0 && best[0][1] > best[1][1] ? best[0][0] : (LANG_NAMES[fallback] ? fallback : 'en');
+}
+const replyLang = () => LANG_NAMES[guessLang([...S.history].reverse().find(m => m.role === 'user' && !m.tool)?.content, S.lang)];
+
 function systemPrompt() {
   const c = S.status?.config || {};
   const numbers = emergency.map(n => `${n.label}: ${n.number}${n.note ? ' ('+n.note+')' : ''}`).join('; ');
   return `You are the offline assistant on an emergency USB drive for ${placeName(c)}; country: ${c.country || 'unspecified'}. There is NO internet. Now: ${new Date().toLocaleString(S.lang)}.
 The user's usual location: ${ctx.home() ? JSON.stringify(ctx.home()) : 'unknown; ask for a neighborhood, street or coordinates'}.
-Always reply in the language of the user's latest message (Portuguese, English or Spanish), even when the kit, the library results or the tool results are in another language. UI language: ${S.lang}. Be brief and practical, with short steps.
+The user is writing in ${replyLang()}: reply in ${replyLang()}, even when the kit, the library results or the tool results are in another language (translate what you use). Be brief and practical, with short steps.
 SAFETY
 - For life-threatening situations FIRST tell the user to call the appropriate local emergency service. Verified kit numbers: ${numbers || 'unavailable; ask the user to check local emergency numbers; never invent a number'}.
 - For medical facts, first aid, medicine and doses, search the library first and read an article before answering. Name the source. If unsure, say so. You are not a doctor.
@@ -309,7 +328,7 @@ async function send(textIn) {
       }
       if(disposed || turn!==generation)return;
       S.history.push({ role: "assistant", content: `<tool>${JSON.stringify({ name: call.name, args: call.args || {} })}</tool>` });
-      S.history.push({ role: "user", tool: true, content: `<tool_result name="${call.name}">\n${result.text.slice(0, 5000)}\n</tool_result>\nAnswer the user's question now (or use another tool if really needed), in the language the user wrote in, not the language of this result.` });
+      S.history.push({ role: "user", tool: true, content: `<tool_result name="${call.name}">\n${result.text.slice(0, 5000)}\n</tool_result>\nAnswer the user's question now (or use another tool if really needed). Write the answer in ${replyLang()}, not in the language of this result.` });
     }
   } catch (e) {
     if(disposed || turn!==generation)return;
@@ -334,8 +353,9 @@ function md(src) {
   let html = "", list = null;
   const close = () => { if (list) { html += `</${list}>`; list = null; } };
   for (const ln of lines) {
-    const b = ln.match(/^\s*[-*•]\s+(.*)/), n = ln.match(/^\s*\d+[.)]\s+(.*)/), h = ln.match(/^\s*#{1,4}\s+(.*)/);
-    if (b || n) { const t = b ? "ul" : "ol"; if (list !== t) { close(); html += `<${t}>`; list = t; } html += `<li>${inline((b || n)[1])}</li>`; }
+    const b = ln.match(/^\s*[-*•]\s+(.*)/), n = ln.match(/^\s*(\d+)[.)]\s+(.*)/), h = ln.match(/^\s*#{1,4}\s+(.*)/);
+    // A numbered list split by bullets or blank lines keeps its numbers ("3." stays 3, not 1).
+    if (b || n) { const t = b ? "ul" : "ol"; if (list !== t) { close(); const start = n ? parseInt(n[1], 10) : 1; html += t === "ol" && start > 1 ? `<ol start="${start}">` : `<${t}>`; list = t; } html += `<li>${inline(b ? b[1] : n[2])}</li>`; }
     else if (h) { close(); html += `<p><b>${inline(h[1])}</b></p>`; }
     else if (ln.trim() === "") { close(); }
     else { close(); html += `<p>${inline(ln)}</p>`; }
