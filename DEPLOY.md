@@ -51,7 +51,7 @@ users get**, and every drive's **Update** button installs it too: run the tests 
 
 ```
 <drive>/SurvivalDrive/
-  Start (Mac).command · Start (Windows).bat · start.sh   → runtime/<plat>/python app/app.py
+  Start (Mac).command · Start (Windows).bat · Start (Linux).sh   → runtime/<plat>/python app/app.py
   config.json
   app/                     copy of this repo's app/ (survival package, ui, data)
   runtime/<plat>/          CPython 3.13 (python-build-standalone) + pyvalhalla, osmium, reportlab

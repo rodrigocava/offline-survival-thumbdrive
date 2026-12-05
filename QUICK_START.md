@@ -79,5 +79,5 @@ Run the tests:
 ## End users (target experience)
 
 1. **First time, with internet:** run the one-line setup command. A page opens: type your city, pick what to download, plug in the drive, press Start.
-2. **Any time after, offline:** plug in the drive, double-click `Start (Mac).command` / `Start (Windows).bat` / `start.sh`, and the browser opens with everything.
+2. **Any time after, offline:** plug in the drive, double-click `Start (Mac).command` / `Start (Windows).bat` / `Start (Linux).sh`, and the browser opens with everything. (Linux file managers usually open a `.sh` in a text editor on double-click: right-click → *Run as a Program* / *Run in Terminal*, or run `sh "Start (Linux).sh"` in a terminal from the drive's `SurvivalDrive` folder.)
 3. **Every ~6 months, with internet:** open the app and press **Update everything**.

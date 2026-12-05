@@ -56,7 +56,7 @@ Files on the drive (`<drive>/SurvivalDrive/`):
 | Something is stuck or an update was copied while the app ran | — | Click **Restart** (top right): it stops the AI, library and routes and starts everything again; the page reconnects by itself. A program that shows ✕ in the startup bar has its own **Try again**. If the page says the app didn't come back, start it with the launcher on the drive. |
 | Startup panel shows ✕ "Didn't start" | The program exited | Check `logs/library.log`, `logs/routes.log` or `logs/ai-engine.log`, and the diagnostics |
 | Routes "down" | `routing/` not built yet, or the build failed | Check `.setup/setup.log` for `[routing]`. Run **Update** to rebuild. Building needs ~4 GB RAM on 8 GB machines. |
-| Intel Mac | Not supported (no routing engine for it) | Boot the drive's Linux, then run `start.sh` from the SURVIVAL partition |
+| Intel Mac | Not supported (no routing engine for it) | Boot the drive's Linux, then open the SURVIVAL drive and run `Start (Linux).sh` (right-click → Run as a Program, or `sh "Start (Linux).sh"` in a terminal) |
 | Update says a new app version was installed | The app's own code was updated | Close the window and start the launcher again |
 
 ## 3. Actions you may take, and the ones that need a yes

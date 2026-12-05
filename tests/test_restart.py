@@ -88,7 +88,7 @@ def test_start_script_loops_on_75(tmp_path):
         "runs.append(' '.join(sys.argv[1:]) + '|' + os.environ.get('SURVIVAL_LOOP', ''))\n"
         "log.write_text('\\n'.join(runs))\n"
         "sys.exit(75 if len(runs) < 3 else 0)\n")
-    for script in ("start.sh", "Start (Mac).command"):
+    for script in ("Start (Linux).sh", "Start (Mac).command"):
         (tmp_path / "runs.txt").unlink(missing_ok=True)
         env = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"}
         r = subprocess.run(["sh", str(tmp_path / script), "--port", "1"], env=env, timeout=30)

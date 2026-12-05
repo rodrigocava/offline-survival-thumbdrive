@@ -594,7 +594,7 @@ while :; do
 done
 """
     sh = """#!/bin/sh
-# Start the Survival Drive:  sh start.sh
+# Start the Survival Drive. Linux: right-click → Run as a Program, or in a terminal:  sh "Start (Linux).sh"
 cd "$(dirname "$0")" || exit 1
 case "$(uname -m)" in aarch64|arm64) P=linux-arm64 ;; *) P=linux-x64 ;; esac
 PY="runtime/$P/bin/python3"
@@ -612,7 +612,13 @@ done
           "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n" \
           "rem The app's Restart button exits with code 75: start it again.\r\nset SURVIVAL_LOOP=1\r\nset EXTRA=\r\n" \
           ":run\r\n\"%PY%\" app\\app.py %* %EXTRA%\r\nif errorlevel 75 if not errorlevel 76 (set EXTRA=--no-browser& goto run)\r\npause\r\n"
-    for name, text in (("Start (Mac).command", mac), ("start.sh", sh)):
+    old = kit / "start.sh"   # the Linux launcher's name before 2026-12: remove it if it's ours
+    try:
+        if old.is_file() and "Start the Survival Drive" in old.read_text(encoding="utf-8", errors="replace"):
+            old.unlink()
+    except OSError:
+        pass
+    for name, text in (("Start (Mac).command", mac), ("Start (Linux).sh", sh)):
         p = kit / name
         p.write_text(text, encoding="utf-8", newline="\n")   # Windows default is cp1252 (no "→")
         try:

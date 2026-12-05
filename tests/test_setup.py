@@ -48,7 +48,7 @@ def test_launchers(tmp_path):
     mac = (tmp_path / "Start (Mac).command").read_text()
     assert "app/app.py" in mac and (tmp_path / "Start (Mac).command").stat().st_mode & 0o111
     assert b"\r\n" in (tmp_path / "Start (Windows).bat").read_bytes()
-    assert "linux-arm64" in (tmp_path / "start.sh").read_text()
+    assert "linux-arm64" in (tmp_path / "Start (Linux).sh").read_text()
 
 
 def test_replace_dir_swaps_atomically(tmp_path):
@@ -70,7 +70,7 @@ def test_app_task_is_a_no_op_copy_when_running_from_the_kit(tmp_path, monkeypatc
     monkeypatch.setattr(setupmod, "REPO_DIR", kit)
     monkeypatch.setattr(setupmod, "APP_DIR", kit / "app")
     Setup()._app_task(kit).run(lambda msg: None)
-    assert (kit / "QUICK_START.md").read_text() == "x" and (kit / "start.sh").is_file()
+    assert (kit / "QUICK_START.md").read_text() == "x" and (kit / "Start (Linux).sh").is_file()
 
 
 def test_runtime_paths():
@@ -164,3 +164,13 @@ def test_check_counts_files_already_on_the_drive_by_manifest_not_exact_size(tmp_
     monkeypatch.setattr(setupmod.drives, "list_drives", lambda: [])
     monkeypatch.setattr(setupmod.erase, "boot_partition", lambda m: {"kind": None, "mount": None})
     assert s.check(str(tmp_path), ["zim:wp"])["need"] == 0
+
+
+def test_old_linux_launcher_removed_only_if_ours(tmp_path):
+    from survival.setup import write_launchers
+    (tmp_path / "start.sh").write_text("#!/bin/sh\n# Start the Survival Drive:  sh start.sh\n")
+    write_launchers(tmp_path)
+    assert not (tmp_path / "start.sh").exists() and (tmp_path / "Start (Linux).sh").is_file()
+    (tmp_path / "start.sh").write_text("#!/bin/sh\necho my own script\n")
+    write_launchers(tmp_path)
+    assert (tmp_path / "start.sh").read_text() == "#!/bin/sh\necho my own script\n"

@@ -22,7 +22,7 @@ Status key: ✅ done · 🚧 in progress · ⬜ not started
 1. 🚧 **Python app core.**
    - ✅ The app itself: static UI with Range support, proxies to `/llm` `/kiwix` `/valhalla`, `/api/status`, `/api/model`, `/api/route`, `/api/emergency`. It starts and stops llama-server, kiwix-serve and valhalla_service.
    - ✅ Routing data build: `pipeline/build_routing.py`.
-   - ✅ Start launchers written by setup (`Start (Mac).command`, `Start (Windows).bat`, `start.sh`).
+   - ✅ Start launchers written by setup (`Start (Mac).command`, `Start (Windows).bat`, `Start (Linux).sh` (was `start.sh` until 2026-12-05; setup removes the old one)).
 2. 🚧 **Setup wizard + downloads.** Contract: [docs/setup-api.md](docs/setup-api.md).
    - ✅ Wizard page `app/ui/setup.html` (EN/PT/ES): welcome → city → contents with sizes and 32/64/128 GB presets → drive check → download progress → done. Served at `/setup`, and at `/` when the app has no kit.
    - ✅ Planner `survival/setup.py` + live sources `survival/sources.py`: Geofabrik extract (md5), Kiwix books and survival manuals (sha256), kiwix-serve and llama.cpp for 4 platforms, Qwen small/medium (sha256), Organic Maps and Kiwix APKs, Linux Mint ISO.

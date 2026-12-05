@@ -46,7 +46,9 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
 2. Double-click the launcher for your system:
    - Mac: `Start (Mac).command`. The first time, right-click it and choose Open.
    - Windows: `Start (Windows).bat`.
-   - Linux: `start.sh`.
+   - Linux: `Start (Linux).sh`. Double-clicking often opens it in a text editor instead: right-click it and
+     choose *Run as a Program* (or *Run in Terminal*), or in a terminal opened in that folder run
+     `sh "Start (Linux).sh"`. The same goes for the drive's own Linux on an Intel Mac.
 3. Your browser opens at http://localhost:8765.
 
 ### What's inside
