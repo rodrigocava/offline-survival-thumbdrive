@@ -53,24 +53,45 @@ export default {
   const controller=new AbortController();
   cleanup=()=>{disposed=true;controller.abort();searchCtl?.abort();suggestCtl?.abort();clearTimeout(timer);};
   const localFetch=(path,options={})=>fetch(path,{...options,signal:options.signal || controller.signal});
-  el.innerHTML=`<h1>${tr('Offline library','Biblioteca offline','Biblioteca sin conexión')}</h1><form id="library-form" class="card"><label for="library-query">${tr('Search the books on this drive','Pesquisar nos livros deste pendrive','Buscar en los libros de este USB')}</label><div class="input-row"><input type="search" id="library-query" required><button class="primary">${tr('Search','Pesquisar','Buscar')}</button></div><p class="muted">${tr('Title suggestions also find books without a full-text index.','Sugestões de títulos também encontram livros sem índice de texto completo.','Las sugerencias de títulos también encuentran libros sin índice de texto completo.')}</p></form>
-  <section id="title-section" hidden><h2>${tr('Title suggestions','Sugestões de títulos','Sugerencias de títulos')}</h2><div id="title-results" class="link-list" aria-live="polite"></div></section>
-  <section id="search-section" hidden><h2>${tr('Search results','Resultados da pesquisa','Resultados de búsqueda')}</h2><div id="library-results" class="link-list" aria-live="polite"></div></section>
-  <section id="reader" hidden><div class="page-heading"><h2 id="article-title"></h2><button id="close-reader">${tr('Close article','Fechar artigo','Cerrar artículo')}</button></div><iframe id="article-frame" title="${tr('Offline article','Artigo offline','Artículo sin conexión')}" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe></section>
-  <section><h2>${tr('Books on this drive','Livros neste pendrive','Libros en este USB')}</h2><div id="books" class="grid">${tr('Loading…','Carregando…','Cargando…')}</div></section>`;
+  el.innerHTML=`<div class="library-layout">
+  <aside class="library-side" aria-label="${tr('Books and search','Livros e pesquisa','Libros y búsqueda')}">
+   <h1>${tr('Library','Biblioteca','Biblioteca')}</h1>
+   <form id="library-form" role="search"><label class="sr-only" for="library-query">${tr('Search the books on this drive','Pesquisar nos livros deste pendrive','Buscar en los libros de este USB')}</label><div class="input-row"><input type="search" id="library-query" required placeholder="${tr('Search all books…','Pesquisar em todos os livros…','Buscar en todos los libros…')}"><button class="primary">${tr('Search','Pesquisar','Buscar')}</button></div></form>
+   <section id="title-section" hidden><h2>${tr('Titles','Títulos','Títulos')}</h2><div id="title-results" class="library-list" aria-live="polite"></div></section>
+   <section id="search-section" hidden><div class="library-list-head"><h2>${tr('Search results','Resultados','Resultados')}</h2><button type="button" id="clear-search" class="link-button">${tr('Clear','Limpar','Borrar')}</button></div><div id="library-results" class="library-list" aria-live="polite"></div></section>
+   <section id="books-section"><h2>${tr('Books on this drive','Livros neste pendrive','Libros en este USB')}</h2><div id="books" class="library-list">${tr('Loading…','Carregando…','Cargando…')}</div></section>
+  </aside>
+  <section id="reader" class="library-reader" aria-labelledby="article-title">
+   <div class="reader-bar"><button type="button" id="close-reader" class="reader-back">← ${tr('Books','Livros','Libros')}</button><h2 id="article-title">${tr('Pick a book','Escolha um livro','Elige un libro')}</h2><a id="reader-tab" class="button" target="_blank" rel="noopener" hidden>${tr('Open in new tab','Abrir em nova aba','Abrir en pestaña nueva')} ↗</a></div>
+   <div id="reader-empty" class="reader-empty"><p>${tr('Choose a book on the left to start reading, or search across all of them. Everything here works offline.','Escolha um livro à esquerda para começar a ler, ou pesquise em todos. Tudo aqui funciona offline.','Elige un libro a la izquierda para empezar a leer, o busca en todos. Todo funciona sin conexión.')}</p></div>
+   <iframe id="article-frame" hidden title="${tr('Offline article','Artigo offline','Artículo sin conexión')}" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </section>
+  </div>`;
   const $=s=>el.querySelector(s);
   // Books are shown straight from kiwix-serve's own origin (127.0.0.1:8090), not through /kiwix:
   // some books are small JS apps, and a separate origin lets their scripts run without reaching this app.
   const direct=href=>'http://127.0.0.1:8090'+href.replace(/^\/kiwix(?=\/)/,'');
-  function open(href,title){$('#reader').hidden=false;$('#article-title').textContent=title;$('#article-frame').src=direct(href);$('#reader').scrollIntoView({behavior:'smooth',block:'start'});}
-  function links(target,items){target.replaceChildren();for(const item of items){const row=document.createElement('article');row.className='search-result';const a=document.createElement('a');a.href=item.href;a.textContent=item.title;a.onclick=e=>{e.preventDefault();open(item.href,item.title);};row.append(a);const p=document.createElement('p');p.className='muted';p.textContent=item.snippet || item.book || '';row.append(p);target.append(row);}}
-  $('#close-reader').onclick=()=>{$('#reader').hidden=true;$('#article-frame').removeAttribute('src');$('#library-query').focus();};
+  let current='';
+  function mark(){for(const a of el.querySelectorAll('.library-list a'))a.toggleAttribute('aria-current',a.getAttribute('href')===current);}
+  function open(href,title){
+   current=href;el.querySelector('.library-layout').classList.add('reading');
+   $('#article-title').textContent=title;$('#reader-empty').hidden=true;
+   const frame=$('#article-frame');frame.hidden=false;frame.src=direct(href);
+   $('#reader-tab').href=direct(href);$('#reader-tab').hidden=false;mark();
+   try{history.replaceState(null,'','#/library?'+new URLSearchParams({open:href,title}));}catch{}
+   if(matchMedia('(max-width:1000px)').matches)$('#reader').scrollIntoView({block:'start'});   // narrow: the reader replaces the list
+  }
+  function item(target,{href,title,sub}){const a=document.createElement('a');a.href=href;a.onclick=e=>{e.preventDefault();open(href,title);};const b=document.createElement('strong');b.textContent=title;a.append(b);if(sub){const s=document.createElement('span');s.textContent=sub;a.append(s);}target.append(a);}
+  function links(target,items){target.replaceChildren();for(const i of items)item(target,{href:i.href,title:i.title,sub:i.snippet || i.book || ''});mark();}
+  $('#close-reader').onclick=()=>{el.querySelector('.library-layout').classList.remove('reading');$('#library-query').focus();};
+  $('#clear-search').onclick=()=>{$('#library-query').value='';$('#search-section').hidden=true;$('#title-section').hidden=true;searchCtl?.abort();suggestCtl?.abort();};
+  if(ctx.params.get('open')?.startsWith('/kiwix/'))open(ctx.params.get('open'),ctx.params.get('title') || '');
   const setup=Promise.allSettled([catalog(localFetch),ctx.status()]).then(results=>{
    if(disposed)return;
    if(results[1].status==='fulfilled')kitLang=language3(results[1].value.config?.lang);
    if(results[0].status==='rejected'){$('#books').textContent=results[0].reason.message;return;}
    books=results[0].value;$('#books').replaceChildren();
-   for(const book of books){const card=document.createElement('article');card.className='card';const h=document.createElement('h3');h.textContent=book.title;const p=document.createElement('p');p.className='muted';p.textContent=[book.lang,plain(book.summary)].filter(Boolean).join(' · ');const a=document.createElement('a');a.className='button';a.href=book.href;a.textContent=tr('Browse','Explorar','Explorar');a.onclick=e=>{e.preventDefault();open(book.href,book.title);};card.append(h,p,a);$('#books').append(card);}
+   for(const book of books)item($('#books'),{href:book.href,title:book.title,sub:[book.lang,plain(book.summary)].filter(Boolean).join(' · ')});mark();
    if(!books.length)$('#books').textContent=tr('No books installed. Open Drive to update your kit.','Nenhum livro instalado. Abra Pendrive para atualizar o kit.','No hay libros instalados. Abre USB para actualizar el kit.');
   });
   async function suggest(q){
@@ -78,7 +99,7 @@ export default {
    await setup;if(disposed||ctl.signal.aborted)return;
    const matching=books;
    try{const items=await titleSuggestions(q,matching,(path)=>localFetch(path,{signal:ctl.signal}));if(disposed||ctl.signal.aborted||$('#library-query').value.trim()!==q)return;
-    $('#title-section').hidden=false;links($('#title-results'),items);if(!items.length)$('#title-results').textContent=tr('No matching titles.','Nenhum título encontrado.','No se encontraron títulos.');
+    $('#title-section').hidden=!items.length;links($('#title-results'),items);   // no titles → no empty section
    }catch(e){if(e.name!=='AbortError'&&!disposed)$('#title-results').textContent=e.message;}
   }
   $('#library-query').oninput=()=>{clearTimeout(timer);suggestCtl?.abort();const q=$('#library-query').value.trim();if(q.length<2){$('#title-section').hidden=true;return;}timer=setTimeout(()=>suggest(q),250);};

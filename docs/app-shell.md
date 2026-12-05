@@ -20,7 +20,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | `home` | Emergency numbers, status, quick actions | shell |
 | `map` | Offline street map (PMTiles), services, and directions A→B (walk/bike/car), turn-by-turn. | shell |
 | `services` | Search/filter hospitals, pharmacies… by distance; "Route here" | shell |
-| `library` | Search across all books, read articles in the page | shell |
+| `library` | Two panes: search + book list on the left, reader (kiwix iframe) on the right; one pane at a time ≤ 1000 px with a ← Books button. `#/library?open=/kiwix/content/…&title=…` reopens a book or article. | shell |
 | `assistant` | The existing chat (moved from the old index.html, same tools) | shell |
 | `cards` | Emergency cards form → PDF | cards agent |
 | `vault` | Encrypted personal documents, photos, contacts | vault agent |

@@ -6,5 +6,6 @@
  {"name":"assistant","hash":"#/assistant","load":3000,
   "actions":["const i=document.getElementById('input'); i.value='How do I make water safe to drink if the tap stops working?'; i.dispatchEvent(new Event('input')); document.querySelector('.composer').requestSubmit(); 'asked'",80000,"document.getElementById('main').scrollTop=0; 'top'",500]},
  {"name":"cards","hash":"#/cards","load":2000},
- {"name":"phone-light","hash":"#/home","w":390,"h":844,"dpr":2,"mobile":true,"scheme":"light"}
+ {"name":"phone-light","hash":"#/home","w":390,"h":844,"dpr":2,"mobile":true,"scheme":"light"},
+ {"name":"library","hash":"#/library?open=%2Fkiwix%2Fcontent%2Fzimgit-water_en_2024-08&title=Water+Treatment+Library","load":6000}
 ]
