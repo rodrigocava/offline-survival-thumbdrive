@@ -23,7 +23,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | `library` | Full width. Left menu in tiers: all books + search → a book's own menu (Wikipedia: its main-page topics and the article's outline; zimgit collections: their document list) + search in that book. Articles render in the app itself (`library-reader.js` sanitizes kiwix HTML); zimgit main pages and PDFs use a frame on kiwix's origin. `#/library?book=<id>&a=<path>` is every page's address. | shell |
 | `assistant` | The existing chat (moved from the old index.html, same tools) | shell |
 | `cards` | Emergency cards form → PDF | cards agent |
-| `vault` | Encrypted personal documents, photos, contacts | vault agent |
+| `vault` | Encrypted files in folders (list view), 2FA codes, contacts. Wide. QR: vendored `qrcode.js` / `jsQR.js`, loaded on demand | vault agent |
 | `phone` | Android apps on the drive + steps | shell |
 | `drive` | Update, diagnostics, storage, versions | shell |
 

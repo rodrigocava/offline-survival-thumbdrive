@@ -48,6 +48,8 @@ Files on the drive (`<drive>/SurvivalDrive/`):
 | "Port 8765 is busy" | The app is already running | Open http://localhost:8765. Or close the other Terminal window. |
 | AI stays "loading" for ~2 min, Library "Unavailable" for ~3 min after starting | Big files load straight from the USB stick (measured: 25 GB of books ≈ 3 min, 9B model ≈ 2 min) | Wait. The **Starting up** panel under the app header shows each one with an estimate; times are remembered in `logs/startup.json`, so later starts show this drive's real times. A 9B model needs 16 GB RAM, so use the small model on 8 GB machines. |
 | The assistant doesn't answer the first question for minutes | Before Nov 29 2026 the app said "ready" before the model was actually read from the stick | Update the app. It now warms the model up before saying ready. Or just wait: later questions are fast. |
+| 2FA codes in the vault are rejected by every site | The computer's clock is wrong (TOTP codes depend on the time) | Set the date, time and time zone correctly (turn on automatic time when online). Counter-based (HOTP) accounts don't depend on the clock. |
+| Vault shows "not found" on the 2FA tab or folders | The app was updated on the drive while it was running | Stop the launcher (Ctrl+C) and start it again. |
 | Startup panel shows ✕ "Didn't start" | The program exited | Check `logs/library.log`, `logs/routes.log` or `logs/ai-engine.log`, and the diagnostics |
 | Routes "down" | `routing/` not built yet, or the build failed | Check `.setup/setup.log` for `[routing]`. Run **Update** to rebuild. Building needs ~4 GB RAM on 8 GB machines. |
 | Intel Mac | Not supported (no routing engine for it) | Boot the drive's Linux, then run `start.sh` from the SURVIVAL partition |

@@ -56,6 +56,7 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
 | **Directions** on an offline street map, with services as colored dots. Walk, bike or car. | ![Directions with the street map](docs/screenshots/directions.png) |
 | **Assistant**: a local AI that answers in your language and can search the drive's books and services. | ![Assistant answering a question](docs/screenshots/assistant.png) |
 | **Library**: offline Wikipedia and survival manuals. Pick a book and the left menu becomes that book's own: Wikipedia's topics and the article's sections, or a manual collection's list of documents. Search all books or just one. | ![Library with a book open](docs/screenshots/library.png) |
+| **Vault**: an encrypted folder for documents and photos, in folders, plus a backup of your 2FA sign-in codes. Locks itself after 15 minutes. | ![Vault with 2FA codes](docs/screenshots/vault.png) |
 | **Emergency cards**: wallet cards with blood type, allergies and contacts, as a PDF. | ![Emergency cards form](docs/screenshots/cards.png) |
 | Works on a phone-sized window too, in light or dark mode. | <img src="docs/screenshots/phone-light.png" alt="Home page on a narrow screen, light mode" width="220"> |
 

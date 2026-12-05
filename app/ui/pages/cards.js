@@ -108,7 +108,7 @@ export default {
     let pickerContacts = [];
     el.innerHTML = `<section class="cards-page">
       <style>
-        .cards-page { max-width:1100px; margin:auto; }
+        .cards-page { max-width:none; }
         .cards-page button,.cards-page input,.cards-page select,.cards-page textarea { font:inherit; }
         .cards-page button { cursor:pointer; padding:.45rem .7rem; }
         .cards-page button:disabled { cursor:default; opacity:.55; }

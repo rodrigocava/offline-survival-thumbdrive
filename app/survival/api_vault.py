@@ -8,6 +8,7 @@ from urllib.parse import quote
 
 from cryptography.exceptions import InvalidTag
 
+from . import otp
 from .vault import LockedError, MAX_FILE_SIZE, Vault
 
 _instances_lock = threading.Lock()
@@ -122,7 +123,10 @@ def handle(handler, path: str, query: dict) -> bool:
         action = path.removeprefix("/api/vault/")
         methods = {"status": "GET", "create": "POST", "unlock": "POST", "lock": "POST",
                    "items": "GET", "upload": "POST", "delete": "POST", "import-vcf": "POST",
-                   "contacts": "GET POST"}
+                   "contacts": "GET POST", "folder-create": "POST", "folder-rename": "POST",
+                   "folder-move": "POST", "folder-delete": "POST", "move": "POST", "rename": "POST",
+                   "otp": "GET", "otp-add": "POST", "otp-update": "POST", "otp-delete": "POST",
+                   "otp-next": "POST", "otp-secret": "POST"}
         allowed = "GET" if action.startswith("file/") else methods.get(action)
         if allowed is None:
             reply(404, {"error": "not found"})
@@ -145,7 +149,7 @@ def handle(handler, path: str, query: dict) -> bool:
             if not vault.status()["unlocked"]:
                 raise LockedError("locked")
             if action == "items":
-                reply(200, {"items": vault.items()})
+                reply(200, {"items": vault.items(), "folders": vault.folders()})
             elif action == "contacts" and handler.command == "GET":
                 reply(200, {"contacts": vault.contacts()})
             elif action == "contacts":
@@ -154,13 +158,54 @@ def handle(handler, path: str, query: dict) -> bool:
             elif action == "upload":
                 size = _length(handler, MAX_FILE_SIZE)
                 item = vault.upload(handler.rfile, _query(query, "name"), _query(query, "kind", "other"),
-                                    _query(query, "mime", "application/octet-stream"), size=size)
+                                    _query(query, "mime", "application/octet-stream"), size=size,
+                                    folder=_query(query, "folder", "") or None)
                 reply(200, {"ok": True, "item": item})
             elif action.startswith("file/"):
                 _file(handler, vault, action[5:])
             elif action == "delete":
                 vault.delete(_json(handler).get("id"))
                 reply(200, {"ok": True})
+            elif action in ("folder-create", "folder-rename", "folder-move", "folder-delete", "move", "rename"):
+                data = _json(handler)
+                if action == "folder-create":
+                    reply(200, {"folder": vault.create_folder(data.get("name"), data.get("parent"))})
+                    return True
+                if action == "folder-rename":
+                    vault.rename_folder(data.get("id"), data.get("name"))
+                elif action == "folder-move":
+                    vault.move_folder(data.get("id"), data.get("parent"))
+                elif action == "folder-delete":
+                    vault.delete_folder(data.get("id"))
+                elif action == "move":
+                    vault.move_items(data.get("ids"), data.get("folder"))
+                else:
+                    vault.rename_item(data.get("id"), data.get("name"))
+                reply(200, {"ok": True})
+            elif action == "otp":
+                reply(200, {"accounts": vault.otp_list()})
+            elif action == "otp-add":
+                data = _json(handler)
+                if isinstance(data.get("text"), str):   # pasted or uploaded export: every otpauth link in it
+                    entries, bad = otp.parse_text(data["text"])
+                    if not entries:
+                        raise ValueError("no 2FA links found")
+                else:
+                    entries, bad = [data.get("entry")], 0
+                added, duplicates = vault.otp_add(entries)
+                reply(200, {"added": added, "duplicates": duplicates, "unreadable": bad})
+            elif action == "otp-update":
+                data = _json(handler)
+                vault.otp_update(data.get("id"), data)
+                reply(200, {"ok": True})
+            elif action == "otp-delete":
+                vault.otp_delete(_json(handler).get("id"))
+                reply(200, {"ok": True})
+            elif action == "otp-next":
+                reply(200, {"code": vault.otp_hotp_next(_json(handler).get("id"))})
+            elif action == "otp-secret":
+                # POST so the secrets are never in a URL, history or cache.
+                reply(200, {"accounts": vault.otp_secret(_json(handler).get("id"))})
             elif action == "import-vcf":
                 reply(200, {"added": vault.import_vcf(_body(handler, VCF_LIMIT))})
     except LockedError:

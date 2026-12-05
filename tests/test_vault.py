@@ -7,7 +7,9 @@ from types import SimpleNamespace
 import pytest
 from cryptography.exceptions import InvalidTag
 
-from survival import api_vault
+import base64
+
+from survival import api_vault, otp
 from survival import vault as module
 from survival.vault import CHUNK_SIZE, LockedError, Vault, parse_vcf
 
@@ -25,7 +27,7 @@ def vault(tmp_path):
 def test_create_unlock_wrong_passphrase_lock(tmp_path):
     vault = Vault(tmp_path)
     assert vault.status() == {"exists": False, "unlocked": False, "items": 0,
-                              "contacts": 0, "auto_lock_min": 15}
+                              "contacts": 0, "otp": 0, "auto_lock_min": 15}
     with pytest.raises(ValueError):
         vault.create("short")
     vault.create(PASSPHRASE)
@@ -345,3 +347,129 @@ def test_api_corruption_does_not_append_json_after_headers(api):
     assert result.close_connection
     assert result.result is None
     assert len(result.wfile.getvalue()) == CHUNK_SIZE
+
+
+# --- Folders and 2FA backup ---
+RFC_SHA1 = base64.b32encode(b"12345678901234567890").decode()
+RFC_SHA256 = base64.b32encode(b"12345678901234567890123456789012").decode()
+
+
+def upload(v, name, folder=None):
+    import io
+    return v.upload(io.BytesIO(b"x"), name, size=1, folder=folder)
+
+
+def test_rfc_vectors():
+    assert [otp.hotp(RFC_SHA1, c) for c in range(3)] == ["755224", "287082", "359152"]   # RFC 4226
+    assert otp.totp(RFC_SHA1, 59, digits=8) == "94287082"                                  # RFC 6238
+    assert otp.totp(RFC_SHA1, 1111111109, digits=8) == "07081804"
+    assert otp.totp(RFC_SHA256, 59, digits=8, algorithm="SHA256") == "46119246"
+
+
+def test_parse_uri_and_back():
+    e = otp.parse_uri("otpauth://totp/GitHub:me%40mail.com?secret=jbsw y3dp ehpk 3pxp&issuer=GitHub&digits=6&period=30")
+    assert (e["issuer"], e["account"], e["secret"], e["type"]) == ("GitHub", "me@mail.com", "JBSWY3DPEHPK3PXP", "totp")
+    again = otp.parse_uri(otp.to_uri(e))
+    assert {k: again[k] for k in ("issuer", "account", "secret", "digits", "period")} == \
+           {k: e[k] for k in ("issuer", "account", "secret", "digits", "period")}
+    for bad in ("otpauth://totp/x?secret=notbase32!", "otpauth://totp/x?secret=ABC", "https://x/?secret=JBSWY3DPEHPK3PXP",
+                "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&digits=5", "otpauth://totp/x?secret=JBSWY3DPEHPK3PXP&algorithm=MD5"):
+        with pytest.raises(ValueError):
+            otp.parse_uri(bad)
+
+
+def _pb(field, value):
+    if isinstance(value, int):
+        out, v = bytearray([field << 3]), value
+        while True:
+            out.append((v & 0x7F) | (0x80 if v > 0x7F else 0))
+            v >>= 7
+            if not v:
+                return bytes(out)
+    return bytes([field << 3 | 2, len(value)]) + value
+
+
+def test_google_authenticator_transfer_and_text_import():
+    account = _pb(1, b"12345678901234567890") + _pb(2, b"Example:alice") + _pb(3, b"Example") + _pb(4, 1) + _pb(5, 1) + _pb(6, 2)
+    data = base64.b64encode(_pb(1, account) + _pb(2, 1)).decode()
+    text = ("title,username,TOTP\nMail,bob,otpauth://totp/Mail:bob?secret=JBSWY3DPEHPK3PXP&issuer=Mail\n"
+            f'"{{""totp"": ""otpauth-migration://offline?data={data}""}}"\nbroken otpauth://totp/x?secret=1\n')
+    entries, bad = otp.parse_text(text)
+    assert [(e["issuer"], e["account"]) for e in entries] == [("Mail", "bob"), ("Example", "alice")]
+    assert entries[1]["secret"] == RFC_SHA1 and bad == 1
+
+
+def test_folders_move_rename_and_delete_keeps_files(vault):
+    docs = vault.create_folder("Documents")
+    ids = vault.create_folder("IDs", docs["id"])
+    a = upload(vault, "passport.pdf", ids["id"])
+    b = upload(vault, "loose.txt")
+    assert a["folder"] == ids["id"] and b["folder"] is None
+    vault.move_items([b["id"]], docs["id"])
+    vault.rename_item(b["id"], "notes.txt")
+    vault.rename_folder(ids["id"], "Identity")
+    with pytest.raises(ValueError):
+        vault.move_folder(docs["id"], ids["id"])                 # into its own child
+    with pytest.raises(KeyError):
+        vault.move_items([a["id"]], "0123456789abcdef")          # unknown folder
+    with pytest.raises(ValueError):
+        vault.create_folder("bad\nname")
+    vault.delete_folder(docs["id"])                              # contents move up, nothing is lost
+    items = {i["name"]: i["folder"] for i in vault.items()}
+    assert items == {"passport.pdf": ids["id"], "notes.txt": None}
+    assert vault.folders() == [{"id": ids["id"], "name": "Identity", "parent": None}]
+
+
+def test_otp_storage_codes_duplicates_and_restart(vault, tmp_path):
+    added = vault.otp_add([{"secret": RFC_SHA1, "issuer": "Bank", "account": "me"},
+                           {"secret": RFC_SHA1, "issuer": "bank", "account": "ME"},
+                           {"type": "hotp", "secret": "JBSWY3DPEHPK3PXP", "issuer": "Old token"}])
+    assert added == (2, 1)
+    listed = vault.otp_list(now=59)
+    assert "secret" not in json.dumps(listed)                    # list views never carry secrets
+    totp_entry = next(e for e in listed if e["type"] == "totp")
+    assert (totp_entry["code"], totp_entry["remaining"]) == ("287082", 1)
+    hotp_entry = next(e for e in listed if e["type"] == "hotp")
+    first, second = vault.otp_hotp_next(hotp_entry["id"]), vault.otp_hotp_next(hotp_entry["id"])
+    assert first != second
+    vault.otp_update(totp_entry["id"], {"note": "backup codes in drawer", "secret": "IGNORED"})
+    exported = vault.otp_secret()
+    assert exported[0]["secret"] == RFC_SHA1 and exported[0]["uri"].startswith("otpauth://totp/Bank:me?")
+    raw = (tmp_path / "vault" / "index.enc").read_bytes()
+    assert RFC_SHA1.encode() not in raw and b"Bank" not in raw  # encrypted at rest
+    vault.lock()
+    vault.unlock(PASSPHRASE)
+    assert [e["note"] for e in vault.otp_list() if e["type"] == "totp"] == ["backup codes in drawer"]
+    vault.otp_delete(totp_entry["id"])
+    assert len(vault.otp_list()) == 1
+
+
+def test_old_vault_without_folders_or_otp_still_opens(vault, tmp_path):
+    index = {"items": [], "contacts": []}
+    vault._save_index(index)
+    vault.lock()
+    vault.unlock(PASSPHRASE)
+    assert vault.folders() == [] and vault.otp_list() == []
+    assert vault.create_folder("New")["name"] == "New"
+
+
+def test_api_folders_and_otp(api):
+    api("create", "POST", {"passphrase": PASSPHRASE})
+    folder = api("folder-create", "POST", {"name": "Health"}).result["folder"]
+    item = api("upload", "POST", body=b"data", query={"name": ["x.pdf"], "folder": [folder["id"]]}).result["item"]
+    listing = api("items").result
+    assert listing["folders"] == [folder] and listing["items"][0]["folder"] == folder["id"]
+    assert api("move", "POST", {"ids": [item["id"]], "folder": None}).code == 200
+    assert api("rename", "POST", {"id": item["id"], "name": "y.pdf"}).code == 200
+    assert api("folder-delete", "POST", {"id": folder["id"]}).code == 200
+    assert api("otp-add", "POST", {"text": "nothing here"}).code == 400
+    added = api("otp-add", "POST", {"text": "otpauth://totp/A:b?secret=JBSWY3DPEHPK3PXP\notpauth://totp/x?secret=1"}).result
+    assert added == {"added": 1, "duplicates": 0, "unreadable": 1}
+    assert api("otp-add", "POST", {"entry": {"secret": RFC_SHA1, "issuer": "Manual"}}).result["added"] == 1
+    accounts = api("otp").result["accounts"]
+    assert len(accounts) == 2 and all(len(a["code"]) == 6 for a in accounts)
+    assert api("otp-secret", "GET").code == 405                  # secrets only via POST
+    assert api("otp-secret", "POST", {"id": accounts[0]["id"]}).result["accounts"][0]["secret"] == "JBSWY3DPEHPK3PXP"
+    assert api("otp-delete", "POST", {"id": accounts[0]["id"]}).code == 200
+    api("lock", "POST", {})
+    assert api("otp").code == 423

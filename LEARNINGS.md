@@ -173,3 +173,11 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **Chrome won't show a PDF in a sandboxed iframe.** Files go in an unsandboxed frame, still on kiwix's origin so it can't touch the app. Phones don't render PDFs inside a page at all, so ≤ 700 px shows an "Open document ↗" button. Headless Chrome and the Claude app's browser pane have no PDF viewer: PDFs show blank there; check them in a real browser.
 - **`node --check file.js` does not catch ES-module syntax errors** in this repo (no `"type": "module"`); copy to a `.mjs` file first, or import it. A stray `//` comment in a one-line block once broke the whole page as "Coming soon".
 
+
+## Vault: folders and 2FA
+- **Folders live in the encrypted index only.** Files stay flat `blobs/<id>`; an item just carries `folder`. Moving and renaming never rewrite encrypted data. Deleting a folder moves its contents up one level instead of deleting files, so a misclick can't lose documents. `move_folder` refuses to move a folder into its own subtree.
+- **2FA secrets never leave the server in list calls.** `GET otp` returns current code, next code and seconds left; the page counts down locally and refetches right after the soonest rollover. Secrets come back only from `POST otp-secret` (QR / export), which a cross-site `<img>` or link can't trigger.
+- **Import is "find every otpauth link in any text".** KeePassXC CSV, Aegis/2FAS/Bitwarden exports and plain lists all contain `otpauth://` URIs, so one regex covers them. Google Authenticator's transfer QR is `otpauth-migration://offline?data=<base64 protobuf>`; a 30-line varint reader decodes it (no protobuf dependency). `parse_qs` turns `+` in the base64 into a space: put it back.
+- **QR images are decoded in the browser** with vendored jsQR on a canvas (scaled to ≤ 1600 px), so no image library is needed on the drive. Camera scanning needs `getUserMedia`, which browsers allow on `http://localhost`.
+- **Codes are only as right as the clock.** A wrong system time makes every TOTP code fail; HOTP doesn't care. Noted in AGENTS.md.
+- **A `<td>` with `display:flex` stops being a table cell** and breaks the columns. Put the flex wrapper inside the cell.

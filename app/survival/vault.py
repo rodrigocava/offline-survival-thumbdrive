@@ -23,11 +23,15 @@ from datetime import datetime, timezone
 from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from . import otp
+
 CHUNK_SIZE = 4 * 1024 * 1024
 MAX_FILE_SIZE = 200 * 1024 * 1024
 AUTO_LOCK_SECONDS = 15 * 60
 CHECK = b"SurvivalDrive vault passphrase check v1"
 KINDS = {"document", "photo", "other", "cards"}
+MAX_FOLDERS = 2000
+MAX_OTP = 2000
 
 
 class LockedError(Exception):
@@ -121,6 +125,7 @@ class Vault:
             return {"exists": self.exists, "unlocked": self._key is not None,
                     "items": len(self._index["items"]) if self._index else 0,
                     "contacts": len(self._index["contacts"]) if self._index else 0,
+                    "otp": len(self._index.get("otp", [])) if self._index else 0,
                     "auto_lock_min": AUTO_LOCK_SECONDS // 60}
 
     @staticmethod
@@ -152,7 +157,7 @@ class Vault:
                    "salt_b64": base64.b64encode(secrets.token_bytes(16)).decode("ascii")}
             key = self._derive(passphrase, kdf)
             try:
-                index = {"items": [], "contacts": []}
+                index = {"items": [], "contacts": [], "folders": [], "otp": []}
                 self._save_index(index, key)
                 meta = {"version": 1, "kdf": kdf,
                         "check_b64": base64.b64encode(_seal(key, CHECK, b"check-v1")).decode("ascii")}
@@ -181,6 +186,8 @@ class Vault:
                 except InvalidTag:
                     raise PermissionError("incorrect passphrase") from None
                 index = json.loads(_open(key, (self.root / "index.enc").read_bytes(), b"index-v1"))
+                index.setdefault("folders", [])   # vaults made before folders and 2FA existed
+                index.setdefault("otp", [])
             except BaseException:
                 self._wipe(key)
                 raise
@@ -231,7 +238,7 @@ class Vault:
     def _aad(item_id, number):
         return b"file-v1:" + item_id.encode("ascii") + struct.pack(">Q", number)
 
-    def upload(self, stream, name, kind="other", mime="application/octet-stream", size=None):
+    def upload(self, stream, name, kind="other", mime="application/octet-stream", size=None, folder=None):
         """Read bounded chunks from a binary stream; size is required for HTTP streams."""
         with self._mutex:
             self._touch()
@@ -244,6 +251,7 @@ class Vault:
                 raise ValueError("invalid MIME type")
             if size is not None and (not isinstance(size, int) or not 0 <= size <= MAX_FILE_SIZE):
                 raise ValueError("file exceeds 200 MB")
+            folder = self._folder_id(folder)
             item_id = secrets.token_hex(8)
             while self._file(item_id).exists():
                 item_id = secrets.token_hex(8)
@@ -279,7 +287,7 @@ class Vault:
             path = self._file(item_id)
             _atomic(path, write)
             item = {"id": item_id, "name": name, "kind": kind, "mime": mime, "size": total,
-                    "added": datetime.now(timezone.utc).isoformat()}
+                    "added": datetime.now(timezone.utc).isoformat(), "folder": folder}
             updated = {**self._index, "items": [*self._index["items"], item]}
             try:
                 self._save_index(updated)
@@ -322,6 +330,173 @@ class Vault:
             self._save_index(updated)
             self._index = updated
             path.unlink(missing_ok=True)
+
+    # Folders: {"id", "name", "parent"} (parent None = top level); files carry "folder".
+    def _folder_id(self, folder):
+        if folder in (None, ""):
+            return None
+        if not isinstance(folder, str) or not any(f["id"] == folder for f in self._index["folders"]):
+            raise KeyError("folder not found")
+        return folder
+
+    @staticmethod
+    def _clean_name(name):
+        if (not isinstance(name, str) or not name.strip() or len(name) > 200
+                or any(ord(c) < 32 or ord(c) == 127 for c in name)):
+            raise ValueError("invalid name")
+        return name.strip()
+
+    def _commit(self, updated):
+        self._save_index(updated)
+        self._index = updated
+
+    def folders(self):
+        with self._mutex:
+            self._touch()
+            return copy.deepcopy(self._index["folders"])
+
+    def create_folder(self, name, parent=None):
+        with self._mutex:
+            self._touch()
+            name, parent = self._clean_name(name), self._folder_id(parent)
+            if len(self._index["folders"]) >= MAX_FOLDERS:
+                raise ValueError("too many folders")
+            folder = {"id": secrets.token_hex(8), "name": name, "parent": parent}
+            self._commit({**self._index, "folders": [*self._index["folders"], folder]})
+            return dict(folder)
+
+    def rename_folder(self, folder_id, name):
+        with self._mutex:
+            self._touch()
+            folder_id, name = self._folder_id(folder_id), self._clean_name(name)
+            if folder_id is None:
+                raise KeyError("folder not found")
+            self._commit({**self._index, "folders": [{**f, "name": name} if f["id"] == folder_id else f
+                                                     for f in self._index["folders"]]})
+
+    def _descendants(self, folder_id):
+        out, todo = set(), [folder_id]
+        while todo:
+            current = todo.pop()
+            for f in self._index["folders"]:
+                if f["parent"] == current and f["id"] not in out:
+                    out.add(f["id"])
+                    todo.append(f["id"])
+        return out
+
+    def move_folder(self, folder_id, parent):
+        with self._mutex:
+            self._touch()
+            folder_id, parent = self._folder_id(folder_id), self._folder_id(parent)
+            if folder_id is None:
+                raise KeyError("folder not found")
+            if parent == folder_id or parent in self._descendants(folder_id):
+                raise ValueError("a folder can't go inside itself")
+            self._commit({**self._index, "folders": [{**f, "parent": parent} if f["id"] == folder_id else f
+                                                     for f in self._index["folders"]]})
+
+    def delete_folder(self, folder_id):
+        """Removes the folder only; its files and subfolders move up one level (nothing is deleted)."""
+        with self._mutex:
+            self._touch()
+            folder_id = self._folder_id(folder_id)
+            if folder_id is None:
+                raise KeyError("folder not found")
+            parent = next(f["parent"] for f in self._index["folders"] if f["id"] == folder_id)
+            folders = [{**f, "parent": parent} if f["parent"] == folder_id else f
+                       for f in self._index["folders"] if f["id"] != folder_id]
+            items = [{**i, "folder": parent} if i.get("folder") == folder_id else i for i in self._index["items"]]
+            self._commit({**self._index, "folders": folders, "items": items})
+
+    def move_items(self, item_ids, folder):
+        with self._mutex:
+            self._touch()
+            folder = self._folder_id(folder)
+            if not isinstance(item_ids, list) or not item_ids:
+                raise ValueError("no files")
+            wanted = {self._item(i)["id"] for i in item_ids}
+            self._commit({**self._index, "items": [{**i, "folder": folder} if i["id"] in wanted else i
+                                                   for i in self._index["items"]]})
+
+    def rename_item(self, item_id, name):
+        with self._mutex:
+            self._touch()
+            self._item(item_id)
+            name = self._clean_name(name)
+            self._commit({**self._index, "items": [{**i, "name": name} if i["id"] == item_id else i
+                                                   for i in self._index["items"]]})
+
+    # Two-factor accounts. Secrets stay in the encrypted index; list views get codes, not secrets.
+    def otp_list(self, now=None):
+        with self._mutex:
+            self._touch()
+            now = time.time() if now is None else now
+            out = []
+            for e in self._index["otp"]:
+                view = {k: e[k] for k in ("id", "type", "issuer", "account", "note", "digits", "period", "algorithm")}
+                if e["type"] == "totp":
+                    view["code"] = otp.totp(e["secret"], now, e["period"], e["digits"], e["algorithm"])
+                    view["next"] = otp.totp(e["secret"], now + e["period"], e["period"], e["digits"], e["algorithm"])
+                    view["remaining"] = e["period"] - int(now) % e["period"]
+                out.append(view)
+            return out
+
+    def otp_add(self, entries):
+        with self._mutex:
+            self._touch()
+            clean = [otp.clean_entry(e, keep_id=False) for e in entries]
+            existing = {(e["secret"], e["issuer"].lower(), e["account"].lower()) for e in self._index["otp"]}
+            fresh = []
+            for e in clean:
+                key = (e["secret"], e["issuer"].lower(), e["account"].lower())
+                if key not in existing:   # importing the same backup twice adds nothing
+                    existing.add(key)
+                    fresh.append(e)
+            if len(self._index["otp"]) + len(fresh) > MAX_OTP:
+                raise ValueError("too many 2FA accounts")
+            self._commit({**self._index, "otp": [*self._index["otp"], *fresh]})
+            return len(fresh), len(clean) - len(fresh)
+
+    def _otp(self, entry_id):
+        for e in self._index["otp"]:
+            if e["id"] == entry_id:
+                return e
+        raise KeyError("2FA account not found")
+
+    def otp_update(self, entry_id, fields):
+        with self._mutex:
+            self._touch()
+            current = self._otp(entry_id)
+            if not isinstance(fields, dict):
+                raise ValueError("invalid 2FA entry")
+            updated = otp.clean_entry({**current, **{k: v for k, v in fields.items() if k in ("issuer", "account", "note")}})
+            self._commit({**self._index, "otp": [updated if e["id"] == entry_id else e for e in self._index["otp"]]})
+
+    def otp_delete(self, entry_id):
+        with self._mutex:
+            self._touch()
+            self._otp(entry_id)
+            self._commit({**self._index, "otp": [e for e in self._index["otp"] if e["id"] != entry_id]})
+
+    def otp_hotp_next(self, entry_id):
+        """Counter-based accounts: return the next code and advance the counter."""
+        with self._mutex:
+            self._touch()
+            e = self._otp(entry_id)
+            if e["type"] != "hotp":
+                raise ValueError("not a counter-based account")
+            code = otp.hotp(e["secret"], e["counter"], e["digits"], e["algorithm"])
+            self._commit({**self._index, "otp": [{**x, "counter": x["counter"] + 1} if x["id"] == entry_id else x
+                                                 for x in self._index["otp"]]})
+            return code
+
+    def otp_secret(self, entry_id=None):
+        """The secret(s) as otpauth links, only for an explicit "show QR" or "export" action."""
+        with self._mutex:
+            self._touch()
+            entries = [self._otp(entry_id)] if entry_id else self._index["otp"]
+            return [{"id": e["id"], "issuer": e["issuer"], "account": e["account"], "secret": e["secret"],
+                     "uri": otp.to_uri(e)} for e in entries]
 
     def contacts(self):
         with self._mutex:

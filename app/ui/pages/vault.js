@@ -1,53 +1,115 @@
+// Personal vault: encrypted files in folders, a 2FA backup, and contacts. Everything goes through
+// /api/vault (loopback only); the passphrase and 2FA secrets are never kept in this page.
 const words = {
   en: {
-    title: 'Personal vault', create: 'Create vault', unlock: 'Unlock', lock: 'Lock', pass: 'Passphrase',
-    repeat: 'Repeat passphrase', warning: 'If you forget this passphrase, your files and contacts are lost. There is no recovery.',
+    title: 'Vault', create: 'Create vault', unlock: 'Unlock', lock: 'Lock', pass: 'Passphrase',
+    repeat: 'Repeat passphrase', warning: 'If you forget this passphrase, everything in the vault is lost. There is no recovery.',
     minimum: 'Use at least 8 characters.', mismatch: 'The passphrases do not match.',
-    auto: 'Locked automatically after 15 min without vault requests.', locked: 'Vault locked.',
-    files: 'Files', contacts: 'Contacts', drop: 'Drop files here or choose files', choose: 'Choose files',
-    document: 'Documents', photo: 'Photos', other: 'Other', cards: 'Cards', all: 'All kinds',
-    kind: 'Upload as', filter: 'Filter by kind', empty: 'No files yet.', open: 'Open', download: 'Download',
-    delete: 'Delete', confirm: 'Delete this file permanently?', upload: 'Uploading', cancel: 'Cancel',
-    limit: 'Each file can be up to 200 MB.', importing: 'Importing contacts…', import: 'Import .vcf',
+    auto: 'Locks by itself after 15 min without use.', locked: 'Vault locked.',
+    files: 'Files', contacts: 'Contacts', otp: '2FA codes', vault: 'Vault',
+    document: 'Document', photo: 'Photo', other: 'File', cards: 'Cards',
+    upload: 'Upload files', uploading: 'Uploading', newFolder: 'New folder', folderName: 'Folder name',
+    name: 'Name', kind: 'Kind', size: 'Size', added: 'Added', items: n => n === 1 ? '1 item' : `${n} items`,
+    empty: 'This folder is empty. Drop files here or use Upload files.', dropHere: 'Drop files to upload them here',
+    open: 'Open', download: 'Download', rename: 'Rename', move: 'Move to…', delete: 'Delete', cancel: 'Cancel', save: 'Save',
+    confirmFile: 'Delete this file permanently?', confirmFiles: n => `Delete ${n} files permanently?`,
+    confirmFolder: 'Delete this folder? Its files and folders move up one level; nothing inside is deleted.',
+    moveTitle: 'Move to folder', moveHere: 'Move here', selected: n => `${n} selected`, search: 'Search all files…',
+    limit: 'Up to 200 MB per file.', tooLarge: 'This file exceeds 200 MB.', actions: 'Actions', select: 'Select',
+    otpIntro: 'A backup of your two-factor sign-in codes. Keep using your phone\'s authenticator app; if you lose the phone, sign in with these codes and use “QR” to move each account to the new phone.',
+    addAccount: 'Add account', import: 'Import', exportAll: 'Export all', issuer: 'Service', account: 'Account', secret: 'Secret key',
+    secretHelp: 'The setup key the site shows next to its QR code ("can\'t scan?"). Letters A–Z and digits 2–7.',
+    advanced: 'Advanced', digits: 'Digits', period: 'Seconds', algorithm: 'Algorithm', note: 'Note',
+    importTitle: 'Import 2FA accounts', importHelp: 'Paste or choose an export: otpauth:// links (KeePassXC CSV, Aegis, 2FAS, Bitwarden, Proton) or Google Authenticator\'s "Transfer accounts" QR code as an image. You can also scan a QR code with the camera.',
+    pasteHere: 'Paste otpauth:// links or export text', chooseFile: 'Choose a file (text, CSV, JSON or a QR image)', scan: 'Scan with camera', stopScan: 'Stop camera',
+    imported: (a, d, b) => `Added ${a}` + (d ? `, ${d} already in the vault` : '') + (b ? `, ${b} not readable` : '') + '.',
+    noQR: 'No QR code found in that image.', noOtp: 'No 2FA accounts yet.', copy: 'Copy', copied: 'Copied',
+    showQR: 'QR', qrTitle: 'Move to a new phone', qrHelp: 'Scan this with the authenticator app on your new phone. Anyone who sees it can create your codes: close it when done.',
+    nextCode: 'Show next code', next: 'next', exportWarn: 'This downloads every 2FA secret as plain text (otpauth:// links). Anyone with that file can create your codes. Import it into another app, then delete it.',
+    badEntry: 'Check the secret key: letters A–Z and digits 2–7, at least 16 characters.', noLinks: 'No 2FA accounts found in that text. It needs otpauth:// links or a Google Authenticator transfer QR code.', exportGo: 'Download', edit: 'Edit', counter: 'Counter-based', filterOtp: 'Filter accounts…',
     exportHelp: 'Export contacts as a vCard (.vcf), then import the file here. iPhone: in Contacts, touch and hold a list, choose Export, select fields and save to Files. Android: in Contacts, use Fix & manage / Organize → Export to file. Google Contacts on a computer: select contacts → Export → vCard.',
-    name: 'Name', phone: 'Phone', relation: 'Relation', note: 'Note', save: 'Save changes', saved: 'Saved.',
-    noContacts: 'No contacts yet.', added: 'Contacts imported:', loading: 'Loading…', retry: 'Retry',
+    phone: 'Phone', relation: 'Relation', saveChanges: 'Save changes', saved: 'Saved.', importVcf: 'Import .vcf',
+    noContacts: 'No contacts yet.', contactsAdded: 'Contacts imported:', importing: 'Importing contacts…', loading: 'Loading…', retry: 'Retry',
     noKit: 'Open a configured Survival Drive to use the vault.', error: 'The request failed.',
-    wrong: 'Incorrect passphrase.', tooLarge: 'This file exceeds 200 MB.', noActivity: 'Locked automatically after 15 min.',
+    wrong: 'Incorrect passphrase.', noActivity: 'Locked automatically after 15 min.',
   },
   pt: {
-    title: 'Cofre pessoal', create: 'Criar cofre', unlock: 'Desbloquear', lock: 'Bloquear', pass: 'Frase-senha',
-    repeat: 'Repita a frase-senha', warning: 'Se você esquecer esta frase-senha, seus arquivos e contatos serão perdidos. Não há recuperação.',
+    title: 'Cofre', create: 'Criar cofre', unlock: 'Desbloquear', lock: 'Bloquear', pass: 'Frase-senha',
+    repeat: 'Repita a frase-senha', warning: 'Se você esquecer esta frase-senha, tudo no cofre será perdido. Não há recuperação.',
     minimum: 'Use pelo menos 8 caracteres.', mismatch: 'As frases-senha não coincidem.',
-    auto: 'Bloqueado automaticamente após 15 min sem solicitações ao cofre.', locked: 'Cofre bloqueado.',
-    files: 'Arquivos', contacts: 'Contatos', drop: 'Arraste arquivos aqui ou escolha arquivos', choose: 'Escolher arquivos',
-    document: 'Documentos', photo: 'Fotos', other: 'Outros', cards: 'Cartões', all: 'Todos os tipos',
-    kind: 'Enviar como', filter: 'Filtrar por tipo', empty: 'Nenhum arquivo ainda.', open: 'Abrir', download: 'Baixar',
-    delete: 'Excluir', confirm: 'Excluir este arquivo permanentemente?', upload: 'Enviando', cancel: 'Cancelar',
-    limit: 'Cada arquivo pode ter até 200 MB.', importing: 'Importando contatos…', import: 'Importar .vcf',
+    auto: 'Bloqueia sozinho após 15 min sem uso.', locked: 'Cofre bloqueado.',
+    files: 'Arquivos', contacts: 'Contatos', otp: 'Códigos 2FA', vault: 'Cofre',
+    document: 'Documento', photo: 'Foto', other: 'Arquivo', cards: 'Cartões',
+    upload: 'Enviar arquivos', uploading: 'Enviando', newFolder: 'Nova pasta', folderName: 'Nome da pasta',
+    name: 'Nome', kind: 'Tipo', size: 'Tamanho', added: 'Adicionado', items: n => n === 1 ? '1 item' : `${n} itens`,
+    empty: 'Esta pasta está vazia. Arraste arquivos para cá ou use Enviar arquivos.', dropHere: 'Solte os arquivos para enviá-los para cá',
+    open: 'Abrir', download: 'Baixar', rename: 'Renomear', move: 'Mover para…', delete: 'Excluir', cancel: 'Cancelar', save: 'Salvar',
+    confirmFile: 'Excluir este arquivo permanentemente?', confirmFiles: n => `Excluir ${n} arquivos permanentemente?`,
+    confirmFolder: 'Excluir esta pasta? Os arquivos e pastas dentro dela sobem um nível; nada é excluído.',
+    moveTitle: 'Mover para a pasta', moveHere: 'Mover para cá', selected: n => `${n} selecionado(s)`, search: 'Pesquisar em todos os arquivos…',
+    limit: 'Até 200 MB por arquivo.', tooLarge: 'Este arquivo excede 200 MB.', actions: 'Ações', select: 'Selecionar',
+    otpIntro: 'Um backup dos seus códigos de login em duas etapas. Continue usando o app autenticador do celular; se perder o celular, entre com estes códigos e use “QR” para passar cada conta para o celular novo.',
+    addAccount: 'Adicionar conta', import: 'Importar', exportAll: 'Exportar tudo', issuer: 'Serviço', account: 'Conta', secret: 'Chave secreta',
+    secretHelp: 'A chave de configuração que o site mostra ao lado do QR code ("não consegue escanear?"). Letras A–Z e dígitos 2–7.',
+    advanced: 'Avançado', digits: 'Dígitos', period: 'Segundos', algorithm: 'Algoritmo', note: 'Observação',
+    importTitle: 'Importar contas 2FA', importHelp: 'Cole ou escolha uma exportação: links otpauth:// (CSV do KeePassXC, Aegis, 2FAS, Bitwarden, Proton) ou o QR code de "Transferir contas" do Google Authenticator como imagem. Você também pode escanear um QR code com a câmera.',
+    pasteHere: 'Cole links otpauth:// ou o texto exportado', chooseFile: 'Escolha um arquivo (texto, CSV, JSON ou imagem de QR)', scan: 'Escanear com a câmera', stopScan: 'Parar câmera',
+    imported: (a, d, b) => `${a} adicionada(s)` + (d ? `, ${d} já estavam no cofre` : '') + (b ? `, ${b} ilegíveis` : '') + '.',
+    noQR: 'Nenhum QR code encontrado nessa imagem.', noOtp: 'Nenhuma conta 2FA ainda.', copy: 'Copiar', copied: 'Copiado',
+    showQR: 'QR', qrTitle: 'Passar para um celular novo', qrHelp: 'Escaneie com o app autenticador do celular novo. Quem vir este código pode gerar seus códigos: feche ao terminar.',
+    nextCode: 'Mostrar próximo código', next: 'próximo', exportWarn: 'Isto baixa todos os segredos 2FA em texto puro (links otpauth://). Quem tiver o arquivo pode gerar seus códigos. Importe em outro app e depois apague o arquivo.',
+    badEntry: 'Confira a chave secreta: letras A–Z e dígitos 2–7, pelo menos 16 caracteres.', noLinks: 'Nenhuma conta 2FA encontrada nesse texto. São necessários links otpauth:// ou um QR code de transferência do Google Authenticator.', exportGo: 'Baixar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar contas…',
     exportHelp: 'Exporte os contatos como vCard (.vcf) e importe o arquivo aqui. iPhone: em Contatos, mantenha uma lista pressionada, escolha Exportar, selecione os campos e salve em Arquivos. Android: em Contatos, use Corrigir e gerenciar / Organizar → Exportar para arquivo. Contatos do Google no computador: selecione os contatos → Exportar → vCard.',
-    name: 'Nome', phone: 'Telefone', relation: 'Relação', note: 'Observação', save: 'Salvar alterações', saved: 'Salvo.',
-    noContacts: 'Nenhum contato ainda.', added: 'Contatos importados:', loading: 'Carregando…', retry: 'Tentar novamente',
+    phone: 'Telefone', relation: 'Relação', saveChanges: 'Salvar alterações', saved: 'Salvo.', importVcf: 'Importar .vcf',
+    noContacts: 'Nenhum contato ainda.', contactsAdded: 'Contatos importados:', importing: 'Importando contatos…', loading: 'Carregando…', retry: 'Tentar novamente',
     noKit: 'Abra um Survival Drive configurado para usar o cofre.', error: 'A solicitação falhou.',
-    wrong: 'Frase-senha incorreta.', tooLarge: 'Este arquivo excede 200 MB.', noActivity: 'Bloqueado automaticamente após 15 min.',
+    wrong: 'Frase-senha incorreta.', noActivity: 'Bloqueado automaticamente após 15 min.',
   },
   es: {
-    title: 'Bóveda personal', create: 'Crear bóveda', unlock: 'Desbloquear', lock: 'Bloquear', pass: 'Frase de contraseña',
-    repeat: 'Repita la frase de contraseña', warning: 'Si olvida esta frase de contraseña, perderá sus archivos y contactos. No hay recuperación.',
+    title: 'Bóveda', create: 'Crear bóveda', unlock: 'Desbloquear', lock: 'Bloquear', pass: 'Frase de contraseña',
+    repeat: 'Repita la frase de contraseña', warning: 'Si olvida esta frase de contraseña, perderá todo lo que hay en la bóveda. No hay recuperación.',
     minimum: 'Use al menos 8 caracteres.', mismatch: 'Las frases de contraseña no coinciden.',
-    auto: 'Se bloquea automáticamente tras 15 min sin solicitudes a la bóveda.', locked: 'Bóveda bloqueada.',
-    files: 'Archivos', contacts: 'Contactos', drop: 'Arrastre archivos aquí o elija archivos', choose: 'Elegir archivos',
-    document: 'Documentos', photo: 'Fotos', other: 'Otros', cards: 'Tarjetas', all: 'Todos los tipos',
-    kind: 'Subir como', filter: 'Filtrar por tipo', empty: 'Aún no hay archivos.', open: 'Abrir', download: 'Descargar',
-    delete: 'Eliminar', confirm: '¿Eliminar este archivo permanentemente?', upload: 'Subiendo', cancel: 'Cancelar',
-    limit: 'Cada archivo puede tener hasta 200 MB.', importing: 'Importando contactos…', import: 'Importar .vcf',
+    auto: 'Se bloquea sola tras 15 min sin uso.', locked: 'Bóveda bloqueada.',
+    files: 'Archivos', contacts: 'Contactos', otp: 'Códigos 2FA', vault: 'Bóveda',
+    document: 'Documento', photo: 'Foto', other: 'Archivo', cards: 'Tarjetas',
+    upload: 'Subir archivos', uploading: 'Subiendo', newFolder: 'Nueva carpeta', folderName: 'Nombre de la carpeta',
+    name: 'Nombre', kind: 'Tipo', size: 'Tamaño', added: 'Añadido', items: n => n === 1 ? '1 elemento' : `${n} elementos`,
+    empty: 'Esta carpeta está vacía. Arrastre archivos aquí o use Subir archivos.', dropHere: 'Suelte los archivos para subirlos aquí',
+    open: 'Abrir', download: 'Descargar', rename: 'Renombrar', move: 'Mover a…', delete: 'Eliminar', cancel: 'Cancelar', save: 'Guardar',
+    confirmFile: '¿Eliminar este archivo permanentemente?', confirmFiles: n => `¿Eliminar ${n} archivos permanentemente?`,
+    confirmFolder: '¿Eliminar esta carpeta? Sus archivos y carpetas suben un nivel; no se elimina nada.',
+    moveTitle: 'Mover a la carpeta', moveHere: 'Mover aquí', selected: n => `${n} seleccionado(s)`, search: 'Buscar en todos los archivos…',
+    limit: 'Hasta 200 MB por archivo.', tooLarge: 'Este archivo supera los 200 MB.', actions: 'Acciones', select: 'Seleccionar',
+    otpIntro: 'Una copia de sus códigos de inicio de sesión en dos pasos. Siga usando la app autenticadora del teléfono; si lo pierde, entre con estos códigos y use “QR” para pasar cada cuenta al teléfono nuevo.',
+    addAccount: 'Añadir cuenta', import: 'Importar', exportAll: 'Exportar todo', issuer: 'Servicio', account: 'Cuenta', secret: 'Clave secreta',
+    secretHelp: 'La clave de configuración que el sitio muestra junto al código QR ("¿no puede escanear?"). Letras A–Z y dígitos 2–7.',
+    advanced: 'Avanzado', digits: 'Dígitos', period: 'Segundos', algorithm: 'Algoritmo', note: 'Nota',
+    importTitle: 'Importar cuentas 2FA', importHelp: 'Pegue o elija una exportación: enlaces otpauth:// (CSV de KeePassXC, Aegis, 2FAS, Bitwarden, Proton) o el código QR de "Transferir cuentas" de Google Authenticator como imagen. También puede escanear un QR con la cámara.',
+    pasteHere: 'Pegue enlaces otpauth:// o el texto exportado', chooseFile: 'Elija un archivo (texto, CSV, JSON o imagen QR)', scan: 'Escanear con la cámara', stopScan: 'Detener cámara',
+    imported: (a, d, b) => `${a} añadida(s)` + (d ? `, ${d} ya estaban en la bóveda` : '') + (b ? `, ${b} ilegibles` : '') + '.',
+    noQR: 'No se encontró ningún código QR en esa imagen.', noOtp: 'Aún no hay cuentas 2FA.', copy: 'Copiar', copied: 'Copiado',
+    showQR: 'QR', qrTitle: 'Pasar a un teléfono nuevo', qrHelp: 'Escanéelo con la app autenticadora del teléfono nuevo. Quien lo vea puede generar sus códigos: ciérrelo al terminar.',
+    nextCode: 'Mostrar el siguiente código', next: 'siguiente', exportWarn: 'Esto descarga todos los secretos 2FA en texto plano (enlaces otpauth://). Quien tenga el archivo puede generar sus códigos. Impórtelo en otra app y luego bórrelo.',
+    badEntry: 'Revise la clave secreta: letras A–Z y dígitos 2–7, al menos 16 caracteres.', noLinks: 'No se encontraron cuentas 2FA en ese texto. Se necesitan enlaces otpauth:// o un código QR de transferencia de Google Authenticator.', exportGo: 'Descargar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar cuentas…',
     exportHelp: 'Exporte los contactos como vCard (.vcf) e importe el archivo aquí. iPhone: en Contactos, mantenga pulsada una lista, elija Exportar, seleccione los campos y guarde en Archivos. Android: en Contactos, use Corregir y gestionar / Organizar → Exportar a archivo. Contactos de Google en el ordenador: seleccione los contactos → Exportar → vCard.',
-    name: 'Nombre', phone: 'Teléfono', relation: 'Relación', note: 'Nota', save: 'Guardar cambios', saved: 'Guardado.',
-    noContacts: 'Aún no hay contactos.', added: 'Contactos importados:', loading: 'Cargando…', retry: 'Reintentar',
+    phone: 'Teléfono', relation: 'Relación', saveChanges: 'Guardar cambios', saved: 'Guardado.', importVcf: 'Importar .vcf',
+    noContacts: 'Aún no hay contactos.', contactsAdded: 'Contactos importados:', importing: 'Importando contactos…', loading: 'Cargando…', retry: 'Reintentar',
     noKit: 'Abra un Survival Drive configurado para usar la bóveda.', error: 'La solicitud falló.',
-    wrong: 'Frase de contraseña incorrecta.', tooLarge: 'Este archivo supera los 200 MB.', noActivity: 'Bloqueada automáticamente tras 15 min.',
+    wrong: 'Frase de contraseña incorrecta.', noActivity: 'Bloqueada automáticamente tras 15 min.',
   },
 };
+
+const ICON = { folder: '📁', photo: '🖼️', document: '📄', cards: '🪪', other: '📎' };
+const kindOf = mime => /^image\//.test(mime) ? 'photo' : /pdf|word|text|document|sheet|presentation|rtf/.test(mime) ? 'document' : 'other';
+let script;
+function loadScript(src) {   // vendored, offline: /vendor/qrcode.js (global qrcode), /vendor/jsQR.js (global jsQR)
+  if (document.querySelector(`script[src="${src}"]`)) return script?.[src] || Promise.resolve();
+  script = script || {};
+  return script[src] = new Promise((resolve, reject) => {
+    const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = () => reject(new Error(src + ' missing'));
+    document.head.append(s);
+  });
+}
 
 let dispose = () => {};
 export default {
@@ -55,48 +117,38 @@ export default {
   async render(el, ctx) {
     dispose();
     const t = words[ctx.lang] || words.en;
-    let alive = true, unlocked = false, exists = false, tab = 'files', filter = '';
-    let timer, generation = 0, xhr, uploading = false;
+    let alive = true, unlocked = false, exists = false, tab = 'files';
+    let folder = null, query = '', selected = new Set(), otpQuery = '';
+    let timer, otpTimer, tick, generation = 0, xhr, uploading = false, camera;
     const controllers = new Set(), urls = new Map();
     const cleanupURLs = () => { for (const url of urls.values()) URL.revokeObjectURL(url); urls.clear(); };
+    const stopCamera = () => { camera?.getTracks().forEach(track => track.stop()); camera = null; };
     const abortRequests = () => { for (const controller of controllers) controller.abort(); controllers.clear(); if (xhr) xhr.abort(); };
     dispose = () => {
-      alive = false; generation++; clearTimeout(timer); abortRequests(); cleanupURLs(); el.replaceChildren();
+      alive = false; generation++; clearTimeout(timer); clearTimeout(otpTimer); clearInterval(tick); stopCamera();
+      abortRequests(); cleanupURLs(); el.replaceChildren();
     };
     const node = (tag, text, attrs = {}) => {
       const n = document.createElement(tag);
-      if (text !== undefined) n.textContent = text;
-      for (const [key, value] of Object.entries(attrs)) n.setAttribute(key, value);
+      if (text !== undefined && text !== null) n.textContent = text;
+      for (const [key, value] of Object.entries(attrs)) if (value !== undefined) n.setAttribute(key, value);
       return n;
     };
-    const button = (text, fn) => {
-      const b = node('button', text, { type: 'button' }); b.onclick = () => run(fn); return b;
-    };
-    el.innerHTML = `<style>
-      .vault-page{max-width:960px;margin:auto;padding:1rem}.vault-page h2{margin-top:0}
-      .vault-row{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:.8rem 0}
-      .vault-page input,.vault-page textarea,.vault-page select,.vault-page button,.vault-page a{font:inherit}
-      .vault-page button,.vault-page select,.vault-page input,.vault-page textarea{padding:.55rem;border:1px solid currentColor;border-radius:.4rem;background:transparent;color:inherit}
-      .vault-page button,.vault-page a{cursor:pointer}.vault-page input,.vault-page textarea{box-sizing:border-box;max-width:100%}
-      .vault-page form label{display:block;margin:.8rem 0}.vault-page form input{display:block;width:100%;max-width:32rem;margin-top:.3rem}
-      .vault-warning{padding:1rem;border:2px solid #c87620;border-radius:.5rem}.vault-muted{opacity:.8}
-      .vault-drop{padding:1.5rem;border:2px dashed currentColor;border-radius:.5rem;text-align:center}
-      .vault-drop.drag{outline:3px solid #4285e8}.vault-item,.vault-contact{padding:1rem 0;border-bottom:1px solid #8886}
-      .vault-item{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}.vault-item img{width:96px;height:80px;object-fit:contain}
-      .vault-details{flex:1;min-width:12rem;overflow-wrap:anywhere}.vault-error{color:#c43535;white-space:pre-wrap}
-      .vault-contact label{display:block;margin:.5rem 0}.vault-contact input,.vault-contact textarea{display:block;width:100%}
-      .vault-page progress{width:min(100%,28rem)}.vault-page [aria-selected=true]{font-weight:bold;text-decoration:underline}
-    </style><section class="vault-page"><h2></h2><p class="vault-error" role="alert"></p><p class="vault-notice" role="status"></p><div class="vault-content"></div></section>`;
-    el.querySelector('h2').textContent = t.title;
+    const button = (text, fn, attrs = {}) => { const b = node('button', text, { type: 'button', ...attrs }); b.onclick = e => { e.stopPropagation(); run(fn); }; return b; };
+    el.innerHTML = `<div class="vault-page"><div class="page-heading"><h1></h1><div class="vault-lockbar"></div></div>
+      <p class="error vault-error" role="alert" hidden></p><p class="vault-notice muted" role="status"></p><div class="vault-content"></div></div>`;
+    el.querySelector('h1').textContent = t.title;
     const content = el.querySelector('.vault-content'), error = el.querySelector('.vault-error'), notice = el.querySelector('.vault-notice');
-    const fail = e => { if (alive && e.name !== 'AbortError') error.textContent = e.message || t.error; };
-    async function run(fn) { error.textContent = ''; try { await fn(); } catch (e) { fail(e); } }
+    const lockbar = el.querySelector('.vault-lockbar');
+    const fail = e => { if (alive && e?.name !== 'AbortError') { error.textContent = e?.message || t.error; error.hidden = false; } };
+    async function run(fn) { error.hidden = true; try { await fn(); } catch (e) { fail(e); } }
     function activity() {
       clearTimeout(timer);
       if (unlocked && alive) timer = setTimeout(() => run(checkStatus), 15 * 60 * 1000 + 500);
     }
     function locked(automatic = false) {
-      unlocked = false; generation++; clearTimeout(timer); abortRequests(); cleanupURLs();
+      unlocked = false; generation++; clearTimeout(timer); clearTimeout(otpTimer); clearInterval(tick); stopCamera();
+      abortRequests(); cleanupURLs();
       notice.textContent = automatic ? t.noActivity : t.locked;
       drawGate();
     }
@@ -104,7 +156,7 @@ export default {
       if (status === 423) { locked(true); return new Error(t.locked); }
       if (status === 403) return new Error(t.wrong);
       if (data.error === 'no kit') return new Error(t.noKit);
-      return new Error(data.error || t.error);
+      const err = new Error(data.error || t.error); err.status = status; return err;
     }
     async function request(path, body, raw = false, blob = false) {
       const controller = new AbortController(); controllers.add(controller);
@@ -134,18 +186,18 @@ export default {
     }
     function drawGate() {
       if (!alive) return;
-      content.replaceChildren();
-      const form = node('form');
-      if (!exists) form.append(node('p', t.warning, { class: 'vault-warning' }));
+      lockbar.replaceChildren(); content.replaceChildren();
+      const form = node('form', undefined, { class: 'card vault-gate' });
+      if (!exists) form.append(node('p', t.warning, { class: 'notice' }));
       const pass = node('input', undefined, { type: 'password', required: '', minlength: '8', autocomplete: exists ? 'current-password' : 'new-password' });
-      const label = node('label', t.pass); label.append(pass); form.append(label);
+      const label = node('label', t.pass, { class: 'field' }); label.append(pass); form.append(label);
       let repeat;
       if (!exists) {
-        form.append(node('p', t.minimum));
+        form.append(node('small', t.minimum));
         repeat = node('input', undefined, { type: 'password', required: '', minlength: '8', autocomplete: 'new-password' });
-        const label2 = node('label', t.repeat); label2.append(repeat); form.append(label2);
+        const label2 = node('label', t.repeat, { class: 'field' }); label2.append(repeat); form.append(label2);
       }
-      const submit = node('button', exists ? t.unlock : t.create, { type: 'submit' }); form.append(submit);
+      const submit = node('button', exists ? t.unlock : t.create, { type: 'submit', class: 'primary' }); form.append(submit);
       form.onsubmit = e => {
         e.preventDefault();
         run(async () => {
@@ -158,59 +210,82 @@ export default {
           } finally { pass.value = ''; if (repeat) repeat.value = ''; submit.disabled = false; }
         });
       };
-      content.append(form, node('p', t.auto, { class: 'vault-muted' }));
+      content.append(form, node('p', t.auto, { class: 'muted' }));
+      pass.focus();
     }
     async function drawUnlocked() {
       if (!alive || !unlocked) return;
       const gen = ++generation;
+      clearTimeout(otpTimer); clearInterval(tick); stopCamera();
+      lockbar.replaceChildren(node('small', t.auto, { class: 'muted' }), button('🔒 ' + t.lock, async () => { await request('lock', {}); if (alive) locked(); }));
       content.replaceChildren();
-      const top = node('div', undefined, { class: 'vault-row' });
-      top.append(node('span', t.auto), button(t.lock, async () => { await request('lock', {}); if (alive) locked(); }));
-      const tabs = node('div', undefined, { class: 'vault-row' });
-      for (const id of ['files', 'contacts']) {
-        const b = button(t[id], async () => { if (uploading) return; tab = id; await drawUnlocked(); });
-        b.setAttribute('aria-pressed', String(tab === id)); tabs.append(b);
+      const tabs = node('div', undefined, { class: 'vault-tabs', role: 'tablist' });
+      for (const id of ['files', 'otp', 'contacts']) {
+        const b = button(t[id], async () => { if (uploading) return; tab = id; await drawUnlocked(); }, { role: 'tab', 'aria-selected': String(tab === id) });
+        tabs.append(b);
       }
-      const panel = node('div'); content.append(top, tabs, panel);
-      panel.append(node('p', t.loading));
+      const panel = node('div', undefined, { class: 'vault-panel' }); content.append(tabs, panel);
+      panel.append(node('p', t.loading, { class: 'muted' }));
       if (tab === 'files') {
         const data = await request('items');
-        if (alive && gen === generation) drawFiles(panel, data.items, gen);
+        if (alive && gen === generation) drawFiles(panel, data.items, data.folders || [], gen);
+      } else if (tab === 'otp') {
+        const data = await request('otp');
+        if (alive && gen === generation) drawOtp(panel, data.accounts, gen);
       } else {
         const data = await request('contacts');
         if (alive && gen === generation) drawContacts(panel, data.contacts);
       }
     }
-    function drawFiles(panel, items, gen) {
+
+    // ---------- Files ----------
+    function drawFiles(panel, items, folders, gen) {
       panel.replaceChildren();
-      const kind = node('select', undefined, { 'aria-label': t.kind });
-      for (const k of ['document', 'photo', 'other', 'cards']) kind.append(node('option', t[k], { value: k }));
-      const kindLabel = node('label', t.kind + ' '); kindLabel.append(kind);
-      const picker = node('input', undefined, { type: 'file', multiple: '', 'aria-label': t.choose });
-      const drop = node('div', t.drop, { class: 'vault-drop' }); drop.append(node('br'), picker);
-      const progress = node('progress', undefined, { max: '100', value: '0' }); progress.hidden = true;
-      const progressText = node('span', '', { role: 'status' });
-      const cancel = button(t.cancel, () => { if (xhr) xhr.abort(); }); cancel.hidden = true;
-      const uploadRow = node('div', undefined, { class: 'vault-row' }); uploadRow.append(progress, progressText, cancel);
-      panel.append(kindLabel, drop, node('p', t.limit), uploadRow);
+      const byId = new Map(folders.map(f => [f.id, f]));
+      if (folder && !byId.has(folder)) folder = null;
+      const pathOf = id => { const out = []; let f = byId.get(id); while (f && out.length < 50) { out.unshift(f); f = byId.get(f.parent); } return out; };
+      const count = id => folders.filter(f => f.parent === id).length + items.filter(i => (i.folder || null) === id).length;
+      selected = new Set([...selected].filter(id => items.some(i => i.id === id)));
+
+      // Toolbar: breadcrumb, search, new folder, upload
+      const bar = node('div', undefined, { class: 'vault-toolbar' });
+      const crumbs = node('nav', undefined, { class: 'vault-crumbs', 'aria-label': t.files });
+      const crumb = (label, id) => {
+        const b = button(label, async () => { folder = id; query = ''; selected.clear(); await drawUnlocked(); });
+        dropTarget(b, id); return b;
+      };
+      crumbs.append(crumb('🔒 ' + t.vault, null));
+      for (const f of pathOf(folder)) crumbs.append(node('span', '›', { 'aria-hidden': 'true' }), crumb(f.name, f.id));
+      const search = node('input', undefined, { type: 'search', placeholder: t.search, 'aria-label': t.search, class: 'vault-search' }); search.value = query;
+      const picker = node('input', undefined, { type: 'file', multiple: '', hidden: '' });
+      const uploadBtn = button('⬆ ' + t.upload, () => picker.click(), { class: 'primary' });
+      bar.append(crumbs, search, button('＋ ' + t.newFolder, async () => {
+        const name = await ask(t.newFolder, t.folderName, '');
+        if (name) { await request('folder-create', { name, parent: folder }); await drawUnlocked(); }
+      }), uploadBtn, picker);
+      const progress = node('div', undefined, { class: 'vault-progress', hidden: '' });
+      const bulk = node('div', undefined, { class: 'vault-bulk', hidden: '' });
+      const listBox = node('div', undefined, { class: 'vault-list-box' });
+      panel.append(bar, progress, bulk, listBox, node('small', t.limit, { class: 'muted' }));
+
       async function uploads(files) {
-        if (uploading || !alive) return;
-        uploading = true; picker.disabled = kind.disabled = true; progress.hidden = cancel.hidden = false;
-        const uploadKind = kind.value;
+        if (uploading || !alive || !files.length) return;
+        uploading = true; uploadBtn.disabled = true; progress.hidden = false;
+        const bar2 = node('progress', undefined, { max: '100', value: '0' }), label = node('span', '');
+        const cancel = button(t.cancel, () => { if (xhr) xhr.abort(); });
+        progress.replaceChildren(bar2, label, cancel);
         try {
           for (const file of files) {
             if (!alive || !unlocked) return;
-            if (file.size > 200 * 1024 * 1024) throw new Error(t.tooLarge);
-            progress.value = 0; progressText.textContent = `${t.upload}: ${file.name} — 0%`;
+            if (file.size > 200 * 1024 * 1024) throw new Error(`${file.name}: ${t.tooLarge}`);
+            bar2.value = 0; label.textContent = `${t.uploading}: ${file.name} — 0%`;
             await new Promise((resolve, reject) => {
               const req = xhr = new XMLHttpRequest();
-              req.open('POST', '/api/vault/upload?' + new URLSearchParams({ name: file.name, kind: uploadKind, mime: file.type || 'application/octet-stream' }));
+              const mime = file.type || 'application/octet-stream';
+              req.open('POST', '/api/vault/upload?' + new URLSearchParams({ name: file.name, kind: kindOf(mime), mime, folder: folder || '' }));
               req.setRequestHeader('Content-Type', 'application/octet-stream');
               req.upload.onprogress = event => {
-                if (event.lengthComputable && alive) {
-                  const p = Math.round(event.loaded * 100 / event.total); progress.value = p;
-                  progressText.textContent = `${t.upload}: ${file.name} — ${p}%`;
-                }
+                if (event.lengthComputable && alive) { const p = Math.round(event.loaded * 100 / event.total); bar2.value = p; label.textContent = `${t.uploading}: ${file.name} — ${p}%`; }
               };
               req.onload = () => {
                 xhr = undefined;
@@ -223,58 +298,165 @@ export default {
             });
           }
         } finally {
-          uploading = false; picker.disabled = kind.disabled = false; progress.hidden = cancel.hidden = true;
+          uploading = false;
           if (alive && unlocked) await drawUnlocked();
         }
       }
       picker.onchange = () => run(() => uploads([...picker.files]));
-      drop.ondragover = event => { event.preventDefault(); drop.classList.add('drag'); };
-      drop.ondragleave = () => drop.classList.remove('drag');
-      drop.ondrop = event => { event.preventDefault(); drop.classList.remove('drag'); run(() => uploads([...event.dataTransfer.files])); };
-      const select = node('select', undefined, { 'aria-label': t.filter }); select.append(node('option', t.all, { value: '' }));
-      for (const k of ['document', 'photo', 'other', 'cards']) select.append(node('option', t[k], { value: k }));
-      select.value = filter;
-      const filterLabel = node('label', t.filter + ' '); filterLabel.append(select); panel.append(filterLabel);
-      const list = node('div'); panel.append(list);
+      // Drop files from the computer anywhere on the list.
+      listBox.ondragover = e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); listBox.classList.add('drag'); } };
+      listBox.ondragleave = e => { if (!listBox.contains(e.relatedTarget)) listBox.classList.remove('drag'); };
+      listBox.ondrop = e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); listBox.classList.remove('drag'); run(() => uploads([...e.dataTransfer.files])); };
+      // Drag rows onto a folder row or a breadcrumb to move them.
+      function dropTarget(target, id) {
+        target.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('text/x-vault')) { e.preventDefault(); target.classList.add('drop-ok'); } });
+        target.addEventListener('dragleave', () => target.classList.remove('drop-ok'));
+        target.addEventListener('drop', e => {
+          const raw = e.dataTransfer.getData('text/x-vault'); if (!raw) return;
+          e.preventDefault(); e.stopPropagation(); target.classList.remove('drop-ok');
+          const data = JSON.parse(raw);
+          run(async () => {
+            if (data.folder) { if (data.folder !== id) await request('folder-move', { id: data.folder, parent: id }); }
+            else await request('move', { ids: data.ids, folder: id });
+            selected.clear(); await drawUnlocked();
+          });
+        });
+      }
+
       const drawList = () => {
-        list.replaceChildren();
-        const visible = items.filter(item => !filter || item.kind === filter);
-        if (!visible.length) list.append(node('p', t.empty));
-        const photos = [];
-        for (const item of visible) {
-          const row = node('div', undefined, { class: 'vault-item' });
-          if (item.kind === 'photo' && item.mime.startsWith('image/')) {
-            const img = node('img', undefined, { alt: item.name }); row.append(img); photos.push({ item, img });
-          }
-          const details = node('div', undefined, { class: 'vault-details' });
-          details.append(node('strong', item.name), node('div', `${t[item.kind] || item.kind} · ${(item.size / 1024 / 1024).toLocaleString(ctx.lang, { maximumFractionDigits: 2 })} MB`));
-          const actions = node('div', undefined, { class: 'vault-row' });
-          const open = node('a', t.open, { href: '/api/vault/file/' + item.id, target: '_blank', rel: 'noopener noreferrer' });
-          open.onclick = () => activity();
-          actions.append(open, button(t.download, async () => {
-            const url = await fileURL(item);
-            if (!alive || !unlocked) return;
-            const link = node('a', '', { href: url, download: item.name }); el.append(link); link.click(); link.remove();
-          }), button(t.delete, async () => {
-            if (!window.confirm(t.confirm + '\n' + item.name)) return;
-            await request('delete', { id: item.id });
-            if (urls.has(item.id)) { URL.revokeObjectURL(urls.get(item.id)); urls.delete(item.id); }
-            await drawUnlocked();
-          }));
-          details.append(actions); row.append(details); list.append(row);
+        listBox.replaceChildren();
+        const q = query.trim().toLowerCase();
+        const shownFolders = q ? folders.filter(f => f.name.toLowerCase().includes(q)) : folders.filter(f => (f.parent || null) === folder);
+        const shownItems = q ? items.filter(i => i.name.toLowerCase().includes(q)) : items.filter(i => (i.folder || null) === folder);
+        shownFolders.sort((a, b) => a.name.localeCompare(b.name, ctx.lang));
+        shownItems.sort((a, b) => a.name.localeCompare(b.name, ctx.lang));
+        if (!shownFolders.length && !shownItems.length) { listBox.append(node('p', q ? '—' : t.empty, { class: 'vault-empty' })); drawBulk(); return; }
+        const table = node('table', undefined, { class: 'vault-table' });
+        const head = node('tr');
+        const all = node('input', undefined, { type: 'checkbox', 'aria-label': t.select });
+        all.checked = shownItems.length > 0 && shownItems.every(i => selected.has(i.id));
+        all.onchange = () => { for (const i of shownItems) all.checked ? selected.add(i.id) : selected.delete(i.id); drawList(); };
+        const th0 = node('th'); th0.append(all);
+        head.append(th0, node('th', t.name), node('th', t.kind, { class: 'col-kind' }), node('th', t.size, { class: 'col-size' }), node('th', t.added, { class: 'col-date' }), node('th', '', { 'aria-label': t.actions }));
+        const thead = node('thead'); thead.append(head);
+        const tbody = node('tbody'); table.append(thead, tbody);
+        for (const f of shownFolders) {
+          const tr = node('tr', undefined, { class: 'vault-folder', draggable: 'true' });
+          const nameCell = node('td'), name = node('div', undefined, { class: 'col-name' }); nameCell.append(name);
+          const open = button(`${ICON.folder} ${f.name}`, async () => { folder = f.id; query = ''; selected.clear(); await drawUnlocked(); }, { class: 'vault-name' });
+          name.append(open); if (q) name.append(node('small', pathOf(f.parent).map(p => p.name).join(' › ') || t.vault, { class: 'muted vault-where' }));
+          tr.append(node('td'), nameCell, node('td', '', { class: 'col-kind' }), node('td', t.items(count(f.id)), { class: 'col-size muted' }), node('td', '', { class: 'col-date' }),
+            menuCell([
+              [t.rename, async () => { const n = await ask(t.rename, t.folderName, f.name); if (n && n !== f.name) { await request('folder-rename', { id: f.id, name: n }); await drawUnlocked(); } }],
+              [t.move, async () => { const to = await pickFolder(folders, f.id); if (to !== undefined) { await request('folder-move', { id: f.id, parent: to }); await drawUnlocked(); } }],
+              [t.delete, async () => { if (confirm(t.confirmFolder + '\n' + f.name)) { await request('folder-delete', { id: f.id }); await drawUnlocked(); } }, 'danger'],
+            ]));
+          tr.ondragstart = e => { e.dataTransfer.setData('text/x-vault', JSON.stringify({ folder: f.id })); e.dataTransfer.effectAllowed = 'move'; };
+          dropTarget(tr, f.id);
+          tbody.append(tr);
         }
-        // Bound concurrent thumbnail reads, including on a slow USB drive.
+        const photos = [];
+        for (const item of shownItems) {
+          const tr = node('tr', undefined, { draggable: 'true' });
+          if (selected.has(item.id)) tr.classList.add('selected');
+          const box = node('input', undefined, { type: 'checkbox', 'aria-label': t.select + ' ' + item.name }); box.checked = selected.has(item.id);
+          box.onchange = () => { box.checked ? selected.add(item.id) : selected.delete(item.id); tr.classList.toggle('selected', box.checked); drawBulk(); };
+          const c0 = node('td'); c0.append(box);
+          const nameCell = node('td'), name = node('div', undefined, { class: 'col-name' }); nameCell.append(name);
+          const icon = node('span', ICON[item.kind] || ICON.other, { class: 'vault-icon', 'aria-hidden': 'true' });
+          if (item.mime.startsWith('image/')) { const img = node('img', undefined, { alt: '', class: 'vault-thumb' }); icon.replaceChildren(img); photos.push({ item, img }); }
+          const link = node('a', item.name, { href: '/api/vault/file/' + item.id, target: '_blank', rel: 'noopener noreferrer', class: 'vault-name' });
+          link.onclick = () => activity();
+          name.append(icon, link);
+          if (q) name.append(node('small', pathOf(item.folder || null).map(p => p.name).join(' › ') || t.vault, { class: 'muted vault-where' }));
+          const date = item.added ? new Date(item.added).toLocaleDateString(ctx.lang) : '';
+          tr.append(c0, nameCell, node('td', t[item.kind] || item.kind, { class: 'col-kind muted' }), node('td', size(item.size), { class: 'col-size muted' }), node('td', date, { class: 'col-date muted' }),
+            menuCell([
+              [t.open, () => { window.open('/api/vault/file/' + item.id, '_blank', 'noopener'); activity(); }],
+              [t.download, async () => { const url = await fileURL(item); if (!alive || !unlocked) return; const a = node('a', '', { href: url, download: item.name }); el.append(a); a.click(); a.remove(); }],
+              [t.rename, async () => { const n = await ask(t.rename, t.name, item.name); if (n && n !== item.name) { await request('rename', { id: item.id, name: n }); await drawUnlocked(); } }],
+              [t.move, async () => { const to = await pickFolder(folders); if (to !== undefined) { await request('move', { ids: [item.id], folder: to }); await drawUnlocked(); } }],
+              [t.delete, async () => { if (!confirm(t.confirmFile + '\n' + item.name)) return; await request('delete', { id: item.id }); forget(item.id); await drawUnlocked(); }, 'danger'],
+            ]));
+          tr.ondragstart = e => {
+            const ids = selected.has(item.id) ? [...selected] : [item.id];
+            e.dataTransfer.setData('text/x-vault', JSON.stringify({ ids })); e.dataTransfer.effectAllowed = 'move';
+          };
+          tbody.append(tr);
+        }
+        listBox.append(table);
+        drawBulk();
+        // Thumbnails: a few at a time, they are decrypted from a slow USB drive.
         let next = 0;
         const worker = async () => {
           while (next < photos.length && alive && gen === generation) {
             const { item, img } = photos[next++];
-            try { const url = await fileURL(item); if (alive && gen === generation && img.isConnected) img.src = url; }
-            catch (e) { fail(e); }
+            try { const url = await fileURL(item); if (alive && gen === generation && img.isConnected) img.src = url; } catch (e) { fail(e); }
           }
         };
         for (let i = 0; i < Math.min(3, photos.length); i++) void worker();
       };
-      select.onchange = () => { filter = select.value; drawList(); }; drawList();
+      function drawBulk() {
+        bulk.hidden = !selected.size; if (!selected.size) return;
+        bulk.replaceChildren(node('strong', t.selected(selected.size)),
+          button(t.move, async () => { const to = await pickFolder(folders); if (to !== undefined) { await request('move', { ids: [...selected], folder: to }); selected.clear(); await drawUnlocked(); } }),
+          button(t.delete, async () => { if (!confirm(t.confirmFiles(selected.size))) return; for (const id of [...selected]) { await request('delete', { id }); forget(id); } selected.clear(); await drawUnlocked(); }, { class: 'danger' }),
+          button(t.cancel, () => { selected.clear(); drawList(); }));
+      }
+      let searchTimer;
+      search.oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { query = search.value; drawList(); }, 150); };
+      drawList();
+    }
+    const size = bytes => bytes < 1024 ? `${bytes} B` : bytes < 1048576 ? `${(bytes / 1024).toLocaleString(ctx.lang, { maximumFractionDigits: 0 })} KB`
+      : `${(bytes / 1048576).toLocaleString(ctx.lang, { maximumFractionDigits: 1 })} MB`;
+    const forget = id => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } };
+    function menuCell(entries) {
+      const td = node('td', undefined, { class: 'col-menu' });
+      const details = node('details', undefined, { class: 'vault-menu' });
+      const summary = node('summary', '⋯', { 'aria-label': t.actions, title: t.actions });
+      const list = node('div', undefined, { class: 'vault-menu-list' });
+      for (const [label, fn, cls] of entries) list.append(button(label, async () => { details.open = false; await fn(); }, cls ? { class: cls } : {}));
+      details.append(summary, list); td.append(details);
+      details.addEventListener('toggle', () => { if (details.open) for (const other of el.querySelectorAll('.vault-menu[open]')) if (other !== details) other.open = false; });
+      return td;
+    }
+    function dialog(title, build) {
+      return new Promise(resolve => {
+        const dlg = node('dialog', undefined, { class: 'vault-dialog' });
+        const form = node('form', undefined, { method: 'dialog', class: 'dlg' });
+        form.append(node('h2', title)); dlg.append(form); el.append(dlg);
+        const done = value => { dlg.close(); dlg.remove(); resolve(value); };
+        build(form, done);
+        dlg.addEventListener('cancel', () => done(undefined));
+        dlg.showModal();
+      });
+    }
+    function ask(title, label, value) {
+      return dialog(title, (form, done) => {
+        const input = node('input', undefined, { type: 'text', maxlength: '200', required: '' }); input.value = value;
+        const l = node('label', label, { class: 'field' }); l.append(input);
+        const row = node('div', undefined, { class: 'actions' });
+        row.append(node('button', t.save, { type: 'submit', class: 'primary' }), button(t.cancel, () => done(undefined)));
+        form.append(l, row);
+        form.onsubmit = e => { e.preventDefault(); done(input.value.trim() || undefined); };
+        setTimeout(() => { input.focus(); input.select(); });
+      });
+    }
+    // → folder id, null for the top level, or undefined if cancelled. `except` hides a folder and its children.
+    function pickFolder(folders, except) {
+      const hidden = new Set(except ? [except] : []);
+      let grew = true; while (grew) { grew = false; for (const f of folders) if (hidden.has(f.parent) && !hidden.has(f.id)) { hidden.add(f.id); grew = true; } }
+      return dialog(t.moveTitle, (form, done) => {
+        const list = node('div', undefined, { class: 'vault-tree' });
+        const add = (id, label, depth) => {
+          const b = button(label, () => done(id), { class: 'vault-tree-item' }); b.style.paddingLeft = (12 + depth * 18) + 'px'; list.append(b);
+          for (const f of folders.filter(x => (x.parent || null) === id && !hidden.has(x.id)).sort((a, b2) => a.name.localeCompare(b2.name, ctx.lang)))
+            add(f.id, `${ICON.folder} ${f.name}`, depth + 1);
+        };
+        add(null, '🔒 ' + t.vault, 0);
+        const row = node('div', undefined, { class: 'actions' }); row.append(button(t.cancel, () => done(undefined)));
+        form.append(list, row);
+      });
     }
     async function fileURL(item) {
       if (urls.has(item.id)) return urls.get(item.id);
@@ -283,32 +465,234 @@ export default {
       if (!urls.has(item.id)) urls.set(item.id, URL.createObjectURL(blob));
       return urls.get(item.id);
     }
+
+    // ---------- 2FA ----------
+    function drawOtp(panel, accounts, gen) {
+      panel.replaceChildren();
+      const bar = node('div', undefined, { class: 'vault-toolbar' });
+      const filter = node('input', undefined, { type: 'search', placeholder: t.filterOtp, 'aria-label': t.filterOtp, class: 'vault-search' }); filter.value = otpQuery;
+      bar.append(filter, button('＋ ' + t.addAccount, addAccount, { class: 'primary' }), button('⬇ ' + t.import, importDialog),
+        button(t.exportAll, exportAll, accounts.length ? {} : { disabled: '' }));
+      panel.append(node('p', t.otpIntro, { class: 'muted vault-intro' }), bar);
+      const grid = node('div', undefined, { class: 'otp-grid' }); panel.append(grid);
+      const rows = [];
+      const draw = () => {
+        grid.replaceChildren(); rows.length = 0;
+        const q = otpQuery.trim().toLowerCase();
+        const shown = accounts.filter(a => !q || (a.issuer + ' ' + a.account).toLowerCase().includes(q))
+          .sort((a, b) => (a.issuer || a.account).localeCompare(b.issuer || b.account, ctx.lang));
+        if (!accounts.length) { grid.append(node('p', t.noOtp, { class: 'vault-empty' })); return; }
+        for (const a of shown) {
+          const card = node('article', undefined, { class: 'card otp-card' });
+          const head = node('div', undefined, { class: 'otp-head' });
+          const names = node('div'); names.append(node('strong', a.issuer || a.account), node('small', a.issuer ? a.account : '', { class: 'muted' }));
+          head.append(names, menuCell([
+            [t.showQR, () => showQR(a.id)],
+            [t.edit, () => editAccount(a)],
+            [t.delete, async () => { if (!confirm(`${t.delete}: ${a.issuer} ${a.account}?`)) return; await request('otp-delete', { id: a.id }); await drawUnlocked(); }, 'danger'],
+          ]).firstChild);
+          card.append(head);
+          if (a.type === 'totp') {
+            const code = node('button', '', { type: 'button', class: 'otp-code', title: t.copy });
+            const meta = node('div', undefined, { class: 'otp-meta' });
+            const ring = node('span', undefined, { class: 'otp-timer' }), next = node('small', '', { class: 'muted' });
+            meta.append(ring, next);
+            code.onclick = () => copy(code.dataset.code, code);
+            card.append(code, meta);
+            rows.push({ a, code, ring, next });
+          } else {
+            const code = node('button', '••• •••', { type: 'button', class: 'otp-code', title: t.copy });
+            code.onclick = () => code.dataset.code && copy(code.dataset.code, code);
+            card.append(code, node('small', t.counter, { class: 'muted' }), button(t.nextCode, async () => {
+              const r = await request('otp-next', { id: a.id }); code.dataset.code = r.code; code.textContent = group(r.code);
+            }));
+          }
+          if (a.note) card.append(node('p', a.note, { class: 'muted otp-note' }));
+          grid.append(card);
+        }
+        paint();
+      };
+      const fetchedAt = Date.now();
+      function paint() {
+        const elapsed = (Date.now() - fetchedAt) / 1000;
+        for (const r of rows) {
+          const left = r.a.remaining - elapsed, current = left > 0 ? r.a.code : r.a.next;
+          const secs = left > 0 ? Math.ceil(left) : Math.ceil(left + r.a.period);
+          r.code.dataset.code = current; r.code.textContent = group(current);
+          r.ring.style.setProperty('--p', String(secs / r.a.period)); r.ring.textContent = secs;
+          r.ring.classList.toggle('low', secs <= 5);
+          r.next.textContent = left > 0 && secs <= 5 ? `${t.next}: ${group(r.a.next)}` : '';
+        }
+      }
+      clearInterval(tick); tick = setInterval(() => { if (alive && gen === generation) paint(); }, 1000);
+      // Fetch fresh codes just after the soonest one rolls over (its "next" covers the moment in between).
+      const soonest = Math.min(...accounts.filter(a => a.type === 'totp').map(a => a.remaining), 3600);
+      clearTimeout(otpTimer);
+      if (accounts.some(a => a.type === 'totp')) otpTimer = setTimeout(() => run(async () => {
+        if (!alive || gen !== generation || tab !== 'otp') return;
+        const data = await request('otp'); if (alive && gen === generation) { accounts = data.accounts; drawOtp(panel, accounts, gen); }
+      }), soonest * 1000 + 300);
+      filter.oninput = () => { otpQuery = filter.value; draw(); };
+      draw();
+    }
+    const group = code => code.length === 6 ? code.slice(0, 3) + ' ' + code.slice(3) : code.length === 8 ? code.slice(0, 4) + ' ' + code.slice(4) : code;
+    async function copy(text, target) {
+      try { await navigator.clipboard.writeText(text); const old = target.title; target.classList.add('copied'); target.title = t.copied; ctx.toast(t.copied);
+        setTimeout(() => { target.classList.remove('copied'); target.title = old; }, 1200); }
+      catch { fail(new Error(t.error)); }
+    }
+    function addAccount() {
+      return dialog(t.addAccount, (form, done) => {
+        const field = (label, attrs, help) => { const i = node('input', undefined, attrs); const l = node('label', label, { class: 'field' }); l.append(i); if (help) l.append(node('small', help, { class: 'muted' })); form.append(l); return i; };
+        const issuer = field(t.issuer, { type: 'text', maxlength: '300' });
+        const account = field(t.account, { type: 'text', maxlength: '300' });
+        const secret = field(t.secret, { type: 'text', required: '', autocomplete: 'off', spellcheck: 'false', class: 'mono' }, t.secretHelp);
+        const adv = node('details'); adv.append(node('summary', t.advanced));
+        const sel = (label, options, value) => { const s = node('select'); for (const o of options) s.append(node('option', String(o), { value: String(o) })); s.value = String(value); const l = node('label', label, { class: 'field' }); l.append(s); adv.append(l); return s; };
+        const digits = sel(t.digits, [6, 7, 8], 6), period = sel(t.period, [30, 60, 15], 30), algorithm = sel(t.algorithm, ['SHA1', 'SHA256', 'SHA512'], 'SHA1');
+        form.append(adv);
+        const msg = node('p', '', { class: 'error', hidden: '' }); form.append(msg);
+        const row = node('div', undefined, { class: 'actions' }); row.append(node('button', t.save, { type: 'submit', class: 'primary' }), button(t.cancel, () => done()));
+        form.append(row);
+        form.onsubmit = e => {
+          e.preventDefault(); msg.hidden = true;
+          request('otp-add', { entry: { issuer: issuer.value, account: account.value, secret: secret.value, digits: +digits.value, period: +period.value, algorithm: algorithm.value } })
+            .then(r => { notice.textContent = t.imported(r.added, r.duplicates, 0); done(); return drawUnlocked(); })
+            .catch(err => { msg.textContent = err.status === 400 ? t.badEntry : err.message; msg.hidden = false; });
+        };
+        setTimeout(() => issuer.focus());
+      });
+    }
+    function editAccount(a) {
+      return dialog(t.edit, (form, done) => {
+        const field = (label, value, tag = 'input') => { const i = node(tag, undefined, tag === 'input' ? { type: 'text', maxlength: '300' } : { rows: '3', maxlength: '10000' }); i.value = value; const l = node('label', label, { class: 'field' }); l.append(i); form.append(l); return i; };
+        const issuer = field(t.issuer, a.issuer), account = field(t.account, a.account), note = field(t.note, a.note, 'textarea');
+        const row = node('div', undefined, { class: 'actions' }); row.append(node('button', t.save, { type: 'submit', class: 'primary' }), button(t.cancel, () => done()));
+        form.append(row);
+        form.onsubmit = e => { e.preventDefault(); run(async () => { await request('otp-update', { id: a.id, issuer: issuer.value, account: account.value, note: note.value }); done(); await drawUnlocked(); }); };
+      });
+    }
+    function importDialog() {
+      return dialog(t.importTitle, (form, done) => {
+        form.append(node('p', t.importHelp, { class: 'muted' }));
+        const text = node('textarea', undefined, { rows: '5', placeholder: t.pasteHere, 'aria-label': t.pasteHere, spellcheck: 'false', class: 'mono' });
+        const file = node('input', undefined, { type: 'file', accept: '.txt,.csv,.json,.2fas,.aegis,text/*,application/json,image/*', 'aria-label': t.chooseFile });
+        const fileLabel = node('label', t.chooseFile, { class: 'field' }); fileLabel.append(file);
+        const video = node('video', undefined, { class: 'otp-video', playsinline: '', muted: '', hidden: '' });
+        const scanBtn = button('📷 ' + t.scan, () => camera ? stop() : scan());
+        const msg = node('p', '', { class: 'error', hidden: '' });
+        const row = node('div', undefined, { class: 'actions' });
+        const go = node('button', t.import, { type: 'submit', class: 'primary' });
+        row.append(go, scanBtn, button(t.cancel, () => { stop(); done(); }));
+        form.append(text, fileLabel, video, msg, row);
+        const say = m => { msg.textContent = m; msg.hidden = !m; };
+        const decodeImage = async blob => {
+          await loadScript('/vendor/jsQR.js');
+          const bmp = await createImageBitmap(blob), c = document.createElement('canvas');
+          const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+          c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+          const g = c.getContext('2d'); g.drawImage(bmp, 0, 0, c.width, c.height);
+          const found = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+          return found?.data || '';
+        };
+        file.onchange = () => run(async () => {
+          const f = file.files[0]; if (!f) return; say('');
+          if (f.type.startsWith('image/')) { const data = await decodeImage(f); if (!data) return say(t.noQR); text.value = (text.value ? text.value + '\n' : '') + data; }
+          else text.value = (text.value ? text.value + '\n' : '') + await f.text();
+          file.value = '';
+        });
+        function stop() { stopCamera(); video.hidden = true; video.srcObject = null; scanBtn.textContent = '📷 ' + t.scan; }
+        async function scan() {
+          say('');
+          try {
+            await loadScript('/vendor/jsQR.js');
+            camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          } catch (err) { return say(err.message || t.error); }
+          video.srcObject = camera; video.hidden = false; await video.play(); scanBtn.textContent = t.stopScan;
+          const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+          const loop = () => {
+            if (!camera || !alive) return;
+            if (video.videoWidth) {
+              c.width = video.videoWidth; c.height = video.videoHeight; g.drawImage(video, 0, 0);
+              const found = window.jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
+              if (found?.data && /^otpauth/i.test(found.data)) { text.value = (text.value ? text.value + '\n' : '') + found.data; stop(); return; }
+            }
+            requestAnimationFrame(loop);
+          };
+          loop();
+        }
+        form.onsubmit = e => {
+          e.preventDefault(); say('');
+          request('otp-add', { text: text.value })
+            .then(r => { text.value = ''; stop(); notice.textContent = t.imported(r.added, r.duplicates, r.unreadable); done(); return drawUnlocked(); })
+            .catch(err => say(err.status === 400 ? t.noLinks : err.message));
+        };
+        form.closest('dialog').addEventListener('close', stop);
+      });
+    }
+    async function showQR(id) {
+      await loadScript('/vendor/qrcode.js');
+      const [a] = (await request('otp-secret', { id })).accounts;
+      return dialog(t.qrTitle, (form, done) => {
+        const qr = window.qrcode(0, 'M'); qr.addData(a.uri); qr.make();
+        const box = node('div', undefined, { class: 'otp-qr' }); box.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 4, scalable: true });
+        form.append(node('p', `${a.issuer} ${a.account}`.trim(), { class: 'otp-qr-name' }), box, node('p', t.qrHelp, { class: 'muted' }));
+        const secret = node('code', a.secret.replace(/(.{4})/g, '$1 ').trim(), { class: 'otp-secret' });
+        const row = node('div', undefined, { class: 'actions' });
+        row.append(button(t.copy + ' ' + t.secret.toLowerCase(), () => copy(a.secret, secret)), node('button', 'OK', { type: 'submit', class: 'primary' }));
+        form.append(secret, row);
+        form.onsubmit = e => { e.preventDefault(); done(); };
+      });
+    }
+    function exportAll() {
+      return dialog(t.exportAll, (form, done) => {
+        form.append(node('p', t.exportWarn, { class: 'notice' }));
+        const row = node('div', undefined, { class: 'actions' });
+        row.append(node('button', t.exportGo, { type: 'submit', class: 'primary' }), button(t.cancel, () => done()));
+        form.append(row);
+        form.onsubmit = e => {
+          e.preventDefault();
+          run(async () => {
+            const { accounts } = await request('otp-secret', {});
+            const blob = new Blob([accounts.map(a => a.uri).join('\n') + '\n'], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob), link = node('a', '', { href: url, download: 'survival-drive-2fa.txt' });
+            el.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            done();
+          });
+        };
+      });
+    }
+
+    // ---------- Contacts ----------
     function drawContacts(panel, contacts) {
       panel.replaceChildren();
-      panel.append(node('p', t.exportHelp));
-      const importer = node('input', undefined, { type: 'file', accept: '.vcf,text/vcard,text/x-vcard', 'aria-label': t.import });
-      const label = node('label', t.import + ' '); label.append(importer); panel.append(label);
+      panel.append(node('p', t.exportHelp, { class: 'muted vault-intro' }));
+      const importer = node('input', undefined, { type: 'file', accept: '.vcf,text/vcard,text/x-vcard', 'aria-label': t.importVcf });
+      const label = node('label', t.importVcf, { class: 'field' }); label.append(importer); panel.append(label);
       importer.onchange = () => run(async () => {
         const file = importer.files[0]; if (!file) return;
         importer.disabled = true; notice.textContent = t.importing;
         try {
           const result = await request('import-vcf', file, true);
-          if (alive) { notice.textContent = t.added + ' ' + result.added; await drawUnlocked(); }
+          if (alive) { notice.textContent = t.contactsAdded + ' ' + result.added; await drawUnlocked(); }
         } finally { importer.disabled = false; importer.value = ''; }
       });
-      if (!contacts.length) { panel.append(node('p', t.noContacts)); return; }
+      if (!contacts.length) { panel.append(node('p', t.noContacts, { class: 'vault-empty' })); return; }
       const form = node('form');
       const edits = [];
+      const table = node('table', undefined, { class: 'vault-table vault-contacts' });
+      const head = node('tr'); head.append(node('th', t.name), node('th', t.phone), node('th', t.relation), node('th', t.note));
+      const thead = node('thead'); thead.append(head); const tbody = node('tbody'); table.append(thead, tbody);
       for (const contact of contacts) {
-        const row = node('div', undefined, { class: 'vault-contact' });
-        row.append(node('strong', contact.name || t.name), node('p', contact.phone));
-        const relation = node('input', undefined, { type: 'text', maxlength: '10000' }); relation.value = contact.relation;
-        const note = node('textarea', undefined, { rows: '3', maxlength: '10000' }); note.value = contact.note;
-        const rl = node('label', t.relation); rl.append(relation);
-        const nl = node('label', t.note); nl.append(note); row.append(rl, nl); form.append(row);
+        const tr = node('tr');
+        const relation = node('input', undefined, { type: 'text', maxlength: '10000', 'aria-label': t.relation }); relation.value = contact.relation;
+        const note = node('input', undefined, { type: 'text', maxlength: '10000', 'aria-label': t.note }); note.value = contact.note;
+        const c3 = node('td'); c3.append(relation); const c4 = node('td'); c4.append(note);
+        tr.append(node('td', contact.name || '—'), node('td', contact.phone, { class: 'muted' }), c3, c4); tbody.append(tr);
         edits.push({ contact, relation, note });
       }
-      const save = node('button', t.save, { type: 'submit' }); form.append(save);
+      const save = node('button', t.saveChanges, { type: 'submit', class: 'primary' });
+      form.append(table, save);
       form.onsubmit = event => {
         event.preventDefault(); run(async () => {
           save.disabled = true;
@@ -320,7 +704,7 @@ export default {
       };
       panel.append(form);
     }
-    content.append(node('p', t.loading));
+    content.append(node('p', t.loading, { class: 'muted' }));
     await run(checkStatus);
     if (alive && !content.children.length) content.append(button(t.retry, checkStatus));
   },
