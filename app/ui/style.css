@@ -163,7 +163,7 @@
 /* Menu items whose program is still starting */
 #menu a.nav-wait::after,#more-menu a.nav-wait::after{content:"";margin-left:auto;flex-shrink:0;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--warn);border-right-color:transparent;animation:nav-spin .9s linear infinite}#bottom-bar a.nav-wait .nav-icon{position:relative}#bottom-bar a.nav-wait .nav-icon::after{content:"";position:absolute;right:-6px;top:-4px;width:11px;height:11px;border-radius:50%;border:2px solid var(--warn);border-right-color:transparent;animation:nav-spin .9s linear infinite}nav a[aria-disabled=true]{opacity:.5;cursor:progress}nav a[aria-disabled=true]:hover{background:none;color:var(--muted)}@keyframes nav-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){nav a.nav-wait::after,nav a.nav-wait .nav-icon::after{animation:none;border-right-color:var(--warn)}}
 /* Stacked cards (Phone, Drive, …) get the same gap as cards in a grid */
-.card+.card,.grid+.card,.card+.grid,.grid+.grid{margin-top:14px}.grid>.card{margin-top:0}
+.card+.card,.grid+.card,.card+.grid,.grid+.grid{margin-top:14px}.grid>.card,.tips-grid>.card{margin-top:0}
 /* Restart button (header, top right), its overlay, and Try again in the startup bar */
 .restart-btn{min-height:44px;padding:6px 12px;font-size:.85rem;align-self:flex-end}.restart-btn span:first-child{font-size:1.1rem}
 .restart-overlay{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.restart-overlay .card{max-width:440px;display:flex;align-items:center;gap:16px}.restart-overlay p{margin:0}
