@@ -115,3 +115,4 @@ Work in progress. [ROADMAP.md](ROADMAP.md) lists what works and what's next.
 - **Developers:** see [QUICK_START.md](QUICK_START.md), plus [LEARNINGS.md](LEARNINGS.md) for the gotchas.
 - **Data sources:** maps © OpenStreetMap contributors (Geofabrik extracts; street map tiles by Protomaps, drawn with MapLibre GL), routing by Valhalla,
   library by Kiwix, AI by llama.cpp + Qwen, Python by python-build-standalone.
+- **License:** MIT, see [LICENSE](LICENSE). Downloaded content and bundled programs keep their own licenses: OpenStreetMap data is ODbL, Wikipedia is CC BY-SA, and the vendored libraries in `app/ui/vendor/` carry theirs.
