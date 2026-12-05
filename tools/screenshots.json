@@ -5,5 +5,6 @@
  {"name": "assistant", "hash": "#/assistant", "load": 3000, "actions": ["const i=document.getElementById('input'); i.value='How do I make water safe to drink if the tap stops working?'; i.dispatchEvent(new Event('input')); document.querySelector('.composer').requestSubmit(); 'asked'", 80000, "document.getElementById('main').scrollTop=0; 'top'", 500]},
  {"name": "cards", "hash": "#/cards", "load": 2000},
  {"name": "phone-light", "hash": "#/home", "w": 390, "h": 844, "dpr": 2, "mobile": true, "scheme": "light"},
- {"name": "library", "hash": "#/library?book=wikipedia_pt_all_maxi_2026-05&a=%C3%81gua_pot%C3%A1vel", "load": 6000}
+ {"name": "library", "hash": "#/library?book=wikipedia_pt_all_maxi_2026-05&a=%C3%81gua_pot%C3%A1vel", "load": 6000},
+ {"name": "tips", "hash": "#/tips?g=prepare", "load": 4000, "actions": ["[...document.querySelectorAll(\"#tip-water-store input[data-key]\")].slice(0,4).forEach(b=>b.click()); document.querySelector(\"#tip-go-bag input[data-key]\").click(); 'ticked'", 500]}
 ]

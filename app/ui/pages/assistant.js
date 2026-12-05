@@ -1,5 +1,6 @@
 import { categoryLabel, esc, norm, setHome, setLang, suggestions, placeName, language3, kiwixPath } from '../app.js';
 import {catalog, titleSuggestions, parseSearch} from './library.js';
+import { loadGuides } from './tips.js';
 let cleanup = () => {};
 let history = [], transcript = '';
 export default {
@@ -187,6 +188,31 @@ const TOOLS = {
 
 // Which language the user's latest message is in, by common words (models follow a named language far
 // better than "the user's language", especially after reading a library article in another one).
+// The drive's checked guides (app/data/guides.json, the Tips page). When a question matches one, its text goes into the
+// prompt so the model keeps the exact amounts: a 9B model turned "8 drops of bleach per gallon" into "per liter".
+const GUIDE_MATCH = [
+  ['safe-water', /\b(bleach|cloro|clorar|lejia|lavandina|hipoclorito|boil\w*|ferv\w*|herv\w*|purif\w*|potab\w*|desinfet\w*|disinfect\w*|drinking water|agua (potavel|para beber|segura)|safe water|filtr\w*)\b|\b(water|agua)\b.*\b(drink\w*|safe|treat\w*|clean|beber|tomar|limpa|segura|potable)\b|\b(drink\w*|beber|tomar)\b.*\b(water|agua)\b/],
+  ['cpr', /\b(cpr|rcp|reanima\w*|massagem cardiaca|parada cardi\w*|cardiac arrest|heart attack|not breathing|nao (esta )?respira\w*|no respira|desfibril\w*|defibril\w*|aed|dea)\b/],
+  ['bleeding', /\b(bleed\w*|sangr\w*|hemorr\w*|tourniquet|torniquete|garrote|wound|ferid\w*|herid\w*)\b/],
+  ['choking', /\b(chok\w*|engasg\w*|atragant\w*|asfixi\w*|heimlich)\b/],
+  ['burns', /\b(burn\w*|queimad\w*|quemad\w*|escald\w*)\b/],
+  ['unconscious-breathing', /\b(unconscious|unresponsive|desmai\w*|desmay\w*|inconscien\w*|fainted|recovery position|posicao lateral|posicion lateral)\b/],
+  ['heat', /\b(heat ?stroke|heat exhaustion|insolac\w*|golpe de calor|calor extremo|onda de calor|heat wave|hipertermi\w*)\b/],
+  ['power-outage', /\b(blackout|apagao|apagon|power (outage|cut)|sem (luz|energia)|sin (luz|electricidad)|falta de (luz|energia)|corte de (luz|energia)|generator|gerador|generador)\b/],
+  ['flood', /\b(flood\w*|enchente\w*|inunda\w*|alag\w*|enxurrada)\b/],
+  ['landslide', /\b(landslide|mudslide|deslizamento\w*|deslizamiento\w*|derrumbe|soterr\w*)\b/],
+  ['fire', /\b(fire|incendi\w*|fogo|fuego|smoke|fumaca|humo)\b/],
+  ['earthquake', /\b(earthquake|terremoto|sismo|tremor)\b/],
+  ['gas-leak', /\b(gas leak|vazamento de gas|fuga de gas|cheiro de gas|olor a gas|smell\w* (of )?gas)\b/],
+];
+async function guidesFor(question) {
+  const q = norm(question);
+  const ids = GUIDE_MATCH.filter(([, re]) => re.test(q)).map(([id]) => id).slice(0, 2);
+  if (!ids.length) return [];
+  try { const d = await loadGuides(); return ids.map(id => d.sections.find(s => s.id === id)).filter(Boolean); }
+  catch { return []; }
+}
+const guideText = s => `### ${s.title.en}\n${s.intro?.en || ''}\n` + s.items.map((i, n) => `${n + 1}. ${i.text.en}${i.note ? ' (' + i.note.en + ')' : ''}`).join('\n') + (s.warning?.en ? `\nWarning: ${s.warning.en}` : '');
 const LANG_NAMES = { en: 'English', pt: 'Portuguese', es: 'Spanish' };
 const LANG_WORDS = {
   en: 'the a an is are how what where when why do does i my you your to of in on for with if can should it this that and or not stops working water help',
@@ -213,14 +239,16 @@ The user is writing in ${replyLang()}: reply in ${replyLang()}, even when the ki
 SAFETY
 - For life-threatening situations FIRST tell the user to call the appropriate local emergency service. Verified kit numbers: ${numbers || 'unavailable; ask the user to check local emergency numbers; never invent a number'}.
 - For medical facts, first aid, medicine and doses, search the library first and read an article before answering. Name the source. If unsure, say so. You are not a doctor.
-- Never invent addresses, phone numbers, distances or directions. Use the tools.
+- Never invent addresses, phone numbers, distances or directions. Use the tools.${S.guides?.length ? `
+CHECKED GUIDES FROM THIS DRIVE (also on the Tips page). Base your answer on them and copy every amount, dose, time and distance exactly (per liter means per liter); do not replace them with numbers from memory or from library articles. Translate them into the reply language. Mention that the Tips page has the full guide.
+${S.guides.map(guideText).join('\n\n')}` : ''}
 TOOLS: reply with ONLY <tool>{"name":"TOOL_NAME","args":{...}}</tool> on one line. You receive a tool_result, then answer or use another tool. At most 4 tools per question.
 1. find_places: category (one of ${(Object.keys(S.data?.categories || {}).join(', ') || 'hospital, urgent, ubs, pharmacy, fire, police, civil, shelter, water')}), near (name or lat,lon; omit for home), open_24h (boolean), limit (1–10).
 2. route: from, to (name or lat,lon; 'me' = home), mode (foot, bike, car).
 3. search_library: query (short keywords), lang (pt, en, es; omit for kit language and UI language). Only books installed on this drive are available. Some manuals need title suggestions because they lack a full-text index.
 4. read_article: link from search_library. Read it before giving advice. Cite article titles and links.
 For places, include name, straight-line distance, address, phone and map square if present. For routes, include distance, time, steps and any ambiguity notes.
-THE DRIVE: maps/ has offline maps and the services directory; routing/ provides offline walking, cycling and driving directions; library/ holds offline books; ai/ holds local models; vault/ holds encrypted personal files; runtime/ holds portable programs. Contents depend on setup choices. Use the app menu for these features, Phone for Android instructions, Drive for diagnostics and updates, and /setup to manage choices. Updating requires internet and stops services. Do not claim a particular book, map or program is installed unless verified.`;
+THE DRIVE: maps/ has offline maps and the services directory; routing/ provides offline walking, cycling and driving directions; library/ holds offline books; ai/ holds local models; vault/ holds encrypted personal files; runtime/ holds portable programs. Contents depend on setup choices. Use the app menu for these features, Tips for quick emergency guides, checklists and phone advice, Drive for diagnostics and updates, and /setup to manage choices. Updating requires internet and stops services. Do not claim a particular book, map or program is installed unless verified.`;
 }
 // ======================================================================= model call
 async function callModel(messages, onText, signal) {
@@ -291,6 +319,7 @@ async function send(textIn) {
   hideWelcome();
   addBubble("user", text);
   S.history.push({ role: "user", content: text });
+  S.guides = await guidesFor(text);
   const view = addBubble("assistant", "");
   setBusy(true);
   const ctl = new AbortController(); S.abort = ctl;

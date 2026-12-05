@@ -211,3 +211,7 @@ that every change must follow into the short list in `CLAUDE.md`.
 
 ## Header menu
 - **Language, Restart and Stop share one ⚙ menu** (top right) instead of a select plus a button. **Stop** posts `/api/stop`, the app exits with code 0, and the start scripts end because they only loop on 75. The page then says it's safe to close the tab and eject, since there's nothing left to reconnect to.
+
+## Assistant: checked guides go into the prompt
+- **The 9B model gets bleach doses wrong from memory.** Asked how to make water safe, it said "8 drops of bleach per liter" every time; 8 drops is the US dose *per gallon*, about 4x too much per liter. That answer was even in the README screenshot. Telling it to search the library first didn't help.
+- **Fix: when a question matches one of the drive's checked guides** (`GUIDE_MATCH` in `pages/assistant.js`, keyword patterns in EN/PT/ES), the guide's text from `app/data/guides.json` goes into the system prompt with "copy every amount exactly". Now it answers "2 drops per liter, 4 if cloudy". At most 2 guides per question, so the prompt stays small. Add a pattern when adding a guide.
