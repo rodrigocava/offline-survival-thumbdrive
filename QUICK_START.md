@@ -30,7 +30,7 @@ irm https://raw.githubusercontent.com/rodrigocava/offline-survival-thumbdrive/ma
 ```
 
 With no kit around, the page opens at http://localhost:8765/setup: pick the city, the contents and
-the drive, and press Start. Everything goes into `<drive>/SurvivalDrive/`. To develop the page
+the drive, and press Start. Everything goes into `<drive>/SurvivalDrive/`: the start scripts and guides at its top, all the rest in `SurvivalDrive/kit/` (`<kit>` below). To develop the page
 without network, use `python3 tools/mock_setup_server.py`, then open http://127.0.0.1:8766/setup.
 `SURVIVAL_DEV=1` lets you target a folder on the system disk (for tests).
 

@@ -221,7 +221,7 @@ def test_start_map_command_cache_copy_manifest_and_unchanged_skip(startable, tmp
     assert cmd[:3] == [str(tool), "extract", "https://build.protomaps.com/20261129.pmtiles"]
     assert cmd[4:] == ["--bbox=-47.2,-24.1,-46.2,-23.0", "--maxzoom=15"]
     assert Path(cmd[3]).is_relative_to(tmp_path / "cache" / "build")
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     assert (kit / "maps" / "map.pmtiles").read_bytes() == b"fake pmtiles"
     assert not (kit / "maps" / "map.pmtiles.new").exists()
     manifest = json.loads((kit / ".setup" / "manifest.json").read_text())
@@ -249,7 +249,7 @@ def test_failed_map_does_not_stop_routes_or_services(startable, tmp_path, monkey
         s.items["map-view"]["downloads"] = [sources.map_assets()]
     elif failure == "assets":
         s.items["map-view"]["downloads"][0]["sha256"] = "0" * 64
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     (kit / "maps").mkdir(parents=True)
     (kit / "maps" / "map.pmtiles").write_bytes(b"old map")
     s.start(str(tmp_path), ["map-view", "routing", "services"])
@@ -270,7 +270,7 @@ def test_update_uses_saved_bbox_and_newest_build(startable, tmp_path, monkeypatc
     s.last_plan["region"]["bbox"] = bbox
     s.start(str(tmp_path), ["map-view"])
     finish(s)
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     monkeypatch.setattr(sources.net, "get_json", lambda url: [BUILD, {"key": "20261130.pmtiles"}])
     s.update(kit)
     assert finish(s)["map-view"]["state"] == "done"
@@ -283,7 +283,7 @@ def test_update_uses_saved_bbox_and_newest_build(startable, tmp_path, monkeypatc
 
 def test_check_counts_map_components_independently(startable, tmp_path):
     s = startable
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     (kit / ".setup").mkdir(parents=True)
     (kit / "maps" / "map-assets").mkdir(parents=True)
     (kit / "maps" / "map.pmtiles").write_bytes(b"map")

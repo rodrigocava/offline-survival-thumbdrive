@@ -37,6 +37,7 @@ moves, update ROADMAP.md.
 | `tests/` | pytest; `conftest.py` puts `app/` on `sys.path` |
 
 ## Rules – keep these
+- **Drive layout:** `SurvivalDrive/` = three `Start (…)` scripts + README/QUICK_START/AGENTS; everything else in `SurvivalDrive/kit/` (`Layout.root`, `setup.kit_for(mount)`, `DATA_NAME`). Old drives are moved in by the start scripts / `setup.migrate_layout`; only names in `OLD_TOP` move.
 - **Drive is exFAT:** no symlinks (`cp -RL`), no files > 4 GB on FAT32, mount point varies, so use **relative paths** on the drive.
 - **Runtime code is stdlib-only Python ≥ 3.12**, plus what's bundled in the drive's Python (pyvalhalla, reportlab, cryptography). No frameworks.
 - **Call the valhalla binaries in `site-packages/valhalla/bin/` directly.** The pip entry points are broken.

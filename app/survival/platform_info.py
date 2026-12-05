@@ -54,7 +54,8 @@ def exe(name: str) -> str:
 
 @dataclass
 class Layout:
-    """Where things live on the drive. `root` is the kit folder (e.g. /Volumes/X/SurvivalDrive).
+    """Where things live on the drive. `root` is the kit folder (e.g. /Volumes/X/SurvivalDrive/kit;
+    drives set up before Dec 2026: /Volumes/X/SurvivalDrive).
 
     Matches the legacy SaoPauloOffline layout too, so the new app runs on existing drives.
     """

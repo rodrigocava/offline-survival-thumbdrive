@@ -26,7 +26,51 @@ from . import catalog, config as cfgmod, drives, erase, geo, routing, sources
 from .downloads import Engine, Task
 from .platform_info import WINDOWS, Layout, plat
 
-KIT_NAME = "SurvivalDrive"
+KIT_NAME = "SurvivalDrive"   # the folder on the drive: only the start scripts and guides at its top…
+DATA_NAME = "kit"            # …and everything else in this one folder inside it
+TOP_DOCS = ("README.md", "QUICK_START.md", "AGENTS.md")
+# What drives set up before 2026-12-05 kept at the top of SurvivalDrive/ (config.json last: while it's
+# still at the top, an interrupted move just continues next time).
+OLD_TOP = ("app", "ai", "apps", "library", "linux", "logs", "maps", "pipeline", "routing", "runtime", "vault",
+           ".setup", ".app-source", "config.json")
+
+
+def top_dir(kit: Path) -> Path:
+    """SurvivalDrive/ for a kit at SurvivalDrive/kit (an old-layout kit is its own top)."""
+    return kit.parent if kit.name == DATA_NAME else kit
+
+
+def migrate_layout(top: Path) -> bool:
+    """Move an old-layout kit (everything at the top of SurvivalDrive/) into SurvivalDrive/kit/. Same drive,
+    so these are renames: instant, nothing copied. Only our own folders move."""
+    if not (top / "config.json").is_file() or (top / DATA_NAME / "config.json").exists():
+        return False
+    data = top / DATA_NAME
+    data.mkdir(exist_ok=True)
+    for name in OLD_TOP:
+        for n in (name, "._" + name):            # macOS keeps ._ metadata files next to things on exFAT
+            if (top / n).exists() and not (data / n).exists():
+                os.replace(top / n, data / n)
+    return True
+
+
+def _runs_from(top: Path) -> bool:
+    try:
+        Path(__file__).resolve().relative_to(top.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def kit_for(mount: str | Path, migrate: bool = False) -> Path:
+    """The kit folder on a drive: SurvivalDrive/kit. An old-layout kit is moved into it (migrate=True), unless
+    this very app runs from it – then its start script moves it on the next start."""
+    top = Path(mount) / KIT_NAME
+    if (top / "config.json").is_file() and not (top / DATA_NAME / "config.json").is_file():
+        if not migrate or _runs_from(top):
+            return top
+        migrate_layout(top)
+    return top / DATA_NAME
 APP_DIR = Path(__file__).resolve().parent.parent          # …/app
 REPO_DIR = APP_DIR.parent                                  # …/ (has pipeline/, docs)
 GB = 1_000_000_000
@@ -255,7 +299,7 @@ class Setup:
 
     def check(self, mount: str, ids: list[str]) -> dict:
         mount_p = Path(mount)
-        kit = mount_p / KIT_NAME
+        kit = kit_for(mount_p)
         if not self.items:   # the app restarted since the page planned: it must plan again
             return {"ok": False, "need": 0, "free": 0, "kit": str(kit), "replan": True, "existing": False,
                     "issues": ["The list of downloads expired – refreshing it."]}
@@ -317,7 +361,7 @@ class Setup:
             chk = self.check(mount, ids)
             if not chk["ok"]:
                 raise RuntimeError("; ".join(chk["issues"]) or "The drive can't be used")
-            kit = Path(mount) / KIT_NAME
+            kit = kit_for(mount, migrate=True)
             sel = self._selection(ids)
             L = Layout(kit)
             p = self.last_plan
@@ -376,7 +420,7 @@ class Setup:
         if not conf.get("place"):
             raise RuntimeError("This drive has no config.json – run the setup wizard")
         self.plan(conf["place"], conf.get("lang"), bbox=conf.get("bbox"))
-        self.start(str(kit.parent), conf.get("selected", []), conf["place"], conf.get("lang"))
+        self.start(str(top_dir(kit).parent), conf.get("selected", []), conf["place"], conf.get("lang"))
 
     def cancel(self) -> None:
         if self.engine:
@@ -473,12 +517,12 @@ class Setup:
                 _replace_dir(src / "app", kit / "app")
                 if (src / "pipeline").is_dir():
                     _replace_dir(src / "pipeline", kit / "pipeline")
-                for name in ("QUICK_START.md", "README.md"):
+                for name in TOP_DOCS:
                     if (src / name).is_file():
-                        shutil.copy2(src / name, kit / name)
+                        shutil.copy2(src / name, top_dir(kit) / name)
                 (kit / "app" / "VERSION").write_text((version or "dev") + "\n", encoding="utf-8")
                 self.app_updated = from_kit
-            write_launchers(kit)
+            write_launchers(top_dir(kit))
         return Task(id="app", title="Install the app on the drive", kind="step", run=run,
                     after=["app-source"] if from_kit else [])
 
@@ -576,12 +620,22 @@ def install_packages(kit: Path, plat: str, log) -> None:
     shutil.rmtree(work, ignore_errors=True)
 
 
-def write_launchers(kit: Path) -> None:
-    """Start scripts at the kit root. They prefer the bundled Python (runtime/<plat>/) and fall back to
-    a system python3 ≥ 3.12 – the bundled runtime is a later roadmap step."""
+def write_launchers(top: Path) -> None:
+    """Start scripts at the top of SurvivalDrive/. They move an old-layout kit into kit/, run from kit/,
+    prefer the bundled Python (kit/runtime/<plat>/) and fall back to a system python3 ≥ 3.12."""
+    kit = top
     mac = """#!/bin/sh
 # Double-click to start the Survival Drive (first time: right-click → Open).
 cd "$(dirname "$0")" || exit 1
+# Drives set up before Dec 2026 kept everything here: move it into kit/ (same drive, so it's instant).
+if [ -f config.json ] && [ ! -f kit/config.json ]; then
+  mkdir -p kit
+  for n in app ai apps library linux logs maps pipeline routing runtime vault .setup .app-source config.json; do
+    if [ -e "$n" ] && [ ! -e "kit/$n" ]; then mv "$n" "kit/$n"; fi
+    if [ -e "._$n" ] && [ ! -e "kit/._$n" ]; then mv "._$n" "kit/._$n"; fi
+  done
+fi
+if [ -f kit/app/app.py ]; then cd kit || exit 1; fi
 PY="runtime/macos-arm64/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
 # The app's Restart button exits with code 75: start it again (without opening another browser tab).
@@ -596,6 +650,15 @@ done
     sh = """#!/bin/sh
 # Start the Survival Drive. Linux: right-click → Run as a Program, or in a terminal:  sh "Start (Linux).sh"
 cd "$(dirname "$0")" || exit 1
+# Drives set up before Dec 2026 kept everything here: move it into kit/ (same drive, so it's instant).
+if [ -f config.json ] && [ ! -f kit/config.json ]; then
+  mkdir -p kit
+  for n in app ai apps library linux logs maps pipeline routing runtime vault .setup .app-source config.json; do
+    if [ -e "$n" ] && [ ! -e "kit/$n" ]; then mv "$n" "kit/$n"; fi
+    if [ -e "._$n" ] && [ ! -e "kit/._$n" ]; then mv "._$n" "kit/._$n"; fi
+  done
+fi
+if [ -f kit/app/app.py ]; then cd kit || exit 1; fi
 case "$(uname -m)" in aarch64|arm64) P=linux-arm64 ;; *) P=linux-x64 ;; esac
 PY="runtime/$P/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
@@ -609,10 +672,14 @@ while :; do
 done
 """
     bat = "@echo off\r\nrem Double-click to start the Survival Drive.\r\ncd /d \"%~dp0\"\r\n" \
+          "rem Drives set up before Dec 2026 kept everything here: move it into kit\\ (same drive, instant).\r\n" \
+          "if exist config.json if not exist kit\\config.json (\r\n  if not exist kit mkdir kit\r\n" \
+          "  for %%n in (app ai apps library linux logs maps pipeline routing runtime vault .setup .app-source config.json) do if exist \"%%n\" if not exist \"kit\\%%n\" move \"%%n\" \"kit\\%%n\" >nul\r\n" \
+          ")\r\nif exist kit\\app\\app.py cd kit\r\n" \
           "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n" \
           "rem The app's Restart button exits with code 75: start it again.\r\nset SURVIVAL_LOOP=1\r\nset EXTRA=\r\n" \
           ":run\r\n\"%PY%\" app\\app.py %* %EXTRA%\r\nif errorlevel 75 if not errorlevel 76 (set EXTRA=--no-browser& goto run)\r\npause\r\n"
-    old = kit / "start.sh"   # the Linux launcher's name before 2026-12: remove it if it's ours
+    old = top / "start.sh"   # the Linux launcher's name before 2026-12: remove it if it's ours
     try:
         if old.is_file() and "Start the Survival Drive" in old.read_text(encoding="utf-8", errors="replace"):
             old.unlink()

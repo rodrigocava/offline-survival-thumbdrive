@@ -1,3 +1,10 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
 from survival import setup as setupmod
 from survival.setup import Setup, write_launchers
 
@@ -92,7 +99,7 @@ def _fake_source(kit, marker, sha):
 
 
 def test_update_from_kit_installs_downloaded_app_and_flags_restart(tmp_path, monkeypatch):
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     (kit / "app").mkdir(parents=True)
     (kit / "app" / "app.py").write_text("old")
     (kit / "app" / "VERSION").write_text("aaa\n")
@@ -104,11 +111,11 @@ def test_update_from_kit_installs_downloaded_app_and_flags_restart(tmp_path, mon
     task.run(lambda msg: None)
     assert (kit / "app" / "app.py").read_text() == "new"
     assert (kit / "app" / "VERSION").read_text().strip() == "bbb"
-    assert (kit / "README.md").read_text() == "readme" and s.app_updated
+    assert (kit.parent / "README.md").read_text() == "readme" and s.app_updated
 
 
 def test_update_from_kit_skips_same_version(tmp_path, monkeypatch):
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     (kit / "app").mkdir(parents=True)
     (kit / "app" / "app.py").write_text("current")
     (kit / "app" / "VERSION").write_text("bbb\n")
@@ -120,7 +127,7 @@ def test_update_from_kit_skips_same_version(tmp_path, monkeypatch):
 
 
 def test_running_runtime_detects_bundled_python(tmp_path, monkeypatch):
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     exe = kit / "runtime" / "windows-x64" / "python.exe"
     exe.parent.mkdir(parents=True)
     exe.write_text("")
@@ -151,7 +158,7 @@ def test_check_requires_a_bootable_drive_when_linux_is_chosen(tmp_path, monkeypa
 
 def test_check_counts_files_already_on_the_drive_by_manifest_not_exact_size(tmp_path, monkeypatch):
     import json as _json
-    kit = tmp_path / "SurvivalDrive"
+    kit = tmp_path / "SurvivalDrive" / "kit"
     (kit / ".setup").mkdir(parents=True)
     (kit / "library" / "zims").mkdir(parents=True)
     (kit / "library" / "zims" / "wp.zim").write_bytes(b"x" * 100)
@@ -174,3 +181,39 @@ def test_old_linux_launcher_removed_only_if_ours(tmp_path):
     (tmp_path / "start.sh").write_text("#!/bin/sh\necho my own script\n")
     write_launchers(tmp_path)
     assert (tmp_path / "start.sh").read_text() == "#!/bin/sh\necho my own script\n"
+
+
+def _old_layout(top):
+    for d in ("app", "maps", "vault", ".setup"):
+        (top / d).mkdir(parents=True)
+    (top / "app" / "app.py").write_text("import os, pathlib; pathlib.Path('ran.txt').write_text(os.getcwd())\n")
+    (top / "maps" / "map.pmtiles").write_text("tiles")
+    (top / "._maps").write_text("mac metadata")
+    (top / "config.json").write_text("{}")
+    (top / "README.md").write_text("guide")
+    (top / "my notes.txt").write_text("not ours")
+
+
+def test_migrate_layout_moves_only_our_folders(tmp_path):
+    top = tmp_path / "SurvivalDrive"
+    _old_layout(top)
+    assert setupmod.kit_for(tmp_path) == top                     # read-only: still the old layout
+    assert setupmod.kit_for(tmp_path, migrate=True) == top / "kit"
+    assert sorted(p.name for p in top.iterdir()) == ["README.md", "kit", "my notes.txt"]
+    assert (top / "kit" / "maps" / "map.pmtiles").read_text() == "tiles" and (top / "kit" / "._maps").exists()
+    assert (top / "kit" / "config.json").is_file()
+    assert setupmod.migrate_layout(top) is False                  # already done
+    assert setupmod.top_dir(top / "kit") == top and setupmod.top_dir(top) == top
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX shell")
+def test_start_script_moves_an_old_layout_into_kit(tmp_path):
+    top = tmp_path / "SurvivalDrive"
+    _old_layout(top)
+    write_launchers(top)
+    env = {**os.environ, "PATH": f"{Path(sys.executable).parent}:{os.environ['PATH']}"}
+    assert subprocess.run(["sh", str(top / "Start (Linux).sh")], env=env, timeout=30).returncode == 0
+    assert sorted(p.name for p in top.iterdir() if not p.name.startswith("Start")) == ["README.md", "kit", "my notes.txt"]
+    assert Path((top / "kit" / "ran.txt").read_text()).resolve() == (top / "kit").resolve()   # ran from kit/
+    bat = (top / "Start (Windows).bat").read_bytes().decode()
+    assert "if exist kit\\app\\app.py cd kit" in bat and 'move "%%n" "kit\\%%n"' in bat

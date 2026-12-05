@@ -22,7 +22,7 @@ Other read-only endpoints (all on `127.0.0.1:8765`):
 | `/api/status` | Services (AI model state, library, routes), platform, RAM, `config`, `app_version` |
 | `/api/setup/drives` | Mounted drives: free space, file system, removable or not |
 
-Files on the drive (`<drive>/SurvivalDrive/`):
+Files on the drive. `<drive>/SurvivalDrive/` holds only the three `Start (…)` scripts and the guides (README, QUICK_START, this file); everything else is in `<drive>/SurvivalDrive/kit/`, and the paths below are inside it. (Drives set up before Dec 2026 had it all at the top; the start scripts move it into `kit/` on the next start.)
 
 | File | What it is |
 |---|---|

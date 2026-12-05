@@ -51,11 +51,20 @@ users get**, and every drive's **Update** button installs it too: run the tests 
 
 ```
 <drive>/SurvivalDrive/
-  Start (Mac).command · Start (Windows).bat · Start (Linux).sh   → runtime/<plat>/python app/app.py
-  config.json
-  app/                     copy of this repo's app/ (survival package, ui, data)
-  runtime/<plat>/          CPython 3.13 (python-build-standalone) + pyvalhalla, osmium, reportlab
-  maps/ routing/ library/ ai/ apps/ vault/ logs/
+  Start (Mac).command · Start (Windows).bat · Start (Linux).sh   → cd kit; runtime/<plat>/python app/app.py
+  README.md · QUICK_START.md · AGENTS.md
+  kit/                     everything else, in one folder
+    config.json
+    app/                   copy of this repo's app/ (survival package, ui, data)
+    runtime/<plat>/        CPython 3.13 (python-build-standalone) + pyvalhalla, osmium, reportlab
+    maps/ routing/ library/ ai/ apps/ vault/ logs/ linux/ .setup/
+```
+
+Drives set up before Dec 2026 had `kit/`'s contents at the top of `SurvivalDrive/`. The start scripts
+(and setup, when run from a computer) move them into `kit/`: renames on the same drive, so instant.
+Only the app's own folders move; anything else a person put there stays.
+
+```
 ```
 
 Release steps:

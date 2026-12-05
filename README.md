@@ -42,7 +42,8 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
 
 ## Use it, with no internet
 
-1. Plug in the drive and open its `SurvivalDrive` folder.
+1. Plug in the drive and open its `SurvivalDrive` folder. It holds just the start scripts, these guides and
+   a `kit` folder with everything else.
 2. Double-click the launcher for your system:
    - Mac: `Start (Mac).command`. The first time, right-click it and choose Open.
    - Windows: `Start (Windows).bat`.
