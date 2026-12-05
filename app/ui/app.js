@@ -138,7 +138,50 @@ function shellText() {
   document.getElementById('more-button').onclick=()=>document.getElementById('more-dialog').showModal();
   document.getElementById('more-title').textContent=more;
   document.getElementById('close-more').setAttribute('aria-label',t({en:'Close',pt:'Fechar',es:'Cerrar'}));
+  const R=restartWords();
+  document.getElementById('restart-label').textContent=R.button;
+  document.getElementById('restart-app').title=R.title;
+  document.getElementById('restart-title').textContent=R.title;
+  document.getElementById('restart-text').textContent=R.text;
+  document.getElementById('restart-go').textContent=R.go;
+  document.getElementById('restart-cancel').textContent=t({en:'Cancel',pt:'Cancelar',es:'Cancelar'});
   paintStatus(statusValue);
+}
+// ---- Restart the whole app (header button) and retry one program (startup bar) ----
+function restartWords() {
+  return t({
+    en:{button:'Restart',title:'Restart the app',text:'Stops the AI, the library and the routes, then starts everything again from the drive. It takes about as long as when you first opened it. This page reconnects by itself.',go:'Restart now',wait:'Restarting… this page reconnects by itself.',back:'Back – reloading…',lost:"The app didn't come back. Start it again with the launcher on the drive (Start (Mac) / Start (Windows)).",retry:'Try again',retrying:'Starting again…',failed:'Could not restart'},
+    pt:{button:'Reiniciar',title:'Reiniciar o app',text:'Para a IA, a biblioteca e as rotas e inicia tudo de novo a partir do pendrive. Leva mais ou menos o mesmo tempo que ao abrir pela primeira vez. Esta página se reconecta sozinha.',go:'Reiniciar agora',wait:'Reiniciando… esta página se reconecta sozinha.',back:'Voltou – recarregando…',lost:'O app não voltou. Inicie de novo pelo atalho no pendrive (Start (Mac) / Start (Windows)).',retry:'Tentar de novo',retrying:'Iniciando de novo…',failed:'Não foi possível reiniciar'},
+    es:{button:'Reiniciar',title:'Reiniciar la app',text:'Detiene la IA, la biblioteca y las rutas y vuelve a iniciar todo desde la unidad. Tarda más o menos lo mismo que la primera vez. Esta página se reconecta sola.',go:'Reiniciar ahora',wait:'Reiniciando… esta página se reconecta sola.',back:'Volvió – recargando…',lost:'La app no volvió. Iníciela de nuevo con el lanzador de la unidad (Start (Mac) / Start (Windows)).',retry:'Reintentar',retrying:'Iniciando de nuevo…',failed:'No se pudo reiniciar'},
+  });
+}
+async function restartApp() {
+  const R=restartWords(), overlay=document.getElementById('restart-overlay'), msg=document.getElementById('restart-status');
+  try { await api('/api/restart',{}); }
+  catch(e) { toast(`${R.failed}: ${e.message}`); return; }
+  msg.textContent=R.wait; overlay.hidden=false;
+  const start=Date.now(); let wentDown=false;
+  const ping=async()=>{ try{const r=await fetch('/api/status',{cache:'no-store'});return r.ok;}catch{return false;} };
+  while(Date.now()-start<120000) {
+    await new Promise(r=>setTimeout(r,1000));
+    const up=await ping();
+    if(!up)wentDown=true;
+    if(up&&(wentDown||Date.now()-start>8000)){msg.textContent=R.back;location.reload();return;}
+  }
+  msg.textContent=R.lost;
+}
+document.getElementById('restart-app').addEventListener('click',()=>document.getElementById('restart-dialog').showModal());
+document.getElementById('restart-dialog').addEventListener('close',e=>{if(e.target.returnValue==='go')restartApp();});
+document.getElementById('startup').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-retry]'); if(!b)return;
+  const R=restartWords(); b.disabled=true; b.textContent=R.retrying;
+  try { await api('/api/service/restart',{name:b.dataset.retry}); paintStatus(await status(true)); }
+  catch(err) { toast(`${R.failed}: ${err.message}`); b.disabled=false; b.textContent=R.retry; }
+});
+// A status value, or "starting" while its program is still booting (library/routes report only up/down).
+export function serviceOf(s, key) {
+  const boot=s?.startup?.[key==='model'?'ai':key]?.state, value=s?.[key];
+  return boot==='starting'&&serviceState(value)!=='up'?{state:'starting'}:value;
 }
 export function serviceState(value) {
   if(value===true) return 'up'; if(value===false || value==null) return 'down';
@@ -153,7 +196,7 @@ export function stateLabel(value) {
 const navNeeds={assistant:['model',true],library:['library',true],map:['routes',false]};
 function paintNav(s) {
   for(const [page,[key,block]] of Object.entries(navNeeds)) for(const a of document.querySelectorAll(`[data-page="${page}"]`)) {
-    const loading=!!s&&serviceState(s[key])==='loading';
+    const loading=!!s&&serviceState(serviceOf(s,key))==='loading';
     a.classList.toggle('nav-wait',loading);
     if(loading&&block){a.setAttribute('aria-disabled','true');a.title=t({en:'Starting… one moment',pt:'Iniciando… um momento',es:'Iniciando… un momento'});}
     else {a.removeAttribute('aria-disabled');a.removeAttribute('title');}
@@ -166,7 +209,7 @@ document.addEventListener('click',e=>{
 function paintStatus(s) {
   paintStartup(s); paintNav(s);
   document.getElementById('kit-place').textContent=placeName(s?.config);
-  document.getElementById('status-pills').innerHTML=[['AI',s?.model],['library',s?.library],['routes',s?.routes]].map(([id,value])=>`<span class="pill ${serviceState(value)}"><i aria-hidden="true"></i>${id==='AI'?t({en:'AI',pt:'IA',es:'IA'}):t(id==='library'?titles.library:{en:'Routes',pt:'Rotas',es:'Rutas'})}: ${stateLabel(value)}</span>`).join('');
+  document.getElementById('status-pills').innerHTML=[['AI',serviceOf(s,'model')],['library',serviceOf(s,'library')],['routes',serviceOf(s,'routes')]].map(([id,value])=>`<span class="pill ${serviceState(value)}"><i aria-hidden="true"></i>${id==='AI'?t({en:'AI',pt:'IA',es:'IA'}):t(id==='library'?titles.library:{en:'Routes',pt:'Rotas',es:'Rutas'})}: ${stateLabel(value)}</span>`).join('');
 }
 // Startup panel: one bar per background program while it starts, from /api/status → startup
 // ({library|routes|ai: {state, elapsed, expected}}). Shown only if something was starting since the page opened.
@@ -191,7 +234,8 @@ function paintStartup(s) {
     else if(el2<exp){pct=Math.min(95,el2/exp*100);const left=exp-el2;note=t({en:`${mmss(el2)} · about ${mmss(left)} left`,pt:`${mmss(el2)} · faltam cerca de ${mmss(left)}`,es:`${mmss(el2)} · quedan unos ${mmss(left)}`});}
     else {pct=95;note=b.measured?t({en:`${mmss(el2)} · taking longer than last time…`,pt:`${mmss(el2)} · demorando mais que da última vez…`,es:`${mmss(el2)} · tarda más que la última vez…`})
                                   :t({en:`${mmss(el2)} · almost there…`,pt:`${mmss(el2)} · quase lá…`,es:`${mmss(el2)} · casi listo…`});}
-    return `<div class="boot-row ${b.state}"><span class="boot-name">${b.state==='ready'?'✓':b.state==='failed'?'✕':'⏳'} ${esc(t(names[k]))}</span><span class="boot-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="boot-note">${esc(note)}</span></div>`;
+    const retry=b.state==='failed'?` <button type="button" class="boot-retry" data-retry="${k}">${esc(restartWords().retry)}</button>`:'';
+    return `<div class="boot-row ${b.state}"><span class="boot-name">${b.state==='ready'?'✓':b.state==='failed'?'✕':'⏳'} ${esc(t(names[k]))}</span><span class="boot-bar"><i style="width:${pct.toFixed(1)}%"></i></span><span class="boot-note">${esc(note)}${retry}</span></div>`;
   }).join('');
   const head=busy?t({en:`Starting up from the drive… ${ready} of ${order.length} ready`,pt:`Iniciando a partir do pendrive… ${ready} de ${order.length} prontos`,es:`Iniciando desde la unidad… ${ready} de ${order.length} listos`})
                  :failed?t({en:'Something didn\'t start',pt:'Algo não iniciou',es:'Algo no se inició'}):t({en:'Everything is ready',pt:'Tudo pronto',es:'Todo listo'});

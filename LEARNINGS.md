@@ -188,3 +188,9 @@ that every change must follow into the short list in `CLAUDE.md`.
 ## Menu while starting
 - Assistant and Library are disabled in the menu (spinner, `aria-disabled`, a toast on click) while their program loads; Directions only gets the spinner because the map works without routing. The Directions page id is `map`.
 - Stacked `<section class="card">` had no gap: `section{margin}` is overridden by `.card{margin:0}`. `.card+.card` (and grid neighbours) now get 14 px; cards inside a `.grid` keep 0.
+
+## Restart button
+- **Restart is "exit 75 and let the start script loop".** `os.execv` works on macOS/Linux (same PID, the Terminal window stays, the port rebinds at once because the listening socket isn't inherited), but on Windows exec is emulated as spawn + exit, so the `.bat` would see the app end. All three launchers now loop on 75 (`if errorlevel 75 if not errorlevel 76` in batch) and add `--no-browser` after the first run, since the open page reconnects itself. Run without a launcher (`python app/app.py`), the app re-execs (or spawns on Windows).
+- **Any website can POST to localhost.** Before the restart endpoint, nothing stopped another tab from POSTing to `127.0.0.1:8765`. `server.route` now refuses non-GET requests whose `Sec-Fetch-Site` isn't `same-origin`/`none` or whose `Origin` isn't this host. Requests without those headers (curl, tests) still pass: local programs can reach the port anyway.
+- **"Library: Unavailable" while it was starting.** `/api/status` reports library/routes as plain up/down, so the menu and pills couldn't tell starting from broken. `serviceOf(status, key)` in `app.js` treats a program the startup bar marks as starting as "loading"; the Library page waits for it instead of showing a 503.
+- **The browser pane caches `index.html` and modules hard.** After editing them, `fetch(url, {cache:'reload'})` each file, then reload, or old code runs.

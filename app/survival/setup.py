@@ -584,7 +584,14 @@ def write_launchers(kit: Path) -> None:
 cd "$(dirname "$0")" || exit 1
 PY="runtime/macos-arm64/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
-exec "$PY" app/app.py "$@"
+# The app's Restart button exits with code 75: start it again (without opening another browser tab).
+export SURVIVAL_LOOP=1
+while :; do
+  "$PY" app/app.py "$@"
+  code=$?
+  [ "$code" -eq 75 ] || exit "$code"
+  case " $* " in *" --no-browser "*) ;; *) set -- "$@" --no-browser ;; esac
+done
 """
     sh = """#!/bin/sh
 # Start the Survival Drive:  sh start.sh
@@ -592,10 +599,19 @@ cd "$(dirname "$0")" || exit 1
 case "$(uname -m)" in aarch64|arm64) P=linux-arm64 ;; *) P=linux-x64 ;; esac
 PY="runtime/$P/bin/python3"
 [ -x "$PY" ] || PY="$(command -v python3)"
-exec "$PY" app/app.py "$@"
+# The app's Restart button exits with code 75: start it again (without opening another browser tab).
+export SURVIVAL_LOOP=1
+while :; do
+  "$PY" app/app.py "$@"
+  code=$?
+  [ "$code" -eq 75 ] || exit "$code"
+  case " $* " in *" --no-browser "*) ;; *) set -- "$@" --no-browser ;; esac
+done
 """
     bat = "@echo off\r\nrem Double-click to start the Survival Drive.\r\ncd /d \"%~dp0\"\r\n" \
-          "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n\"%PY%\" app\\app.py %*\r\npause\r\n"
+          "set PY=runtime\\windows-x64\\python.exe\r\nif not exist \"%PY%\" set PY=python\r\n" \
+          "rem The app's Restart button exits with code 75: start it again.\r\nset SURVIVAL_LOOP=1\r\nset EXTRA=\r\n" \
+          ":run\r\n\"%PY%\" app\\app.py %* %EXTRA%\r\nif errorlevel 75 if not errorlevel 76 (set EXTRA=--no-browser& goto run)\r\npause\r\n"
     for name, text in (("Start (Mac).command", mac), ("start.sh", sh)):
         p = kit / name
         p.write_text(text, encoding="utf-8", newline="\n")   # Windows default is cp1252 (no "→")

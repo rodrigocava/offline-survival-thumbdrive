@@ -1,4 +1,4 @@
-import {kiwixPath,language3} from '../app.js';
+import {kiwixPath,language3,serviceState,serviceOf} from '../app.js';
 import {bookId,splitPath,parseDatabase,sanitizeArticle,outline,browseMenu} from './library-reader.js';
 const segment = value => { try { return encodeURIComponent(decodeURIComponent(value)); } catch { return encodeURIComponent(value); } };
 const plain = html => new DOMParser().parseFromString(String(html || ''),'text/html').body.textContent.trim();
@@ -175,14 +175,21 @@ export default {
   $('#all-books').onclick=()=>{try{history.pushState(null,'','#/library');}catch{}show('', '');};
   $('#clear-search').onclick=()=>{$('#library-query').value='';$('#search-section').hidden=true;$('#title-section').hidden=true;searchCtl?.abort();suggestCtl?.abort();};
   $('#clear-book-search').onclick=()=>{$('#book-query').value='';$('#book-search').hidden=true;};
-  const setup=Promise.allSettled([catalog(localFetch),ctx.status()]).then(results=>{
+  // While kiwix is still starting the catalog fails: say so and try again until it answers.
+  const loadBooks=()=>Promise.allSettled([catalog(localFetch),ctx.status(true)]).then(results=>{
    if(disposed)return;
    if(results[1].status==='fulfilled')kitLang=language3(results[1].value.config?.lang);
-   if(results[0].status==='rejected'){$('#books').textContent=results[0].reason.message;return;}
+   if(results[0].status==='rejected'){
+    if(results[1].status==='fulfilled'&&serviceState(serviceOf(results[1].value,'library'))==='loading'){
+     $('#books').textContent=tr('The library is still starting from the drive. The books appear here by themselves in a moment…','A biblioteca ainda está iniciando a partir do pendrive. Os livros aparecem aqui sozinhos em instantes…','La biblioteca todavía se está iniciando desde la unidad. Los libros aparecerán aquí solos en un momento…');
+     return new Promise(r=>setTimeout(r,3000)).then(()=>disposed?null:loadBooks());
+    }
+    $('#books').textContent=results[0].reason.message;return;}
    books=results[0].value.map(b=>({...b,id:bookId(b.href),zimgit:/^zimgit-/.test(b.name)}));$('#books').replaceChildren();
    for(const book of books){const a=item($('#books'),{href:'#/library?'+new URLSearchParams({book:book.id}),title:book.title,sub:[book.lang,plain(book.summary)].filter(Boolean).join(' · '),onclick:()=>go(book.id,'')});a.dataset.book=book.id;}
    if(!books.length)$('#books').textContent=tr('No books installed. Open Drive to update your kit.','Nenhum livro instalado. Abra Pendrive para atualizar o kit.','No hay libros instalados. Abre USB para actualizar el kit.');
   });
+  const setup=loadBooks();
   async function suggest(q){
    suggestCtl?.abort();const ctl=new AbortController();suggestCtl=ctl;
    await setup;if(disposed||ctl.signal.aborted)return;

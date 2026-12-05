@@ -1,4 +1,4 @@
-import {esc,placeName,setHome,suggestions,serviceState,stateLabel} from '../app.js';
+import {esc,placeName,setHome,suggestions,serviceState,serviceOf,stateLabel} from '../app.js';
 let cleanup=()=>{};
 export default {
  id:'home',icon:'⌂',title:{en:'Home',pt:'Início',es:'Inicio'},destroy(){cleanup();},
@@ -17,7 +17,7 @@ export default {
   async function update(){
    try{const s=await ctx.status();if(disposed)return;$('#home-place').textContent=placeName(s.config);
     $('#home-status').innerHTML=[
-     [tr('AI assistant','Assistente IA','Asistente IA'),s.model], [tr('Library','Biblioteca','Biblioteca'),s.library],[tr('Routes','Rotas','Rutas'),s.routes],
+     [tr('AI assistant','Assistente IA','Asistente IA'),serviceOf(s,'model')], [tr('Library','Biblioteca','Biblioteca'),serviceOf(s,'library')],[tr('Routes','Rotas','Rutas'),serviceOf(s,'routes')],
      [tr('Services data','Dados de serviços','Datos de servicios'),s.data]
     ].map(([label,value])=>`<div class="card"><h3>${esc(label)}</h3><span class="pill ${serviceState(value)}">${esc(stateLabel(value))}</span></div>`).join('')+`<div class="card"><h3>${tr('App version','Versão do app','Versión de la app')}</h3>${esc(s.app_version || '—')}</div>`;
    }catch(e){if(!disposed)$('#home-status').textContent=e.message;}

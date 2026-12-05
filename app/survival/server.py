@@ -8,10 +8,14 @@
     /api/model   POST    {"size": "small"|"medium"}
     /api/route           ?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=pt-BR → simplified route
     /api/emergency       local emergency numbers for the configured country
+    /api/restart  POST   stop everything and start the app again (needs the launcher's loop or re-exec)
+    /api/service/restart POST {"name": "library"|"routes"|"ai"} → restart one background program
     /data/services.json  maps/services.json
     /data/map.pmtiles    maps/map.pmtiles (vector tiles, Range requests)
     /data/map-assets/*   maps/map-assets/ (map fonts and icons)
 Private files (vault, 2fa.kdbx, documents) are never served from here.
+Any request that changes something (not GET/HEAD/OPTIONS) must come from this app's own page: other
+websites open in the same browser can send POSTs to localhost, so Origin / Sec-Fetch-Site are checked.
 """
 from __future__ import annotations
 
@@ -64,9 +68,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self): self.route()
     def do_OPTIONS(self): self.route()
 
+    def cross_site(self) -> bool:
+        """True if a browser sent this from another site (or a sandboxed/opaque page)."""
+        site = self.headers.get("Sec-Fetch-Site")
+        if site and site not in ("same-origin", "none"):
+            return True
+        origin = self.headers.get("Origin")
+        return origin is not None and origin != f"http://{self.headers.get('Host', '')}"
+
     def route(self):
         u = urllib.parse.urlsplit(self.path)
         path = u.path
+        if self.command not in ("GET", "HEAD", "OPTIONS") and self.cross_site():
+            return self.json(403, {"error": "requests from other websites are not allowed"})
         try:
             for prefix, port in PROXIES.items():
                 if path == prefix or path.startswith(prefix + "/"):
@@ -80,6 +94,19 @@ class Handler(BaseHTTPRequestHandler):
                 size = "medium" if body.get("size") == "medium" else "small"
                 threading.Thread(target=self.svc.start_model, args=(size,), daemon=True).start()
                 return self.json(200, {"ok": True, "size": size})
+            if path == "/api/restart" and self.command == "POST":
+                restart = getattr(self.svc, "on_restart", None)
+                if not restart:
+                    return self.json(501, {"error": "restart is not available here"})
+                self.json(200, {"ok": True})
+                threading.Timer(0.3, restart).start()   # let the reply reach the page first
+                return
+            if path == "/api/service/restart" and self.command == "POST":
+                name = self.body_json().get("name")
+                if name not in ("library", "routes", "ai"):
+                    return self.json(400, {"error": "unknown service"})
+                threading.Thread(target=self.svc.restart_service, args=(name,), daemon=True).start()
+                return self.json(200, {"ok": True, "name": name})
             if path == "/api/route":
                 return self.api_route(urllib.parse.parse_qs(u.query))
             if path == "/api/emergency":

@@ -51,6 +51,7 @@ class Services:
         self.llm_error = ""
         self.current_size = ""
         self.boot: dict[str, dict] = {}   # library | routes | ai → {state, since, took, expected}
+        self.procs: dict[str, subprocess.Popen] = {}   # library | routes → the process we started
 
     # ------------------------------------------------------------------ startup progress
     # Each background program is timed from launch until it answers. The times are saved in
@@ -156,6 +157,26 @@ class Services:
             except subprocess.TimeoutExpired:
                 p.kill()
 
+    def restart_service(self, name: str) -> None:
+        """Stop one background program (ours) and start it again: "library", "routes" or "ai"."""
+        if name == "ai":
+            return self.start_model(self.current_size or self.default_size())
+        if name not in ("library", "routes"):
+            raise ValueError("unknown service")
+        p = self.procs.pop(name, None)
+        if p and p.poll() is None:
+            p.terminate()
+            try:
+                p.wait(5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+        port = KIWIX_PORT if name == "library" else ROUTE_PORT
+        for _ in range(20):
+            if not is_up(port):
+                break
+            time.sleep(0.25)
+        (self.start_library if name == "library" else self.start_routes)()
+
     # ------------------------------------------------------------------ library
     def start_library(self) -> None:
         if is_up(KIWIX_PORT):
@@ -165,7 +186,7 @@ class Services:
         if not b.exists() or not zims:
             return log("Library not installed - skipping")
         self._boot_start("library")
-        p = self.launch([str(b), "--address=127.0.0.1", f"--port={KIWIX_PORT}", *map(str, zims)], self.L.library, "library.log")
+        p = self.procs["library"] = self.launch([str(b), "--address=127.0.0.1", f"--port={KIWIX_PORT}", *map(str, zims)], self.L.library, "library.log")
         log(f"Library starting ({len(zims)} books)")
         self._watch_port("library", p, KIWIX_PORT)
 
@@ -177,7 +198,7 @@ class Services:
         if not cmd:
             return log("Route planner not installed - skipping")
         self._boot_start("routes")
-        p = self.launch(cmd, self.L.routing, "routes.log", env=valhalla_env())
+        p = self.procs["routes"] = self.launch(cmd, self.L.routing, "routes.log", env=valhalla_env())
         log("Route planner starting (valhalla)")
         self._watch_port("routes", p, ROUTE_PORT)
 

@@ -14,7 +14,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import signal
+import subprocess
 import sys
 import threading
 import webbrowser
@@ -55,6 +57,25 @@ def status(argv) -> int:
     return 0
 
 
+RESTART_CODE = 75   # the start scripts run the app again when it exits with this
+
+
+def relaunch(argv: list[str]) -> int:
+    """Start the app again after the restart button. The start scripts loop on RESTART_CODE; run any
+    other way, replace this process (macOS/Linux) or start a new one and exit (Windows)."""
+    if os.environ.get("SURVIVAL_LOOP") == "1":
+        return RESTART_CODE
+    args = [a for a in argv if a != "--no-browser"] + ["--no-browser"]   # the open page reconnects by itself
+    cmd = [sys.executable, str(Path(__file__).resolve()), *args]
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if os.name == "nt":
+        subprocess.Popen(cmd)
+        return 0
+    os.execv(sys.executable, cmd)
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["status"]:
@@ -88,6 +109,13 @@ def main(argv=None) -> int:
         log("Stopping…")
         threading.Thread(target=srv.shutdown, daemon=True).start()
     signal.signal(signal.SIGINT, shutdown)
+    restart = threading.Event()
+
+    def request_restart():
+        log("Restarting…")
+        restart.set()
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+    svc.on_restart = request_restart
     signal.signal(signal.SIGTERM, shutdown)
 
     if a.no_start:
@@ -101,7 +129,7 @@ def main(argv=None) -> int:
     finally:
         svc.stop_all()
         srv.server_close()
-    return 0
+    return relaunch(argv) if restart.is_set() else 0
 
 
 if __name__ == "__main__":
