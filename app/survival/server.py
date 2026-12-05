@@ -9,6 +9,7 @@
     /api/route           ?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=pt-BR → simplified route
     /api/emergency       local emergency numbers for the configured country
     /api/restart  POST   stop everything and start the app again (needs the launcher's loop or re-exec)
+    /api/stop     POST   stop the background programs and the app (the start scripts don't loop on this)
     /api/service/restart POST {"name": "library"|"routes"|"ai"} → restart one background program
     /data/services.json  maps/services.json
     /data/map.pmtiles    maps/map.pmtiles (vector tiles, Range requests)
@@ -100,6 +101,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json(501, {"error": "restart is not available here"})
                 self.json(200, {"ok": True})
                 threading.Timer(0.3, restart).start()   # let the reply reach the page first
+                return
+            if path == "/api/stop" and self.command == "POST":
+                stop = getattr(self.svc, "on_stop", None)
+                if not stop:
+                    return self.json(501, {"error": "stop is not available here"})
+                self.json(200, {"ok": True})
+                threading.Timer(0.3, stop).start()   # let the reply reach the page first
                 return
             if path == "/api/service/restart" and self.command == "POST":
                 name = self.body_json().get("name")

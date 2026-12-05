@@ -16,7 +16,7 @@ moves, update ROADMAP.md.
 | Path | Role |
 |---|---|
 | `app/app.py` | Entry point: `python app/app.py --root <kit>` → http://localhost:8765 |
-| `app/survival/server.py` | Stdlib `ThreadingHTTPServer`: static UI (Range support), proxies `/llm` `/kiwix` `/valhalla`, `/api/status` `/api/model` `/api/route` `/api/emergency` `/api/restart` `/api/service/restart`, `/data/services.json`. POSTs from other websites are refused (Origin / Sec-Fetch-Site). |
+| `app/survival/server.py` | Stdlib `ThreadingHTTPServer`: static UI (Range support), proxies `/llm` `/kiwix` `/valhalla`, `/api/status` `/api/model` `/api/route` `/api/emergency` `/api/restart` `/api/stop` `/api/service/restart`, `/data/services.json`. POSTs from other websites are refused (Origin / Sec-Fetch-Site). |
 | `app/survival/services.py` | Starts and stops kiwix-serve :8090, llama-server :8081 and valhalla_service :8002; model state |
 | `app/survival/routing.py` | Valhalla config (relative paths), tile build, `/route` → simple steps + shape |
 | `app/survival/platform_info.py` | Platform name, RAM, kit `Layout`, where the valhalla binaries are |
@@ -44,7 +44,7 @@ moves, update ROADMAP.md.
 - **Call the valhalla binaries in `site-packages/valhalla/bin/` directly.** The pip entry points are broken.
 - **Kiwix sends no CORS headers,** so always go through the app proxy. Multi-book search works within one language only.
 - **llama-server:** turn off Qwen thinking per request with `chat_template_kwargs: {"enable_thinking": false}`.
-- **Restart = exit code 75.** The start scripts (`setup.write_launchers`) loop on it with `SURVIVAL_LOOP=1`; without them `app.py` re-execs itself (Windows: new process). Keep the loop if you touch the launchers.
+- **Restart = exit code 75; Stop (⚙ menu, `/api/stop`) = exit 0.** The start scripts (`setup.write_launchers`) loop on it with `SURVIVAL_LOOP=1`; without them `app.py` re-execs itself (Windows: new process). Keep the loop if you touch the launchers.
 - **Bind everything to 127.0.0.1.** Private files (vault, `2fa.kdbx`, documents) are never served over HTTP.
 - **Keep every piece runnable without the app** (separate start scripts, PDFs).
 - **Shell:** `set -euo pipefail`, `|| true` on pipelines that may match nothing, `${VAR:?}` before `rm -rf`, `--bbox="$X"` for negative numbers.

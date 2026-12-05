@@ -69,6 +69,32 @@ def test_restart_without_launcher_hook_and_service_retry(server):
         Services.restart_service(svc, "other")
 
 
+def test_stop_endpoint(server):
+    svc, port = server
+    assert post(port, "/api/stop")[0] == 501
+    called = threading.Event()
+    svc.on_stop = called.set
+    assert post(port, "/api/stop", headers={"Origin": "https://evil.example"})[0] == 403
+    assert not called.wait(0.5)
+    assert post(port, "/api/stop") == (200, {"ok": True})
+    assert called.wait(2)
+
+
+def test_app_stops_with_exit_code_0(tmp_path):
+    """Stop from the page: the app exits 0, so the start scripts (which loop only on 75) end too."""
+    port = free_port()
+    p = subprocess.Popen([sys.executable, str(ROOT / "app" / "app.py"), "--root", str(tmp_path), "--port", str(port),
+                          "--no-start", "--no-browser"], env={**os.environ, "SURVIVAL_LOOP": "1"},
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    for _ in range(100):
+        try:
+            if post(port, "/api/stop") == (200, {"ok": True}):
+                break
+        except OSError:
+            threading.Event().wait(0.1)
+    assert p.wait(15) == 0
+
+
 def test_relaunch_returns_loop_code(monkeypatch):
     sys.path.insert(0, str(ROOT / "app"))
     import app as app_main

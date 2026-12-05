@@ -126,8 +126,15 @@ export function setLang(value) {
 }
 const go=hash=>{location.hash=hash;};
 function shellText() {
-  document.documentElement.lang=lang; document.getElementById('language').value=lang;
+  document.documentElement.lang=lang;
   document.getElementById('language-label').textContent=t({en:'Language',pt:'Idioma',es:'Idioma'});
+  for(const b of document.querySelectorAll('#app-menu [data-lang]'))b.setAttribute('aria-checked',String(b.dataset.lang===lang));
+  document.getElementById('menu-lang').textContent=document.querySelector(`#app-menu [data-lang="${lang}"]`).textContent;
+  document.getElementById('app-menu-btn').setAttribute('aria-label',t({en:'Menu: language, restart, stop',pt:'Menu: idioma, reiniciar, parar',es:'Menú: idioma, reiniciar, detener'}));
+  const S=stopWords();
+  document.getElementById('stop-label').textContent=S.button;
+  for(const [id,k] of [['stop-title','title'],['stop-text','text'],['stop-go','go']])document.getElementById(id).textContent=S[k];
+  document.getElementById('stop-cancel').textContent=t({en:'Cancel',pt:'Cancelar',es:'Cancelar'});
   document.querySelector('.skip-link').textContent=t({en:'Skip to content',pt:'Pular para o conteúdo',es:'Saltar al contenido'});
   const more=t({en:'More',pt:'Mais',es:'Más'}), navigation=t({en:'Main navigation',pt:'Navegação principal',es:'Navegación principal'});
   const item=id=>`<a href="#/${id}" data-page="${id}"><span class="nav-icon" aria-hidden="true">${icons[ids.indexOf(id)]}</span><span>${esc(t(titles[id]))}</span></a>`;
@@ -140,7 +147,6 @@ function shellText() {
   document.getElementById('close-more').setAttribute('aria-label',t({en:'Close',pt:'Fechar',es:'Cerrar'}));
   const R=restartWords();
   document.getElementById('restart-label').textContent=R.button;
-  document.getElementById('restart-app').title=R.title;
   document.getElementById('restart-title').textContent=R.title;
   document.getElementById('restart-text').textContent=R.text;
   document.getElementById('restart-go').textContent=R.go;
@@ -170,7 +176,41 @@ async function restartApp() {
   }
   msg.textContent=R.lost;
 }
-document.getElementById('restart-app').addEventListener('click',()=>document.getElementById('restart-dialog').showModal());
+// ---- Header menu (⚙): language, restart, stop ----
+const menuBtn=document.getElementById('app-menu-btn'), appMenu=document.getElementById('app-menu');
+function setMenu(open,focus) {
+  appMenu.hidden=!open; menuBtn.setAttribute('aria-expanded',String(open));
+  if(open&&focus)(appMenu.querySelector('[aria-checked=true]')||appMenu.querySelector('button')).focus();
+}
+menuBtn.addEventListener('click',()=>setMenu(appMenu.hidden,true));
+document.addEventListener('click',e=>{if(!appMenu.hidden&&!e.target.closest('.header-tools'))setMenu(false);});
+appMenu.addEventListener('keydown',e=>{
+  const items=[...appMenu.querySelectorAll('button')], i=items.indexOf(document.activeElement);
+  if(e.key==='Escape'){setMenu(false);menuBtn.focus();}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}
+  else if(e.key==='Tab')setMenu(false);
+});
+appMenu.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  setMenu(false); menuBtn.focus();
+  if(b.dataset.lang)setLang(b.dataset.lang);
+  else if(b.id==='restart-app')document.getElementById('restart-dialog').showModal();
+  else if(b.id==='stop-app')document.getElementById('stop-dialog').showModal();
+});
+function stopWords() {
+  return t({
+    en:{button:'Stop',title:'Stop the app',text:'Stops the AI, the library and the routes and closes the app. Then you can close this tab and eject the drive. To use it again, open the start script on the drive.',go:'Stop now',done:'Stopped. You can close this tab and eject the drive. To use it again, open the start script on the drive (Start (Mac) / Start (Windows) / Start (Linux)).',failed:'Could not stop'},
+    pt:{button:'Parar',title:'Parar o app',text:'Para a IA, a biblioteca e as rotas e fecha o app. Depois você pode fechar esta aba e ejetar o pendrive. Para usar de novo, abra o atalho de início no pendrive.',go:'Parar agora',done:'Parado. Você pode fechar esta aba e ejetar o pendrive. Para usar de novo, abra o atalho de início no pendrive (Start (Mac) / Start (Windows) / Start (Linux)).',failed:'Não foi possível parar'},
+    es:{button:'Detener',title:'Detener la app',text:'Detiene la IA, la biblioteca y las rutas y cierra la app. Después puede cerrar esta pestaña y expulsar la unidad. Para usarla de nuevo, abra el lanzador de la unidad.',go:'Detener ahora',done:'Detenida. Puede cerrar esta pestaña y expulsar la unidad. Para usarla de nuevo, abra el lanzador de la unidad (Start (Mac) / Start (Windows) / Start (Linux)).',failed:'No se pudo detener'},
+  });
+}
+async function stopApp() {
+  const S=stopWords(), overlay=document.getElementById('restart-overlay'), msg=document.getElementById('restart-status');
+  try { await api('/api/stop',{}); }
+  catch(e) { toast(`${S.failed}: ${e.message}`); return; }
+  overlay.classList.add('stopped'); msg.textContent=S.done; overlay.hidden=false;
+}
+document.getElementById('stop-dialog').addEventListener('close',e=>{if(e.target.returnValue==='go')stopApp();});
 document.getElementById('restart-dialog').addEventListener('close',e=>{if(e.target.returnValue==='go')restartApp();});
 document.getElementById('startup').addEventListener('click',async e=>{
   const b=e.target.closest('[data-retry]'); if(!b)return;
@@ -282,7 +322,7 @@ async function poll() {
 async function boot() {
   try {await status();} catch {}
   const saved=storage.get('lang');lang=langs.includes(saved)?saved:[shortLang(navigator.language),shortLang(statusValue?.config?.lang),'en'].find(v=>langs.includes(v));
-  shellText();document.getElementById('language').onchange=e=>setLang(e.target.value);
+  shellText();
   document.querySelector('.skip-link').onclick=e=>{e.preventDefault();document.getElementById('page').focus();};
   document.getElementById('close-more').onclick=()=>document.getElementById('more-dialog').close();
   window.addEventListener('hashchange',navigate);await navigate();poll();

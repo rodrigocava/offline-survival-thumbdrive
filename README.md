@@ -66,8 +66,8 @@ Nothing is installed on your computer: the setup keeps its own Python in a cache
 
 ### Remove the drive safely
 
-1. In the Terminal window the launcher opened, press **Ctrl+C**. Wait for `Stopping…`; it stops the
-   AI, library and routes.
+1. In the app, open the **⚙** menu (top right) and choose **Stop**. It stops the AI, library and routes and
+   closes the app. (Or press **Ctrl+C** in the Terminal window the launcher opened and wait for `Stopping…`.)
 2. Eject the drive:
    - **Mac:** click ⏏ next to SURVIVAL in Finder, or drag the drive to the Trash.
    - **Windows:** **Safely Remove Hardware** in the taskbar, or right-click the drive in File Explorer → **Eject**.

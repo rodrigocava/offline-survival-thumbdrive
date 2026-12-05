@@ -208,3 +208,6 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **reportlab's standard fonts only cover cp1252.** Anything else (emoji, `≥`, some arrows) prints as a black box. `printkit._safe` swaps the few we use (→ ≥ ✓ ☐ •) and drops the rest, so section icons stay on screen only. Bundling a TTF would fix it but costs space on every drive.
 - **The paper kit reads contacts only from an unlocked vault, and only those with a Relation** (the ones meant as emergency contacts), so printing doesn't dump a whole address book. A locked vault prints blank lines to fill in by hand.
 - **The Phone page became a tip.** Untested Android steps would be worse than none; the phone advice (offline maps app, Kiwix, a 2FA app, keep it charged) lives in Tips until someone can test it.
+
+## Header menu
+- **Language, Restart and Stop share one ⚙ menu** (top right) instead of a select plus a button. **Stop** posts `/api/stop`, the app exits with code 0, and the start scripts end because they only loop on 75. The page then says it's safe to close the tab and eject, since there's nothing left to reconnect to.

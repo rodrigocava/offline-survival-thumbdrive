@@ -116,6 +116,11 @@ def main(argv=None) -> int:
         restart.set()
         threading.Thread(target=srv.shutdown, daemon=True).start()
     svc.on_restart = request_restart
+
+    def request_stop():
+        log("Stopped from the page. You can close this window and eject the drive.")
+        threading.Thread(target=srv.shutdown, daemon=True).start()
+    svc.on_stop = request_stop
     signal.signal(signal.SIGTERM, shutdown)
 
     if a.no_start:

@@ -165,12 +165,10 @@
 /* Stacked cards (Phone, Drive, …) get the same gap as cards in a grid */
 .card+.card,.grid+.card,.card+.grid,.grid+.grid{margin-top:14px}.grid>.card,.tips-grid>.card{margin-top:0}
 /* Restart button (header, top right), its overlay, and Try again in the startup bar */
-.restart-btn{min-height:44px;padding:6px 12px;font-size:.85rem;align-self:flex-end}.restart-btn span:first-child{font-size:1.1rem}
 .restart-overlay{position:fixed;inset:0;z-index:200;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}.restart-overlay .card{max-width:440px;display:flex;align-items:center;gap:16px}.restart-overlay p{margin:0}
 .restart-spin{flex-shrink:0;width:28px;height:28px;border-radius:50%;border:3px solid var(--accent);border-right-color:transparent;animation:nav-spin .9s linear infinite}
 .boot-retry{min-height:32px;padding:2px 10px;font-size:.8rem;margin-left:8px}
-@media(max-width:700px){.restart-btn #restart-label{display:none}}
-.header-tools{display:flex;align-items:flex-end;gap:8px;margin-left:auto}.header-tools .restart-btn{align-self:auto}
+
 /* Tips page and quick guides */
 .tips-intro{max-width:90ch}.tips-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-top:8px}.tips-bar .vault-tabs{flex:1;margin-bottom:0}
 .tips-index{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.tips-index a{font-size:.85rem;padding:5px 10px;border:1px solid var(--line);border-radius:99px;text-decoration:none;color:var(--ink);background:var(--panel)}.tips-index a:hover{border-color:var(--accent)}
@@ -181,3 +179,17 @@
 .tip-warning{border-left:4px solid var(--red);background:var(--red-soft);padding:10px 12px;border-radius:8px;font-size:.92rem;margin-top:12px}
 .quick-guides{gap:8px}.guide-link{text-decoration:none;color:var(--ink);font-size:.9rem;padding:8px 14px;min-height:40px}.guide-link:hover{border-color:var(--accent);background:var(--accent-soft)}
 #printkit-dialog .check{min-height:36px;font-weight:400}
+/* Header menu (⚙): language, restart, stop */
+.header-tools{position:relative;margin-left:auto}
+.menu-btn{min-height:44px;padding:6px 12px;font-size:.9rem}.menu-btn .caret{font-size:.75rem;color:var(--muted)}
+.app-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:220px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px #0004;display:flex;flex-direction:column}
+.app-menu button{justify-content:flex-start;border:0;border-radius:8px;min-height:44px;font-weight:560;background:none;width:100%;text-align:left}
+.app-menu button:hover,.app-menu button:focus-visible{background:var(--accent-soft);outline-offset:-3px}
+.app-menu [role=menuitemradio]::before{content:'';display:inline-block;width:1.2em}.app-menu [aria-checked=true]::before{content:'✓';color:var(--accent);font-weight:750}
+.app-menu button span:first-child{width:1.2em;text-align:center;font-size:1.05rem}
+.app-menu hr{border:0;border-top:1px solid var(--line);margin:6px 2px}
+.menu-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:6px 10px 2px}
+.app-menu .danger{color:var(--red)}
+.restart-overlay.stopped .restart-spin{display:none}
+@media(max-width:700px){.menu-btn #menu-lang{display:none}}
+
