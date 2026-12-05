@@ -181,3 +181,4 @@ that every change must follow into the short list in `CLAUDE.md`.
 - **QR images are decoded in the browser** with vendored jsQR on a canvas (scaled to ≤ 1600 px), so no image library is needed on the drive. Camera scanning needs `getUserMedia`, which browsers allow on `http://localhost`.
 - **Codes are only as right as the clock.** A wrong system time makes every TOTP code fail; HOTP doesn't care. Noted in AGENTS.md.
 - **A `<td>` with `display:flex` stops being a table cell** and breaks the columns. Put the flex wrapper inside the cell.
+- **KeePassXC `.kdbx` isn't read directly.** KeePassXC's default KDBX 4 key derivation is Argon2d; `cryptography` only has Argon2id, and pure-Python Argon2d at 64 MB × ~100 rounds is far too slow. KeePassXC's CSV export puts each entry's 2FA as an `otpauth://` link in its `TOTP` column, which the text importer already reads, so the page explains that route when someone picks a `.kdbx`.

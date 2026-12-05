@@ -473,3 +473,16 @@ def test_api_folders_and_otp(api):
     assert api("otp-delete", "POST", {"id": accounts[0]["id"]}).code == 200
     api("lock", "POST", {})
     assert api("otp").code == 423
+
+
+def test_otp_keepassxc_csv_export():
+    """KeePassXC: Database → Export → CSV puts an otpauth:// link in the TOTP column."""
+    from survival import otp
+    csv = ('"Group","Title","Username","Password","URL","Notes","TOTP","Icon","Last Modified","Created"\n'
+           '"Passwords","GitHub","me","hunter2","","","otpauth://totp/GitHub:me?secret=JBSWY3DPEHPK3PXP&period=30'
+           '&digits=6&issuer=GitHub","0","2026-12-05T12:50:16Z","2026-12-05T12:50:16Z"\n'
+           '"Passwords","Mail","me","pw","","","","0","2026-12-05T12:50:16Z","2026-12-05T12:50:16Z"\n')
+    entries, bad = otp.parse_text(csv)
+    assert bad == 0 and len(entries) == 1
+    assert entries[0]["issuer"] == "GitHub" and entries[0]["secret"] == "JBSWY3DPEHPK3PXP"
+    assert "hunter2" not in repr(entries)

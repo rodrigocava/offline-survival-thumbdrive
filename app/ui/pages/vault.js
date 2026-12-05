@@ -26,7 +26,7 @@ const words = {
     noQR: 'No QR code found in that image.', noOtp: 'No 2FA accounts yet.', copy: 'Copy', copied: 'Copied',
     showQR: 'QR', qrTitle: 'Move to a new phone', qrHelp: 'Scan this with the authenticator app on your new phone. Anyone who sees it can create your codes: close it when done.',
     nextCode: 'Show next code', next: 'next', exportWarn: 'This downloads every 2FA secret as plain text (otpauth:// links). Anyone with that file can create your codes. Import it into another app, then delete it.',
-    badEntry: 'Check the secret key: letters A–Z and digits 2–7, at least 16 characters.', noLinks: 'No 2FA accounts found in that text. It needs otpauth:// links or a Google Authenticator transfer QR code.', exportGo: 'Download', edit: 'Edit', counter: 'Counter-based', filterOtp: 'Filter accounts…',
+    kdbx: 'A KeePassXC database is encrypted, so the vault can\'t read it directly. In KeePassXC open it, then choose Database → Export → CSV File, and choose that .csv here. Its TOTP column holds the 2FA links; passwords in it are ignored. The CSV is not encrypted: delete it after importing.', badEntry: 'Check the secret key: letters A–Z and digits 2–7, at least 16 characters.', noLinks: 'No 2FA accounts found in that text. It needs otpauth:// links or a Google Authenticator transfer QR code.', exportGo: 'Download', edit: 'Edit', counter: 'Counter-based', filterOtp: 'Filter accounts…',
     exportHelp: 'Export contacts as a vCard (.vcf), then import the file here. iPhone: in Contacts, touch and hold a list, choose Export, select fields and save to Files. Android: in Contacts, use Fix & manage / Organize → Export to file. Google Contacts on a computer: select contacts → Export → vCard.',
     phone: 'Phone', relation: 'Relation', saveChanges: 'Save changes', saved: 'Saved.', importVcf: 'Import .vcf',
     noContacts: 'No contacts yet.', contactsAdded: 'Contacts imported:', importing: 'Importing contacts…', loading: 'Loading…', retry: 'Retry',
@@ -58,7 +58,7 @@ const words = {
     noQR: 'Nenhum QR code encontrado nessa imagem.', noOtp: 'Nenhuma conta 2FA ainda.', copy: 'Copiar', copied: 'Copiado',
     showQR: 'QR', qrTitle: 'Passar para um celular novo', qrHelp: 'Escaneie com o app autenticador do celular novo. Quem vir este código pode gerar seus códigos: feche ao terminar.',
     nextCode: 'Mostrar próximo código', next: 'próximo', exportWarn: 'Isto baixa todos os segredos 2FA em texto puro (links otpauth://). Quem tiver o arquivo pode gerar seus códigos. Importe em outro app e depois apague o arquivo.',
-    badEntry: 'Confira a chave secreta: letras A–Z e dígitos 2–7, pelo menos 16 caracteres.', noLinks: 'Nenhuma conta 2FA encontrada nesse texto. São necessários links otpauth:// ou um QR code de transferência do Google Authenticator.', exportGo: 'Baixar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar contas…',
+    kdbx: 'Um banco do KeePassXC é criptografado, então o cofre não consegue lê-lo diretamente. Abra-o no KeePassXC, escolha Banco de dados → Exportar → Arquivo CSV e escolha esse .csv aqui. A coluna TOTP traz os links 2FA; as senhas nele são ignoradas. O CSV não é criptografado: apague-o depois de importar.', badEntry: 'Confira a chave secreta: letras A–Z e dígitos 2–7, pelo menos 16 caracteres.', noLinks: 'Nenhuma conta 2FA encontrada nesse texto. São necessários links otpauth:// ou um QR code de transferência do Google Authenticator.', exportGo: 'Baixar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar contas…',
     exportHelp: 'Exporte os contatos como vCard (.vcf) e importe o arquivo aqui. iPhone: em Contatos, mantenha uma lista pressionada, escolha Exportar, selecione os campos e salve em Arquivos. Android: em Contatos, use Corrigir e gerenciar / Organizar → Exportar para arquivo. Contatos do Google no computador: selecione os contatos → Exportar → vCard.',
     phone: 'Telefone', relation: 'Relação', saveChanges: 'Salvar alterações', saved: 'Salvo.', importVcf: 'Importar .vcf',
     noContacts: 'Nenhum contato ainda.', contactsAdded: 'Contatos importados:', importing: 'Importando contatos…', loading: 'Carregando…', retry: 'Tentar novamente',
@@ -90,7 +90,7 @@ const words = {
     noQR: 'No se encontró ningún código QR en esa imagen.', noOtp: 'Aún no hay cuentas 2FA.', copy: 'Copiar', copied: 'Copiado',
     showQR: 'QR', qrTitle: 'Pasar a un teléfono nuevo', qrHelp: 'Escanéelo con la app autenticadora del teléfono nuevo. Quien lo vea puede generar sus códigos: ciérrelo al terminar.',
     nextCode: 'Mostrar el siguiente código', next: 'siguiente', exportWarn: 'Esto descarga todos los secretos 2FA en texto plano (enlaces otpauth://). Quien tenga el archivo puede generar sus códigos. Impórtelo en otra app y luego bórrelo.',
-    badEntry: 'Revise la clave secreta: letras A–Z y dígitos 2–7, al menos 16 caracteres.', noLinks: 'No se encontraron cuentas 2FA en ese texto. Se necesitan enlaces otpauth:// o un código QR de transferencia de Google Authenticator.', exportGo: 'Descargar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar cuentas…',
+    kdbx: 'Una base de datos de KeePassXC está cifrada, así que la bóveda no puede leerla directamente. Ábrala en KeePassXC, elija Base de datos → Exportar → Archivo CSV y elija ese .csv aquí. La columna TOTP contiene los enlaces 2FA; las contraseñas se ignoran. El CSV no está cifrado: bórrelo después de importar.', badEntry: 'Revise la clave secreta: letras A–Z y dígitos 2–7, al menos 16 caracteres.', noLinks: 'No se encontraron cuentas 2FA en ese texto. Se necesitan enlaces otpauth:// o un código QR de transferencia de Google Authenticator.', exportGo: 'Descargar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar cuentas…',
     exportHelp: 'Exporte los contactos como vCard (.vcf) e importe el archivo aquí. iPhone: en Contactos, mantenga pulsada una lista, elija Exportar, seleccione los campos y guarde en Archivos. Android: en Contactos, use Corregir y gestionar / Organizar → Exportar a archivo. Contactos de Google en el ordenador: seleccione los contactos → Exportar → vCard.',
     phone: 'Teléfono', relation: 'Relación', saveChanges: 'Guardar cambios', saved: 'Guardado.', importVcf: 'Importar .vcf',
     noContacts: 'Aún no hay contactos.', contactsAdded: 'Contactos importados:', importing: 'Importando contactos…', loading: 'Cargando…', retry: 'Reintentar',
@@ -576,7 +576,7 @@ export default {
       return dialog(t.importTitle, (form, done) => {
         form.append(node('p', t.importHelp, { class: 'muted' }));
         const text = node('textarea', undefined, { rows: '5', placeholder: t.pasteHere, 'aria-label': t.pasteHere, spellcheck: 'false', class: 'mono' });
-        const file = node('input', undefined, { type: 'file', accept: '.txt,.csv,.json,.2fas,.aegis,text/*,application/json,image/*', 'aria-label': t.chooseFile });
+        const file = node('input', undefined, { type: 'file', accept: '.txt,.csv,.json,.2fas,.aegis,.kdbx,text/*,application/json,image/*', 'aria-label': t.chooseFile });
         const fileLabel = node('label', t.chooseFile, { class: 'field' }); fileLabel.append(file);
         const video = node('video', undefined, { class: 'otp-video', playsinline: '', muted: '', hidden: '' });
         const scanBtn = button('📷 ' + t.scan, () => camera ? stop() : scan());
@@ -597,6 +597,7 @@ export default {
         };
         file.onchange = () => run(async () => {
           const f = file.files[0]; if (!f) return; say('');
+          if (/\.kdbx$/i.test(f.name)) { file.value = ''; return say(t.kdbx); }
           if (f.type.startsWith('image/')) { const data = await decodeImage(f); if (!data) return say(t.noQR); text.value = (text.value ? text.value + '\n' : '') + data; }
           else text.value = (text.value ? text.value + '\n' : '') + await f.text();
           file.value = '';
