@@ -13,7 +13,7 @@ export const storage = {
 };
 const shortLang = value => ({eng:'en',por:'pt',spa:'es'}[String(value).toLowerCase()] || String(value || '').toLowerCase().split(/[-_]/)[0]);
 let lang = 'en', statusValue, statusAt=0, statusPending, dataPending;
-let activePage, routeId=0, toastTimer;
+let activePage, activeId, routeId=0, toastTimer;
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const norm = value => String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .replace(/\bav\.?\s/g,'avenida ').replace(/\br\.\s/g,'rua ').replace(/\bpca\.?\s/g,'praca ')
@@ -122,7 +122,7 @@ export function toast(message) {
 }
 export function setLang(value) {
   if(!langs.includes(value))return;
-  lang=value; storage.set('lang',lang); shellText(); navigate();
+  lang=value; storage.set('lang',lang); shellText(); navigate(true);
 }
 const go=hash=>{location.hash=hash;};
 function shellText() {
@@ -185,13 +185,15 @@ function paintStartup(s) {
   el.hidden=false;
   if(!startupTimer)startupTimer=setInterval(()=>paintStartup(statusValue),1000);
 }
-async function navigate() {
+async function navigate(force) {   // force=true: re-render even if the page could update() in place
   const ticket=++routeId;
-  activePage?.destroy?.(); activePage=null;
   document.getElementById('more-dialog').close();
   const [path,query='']=location.hash.replace(/^#\/?/,'').split('?'); const id=ids.includes(path)?path:'home';
+  // A page with update() handles its own params (e.g. Library history): no re-render, no flash.
+  if(force!==true && activeId===id && activePage?.update){activePage.update(new URLSearchParams(query));return;}
   for(const a of document.querySelectorAll('[data-page]')) {if(a.dataset.page===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   const more=document.getElementById('more-button'); if(ids.indexOf(id)>=5)more.setAttribute('aria-current','page');else more.removeAttribute('aria-current');
+  activePage?.destroy?.(); activePage=null; activeId=id;
   const page=document.getElementById('page');page.className='';page.replaceChildren();page.setAttribute('aria-busy','true');
   const mount=document.createElement('div'); mount.className='page-content';page.append(mount);
   document.title=t(titles[id])+' · Survival Drive';
@@ -203,7 +205,7 @@ async function navigate() {
     page.setAttribute('aria-busy','false');page.focus();return;
   }
   if(ticket!==routeId)return;
-  activePage=module;
+  activePage=module; if(module.wide)mount.classList.add('page-wide');
   try { await module.render(mount,{lang,t,api,status,data,go,params:new URLSearchParams(query),home,resolvePlace,km,toast}); }
   catch(e) {
     if(ticket!==routeId)return;

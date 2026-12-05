@@ -11,7 +11,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | `app/ui/index.html` | shell | Layout: left menu (desktop) / bottom bar (≤ 700 px), header status pills, `<main id="page">`. Loads `app.js`. |
 | `app/ui/app.js` | shell | Router (`#/home`, `#/map`, …), i18n, shared helpers (`ctx` below), page loading via `import()` |
 | `app/ui/style.css` | shell | Design tokens (light + dark), components shared by all pages |
-| `app/ui/pages/<id>.js` | per page | `export default { id, icon, title: {en,pt,es}, async render(el, ctx), destroy?() }` |
+| `app/ui/pages/<id>.js` | per page | `export default { id, icon, title: {en,pt,es}, async render(el, ctx), destroy?(), update?(params), wide? }`. `update` lets a page handle its own hash changes (Back/Forward) without a re-render; `wide: true` drops the 1120 px content limit. |
 
 ## Menu (in this order)
 
@@ -20,7 +20,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | `home` | Emergency numbers, status, quick actions | shell |
 | `map` | Offline street map (PMTiles), services, and directions A→B (walk/bike/car), turn-by-turn. | shell |
 | `services` | Search/filter hospitals, pharmacies… by distance; "Route here" | shell |
-| `library` | Two panes: search + book list on the left, reader (kiwix iframe) on the right; one pane at a time ≤ 1000 px with a ← Books button. `#/library?open=/kiwix/content/…&title=…` reopens a book or article. | shell |
+| `library` | Full width. Left menu in tiers: all books + search → a book's own menu (Wikipedia: its main-page topics and the article's outline; zimgit collections: their document list) + search in that book. Articles render in the app itself (`library-reader.js` sanitizes kiwix HTML); zimgit main pages and PDFs use a frame on kiwix's origin. `#/library?book=<id>&a=<path>` is every page's address. | shell |
 | `assistant` | The existing chat (moved from the old index.html, same tools) | shell |
 | `cards` | Emergency cards form → PDF | cards agent |
 | `vault` | Encrypted personal documents, photos, contacts | vault agent |

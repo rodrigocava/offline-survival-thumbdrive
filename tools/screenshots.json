@@ -1,11 +1,9 @@
 [
- {"name":"setup","url":"http://127.0.0.1:8767/setup","load":2000},
- {"name":"home","hash":"#/home"},
- {"name":"directions","hash":"#/map?from=-23.5614,-46.6559&to=-23.5874,-46.6576&label=Ibirapuera%20Park","load":5000,
-  "actions":["document.getElementById('route-form').requestSubmit(); 'route'",6000]},
- {"name":"assistant","hash":"#/assistant","load":3000,
-  "actions":["const i=document.getElementById('input'); i.value='How do I make water safe to drink if the tap stops working?'; i.dispatchEvent(new Event('input')); document.querySelector('.composer').requestSubmit(); 'asked'",80000,"document.getElementById('main').scrollTop=0; 'top'",500]},
- {"name":"cards","hash":"#/cards","load":2000},
- {"name":"phone-light","hash":"#/home","w":390,"h":844,"dpr":2,"mobile":true,"scheme":"light"},
- {"name":"library","hash":"#/library?open=%2Fkiwix%2Fcontent%2Fzimgit-water_en_2024-08&title=Water+Treatment+Library","load":6000}
+ {"name": "setup", "url": "http://127.0.0.1:8767/setup", "load": 2000},
+ {"name": "home", "hash": "#/home"},
+ {"name": "directions", "hash": "#/map?from=-23.5614,-46.6559&to=-23.5874,-46.6576&label=Ibirapuera%20Park", "load": 5000, "actions": ["document.getElementById('route-form').requestSubmit(); 'route'", 6000]},
+ {"name": "assistant", "hash": "#/assistant", "load": 3000, "actions": ["const i=document.getElementById('input'); i.value='How do I make water safe to drink if the tap stops working?'; i.dispatchEvent(new Event('input')); document.querySelector('.composer').requestSubmit(); 'asked'", 80000, "document.getElementById('main').scrollTop=0; 'top'", 500]},
+ {"name": "cards", "hash": "#/cards", "load": 2000},
+ {"name": "phone-light", "hash": "#/home", "w": 390, "h": 844, "dpr": 2, "mobile": true, "scheme": "light"},
+ {"name": "library", "hash": "#/library?book=wikipedia_pt_all_maxi_2026-05&a=%C3%81gua_pot%C3%A1vel", "load": 6000}
 ]
