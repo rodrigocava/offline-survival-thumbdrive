@@ -111,6 +111,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.api_route(urllib.parse.parse_qs(u.query))
             if path == "/api/emergency":
                 return self.api_emergency(urllib.parse.parse_qs(u.query))
+            if path == "/data/guides.json":
+                return self.file(UI_DIR.parent / "data" / "guides.json")
+            if path == "/api/printkit" and self.command == "POST":
+                return self.api_printkit(self.body_json())
             if path == "/data/services.json":
                 return self.file(self.svc.L.services_json)
             if path == "/data/map.pmtiles":
@@ -151,6 +155,34 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     # ------------------------------------------------------------------ API
+    def api_printkit(self, body: dict):
+        """The paper kit PDF. Contacts come from the vault only if it's unlocked (ones with a Relation)."""
+        from . import printkit
+        conf = cfgmod.load(self.svc.L)
+        parts = [p for p in body.get("parts") or printkit.PARTS if p in printkit.PARTS]
+        home = body.get("home")
+        if not (isinstance(home, dict) and all(isinstance(home.get(k), (int, float)) for k in ("lat", "lon"))
+                and abs(home["lat"]) <= 90 and abs(home["lon"]) <= 180):
+            home = None
+        contacts = []
+        if "contacts" in parts:
+            try:
+                from .api_vault import _vault
+                contacts = [c for c in _vault(self).contacts() if str(c.get("relation", "")).strip()][:60]
+            except Exception:   # noqa: BLE001 – locked, missing or damaged vault: the page has blank lines instead
+                contacts = []
+        pdf = printkit.build_bytes(lang=str(body.get("lang") or "en")[:2], paper=body.get("paper") or "A4", parts=parts,
+                                   country=conf.get("country", ""), place=conf.get("place", {}).get("display_name", "")
+                                   if isinstance(conf.get("place"), dict) else str(conf.get("place") or ""),
+                                   home=home, services_json=self.svc.L.services_json, contacts=contacts)
+        self.send_response(200)
+        self.send_header("Content-Type", "application/pdf")
+        self.send_header("Content-Length", str(len(pdf)))
+        self.send_header("Content-Disposition", 'inline; filename="survival-kit.pdf"')
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(pdf)
+
     def api_route(self, q: dict):
         def pt(name):
             m = re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*", (q.get(name) or [""])[0])

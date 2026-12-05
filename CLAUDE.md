@@ -22,6 +22,7 @@ moves, update ROADMAP.md.
 | `app/survival/platform_info.py` | Platform name, RAM, kit `Layout`, where the valhalla binaries are |
 | `app/survival/config.py` | `config.json` on the drive (wizard choices), atomic writes |
 | `app/survival/{emergency,cards}.py` + `app/data/emergency_numbers.json` | Local emergency numbers and the emergency cards PDF |
+| `app/data/guides.json` · `app/survival/printkit.py` · `app/ui/pages/{tips,printkit}.js` | Tips page content (guides, checklists, upkeep tips, EN/PT/ES) and the printed paper kit PDF built from it (`POST /api/printkit`) |
 | `app/survival/{net,geo,catalog,drives}.py` | Wizard backend: Nominatim, Geofabrik extract choice, languages, Kiwix catalog, drive detection |
 | `app/survival/setup.py` · `sources.py` · `downloads.py` | Wizard/Update: plan + presets, live download sources, download engine (resume, checksums, archives, manifest) – API in `docs/setup-api.md` |
 | `app/survival/vault.py` · `api_vault.py` · `otp.py` · `abbu.py` | Encrypted vault (files in folders, contacts, 2FA), its `/api/vault/*` API, TOTP/HOTP + otpauth import, Apple Contacts archive reader |

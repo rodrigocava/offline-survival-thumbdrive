@@ -24,7 +24,7 @@ drive's settings, so nothing is São Paulo-specific. UI languages: English, Port
 | `assistant` | The existing chat (moved from the old index.html, same tools) | shell |
 | `cards` | Emergency cards form → PDF | cards agent |
 | `vault` | Encrypted files in folders (list view), 2FA codes, contacts. Wide. QR: vendored `qrcode.js` / `jsQR.js`, loaded on demand | vault agent |
-| `phone` | Android apps on the drive + steps | shell |
+| `tips` | Quick emergency guides, preparation checklists (ticks saved in the browser), keeping the kit working; all from `/data/guides.json` (`app/data/guides.json`). Wide. `#/tips?s=<section>` or `?g=now\|prepare\|keep`. "Print the paper kit" (`printkit.js`, also on Home) → `POST /api/printkit` | shell |
 | `drive` | Update, diagnostics, storage, versions | shell |
 
 ## `ctx`, passed to every page's `render`
@@ -50,7 +50,7 @@ ctx = {
 `/api/status` (includes `startup: {library|routes|ai: {state: starting|ready|failed, elapsed, expected, measured}}`, which drives the shell's **Starting up** panel; `measured` = the estimate is this drive's last real start time from `logs/startup.json`) · `/api/route?from=lat,lon&to=lat,lon&mode=foot|bike|car&lang=` · `/api/emergency` ·
 `/data/services.json` · `/kiwix/*` (search: `/kiwix/search?pattern=&books.filter.lang=`, suggest,
 article HTML) · `/llm/*` · `/api/update` · `/diagnostics` · **new:** `/api/cards` (cards agent),
-`/api/vault/*` (vault agent).
+`/api/vault/*` (vault agent), `/data/guides.json`, `POST /api/printkit {lang, paper, parts, home}` → PDF (`survival/printkit.py`).
 
 New server endpoints live in their own module with
 `def handle(handler, path: str, query: dict) -> bool` (return True if handled). `server.py` calls it;

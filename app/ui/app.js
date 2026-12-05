@@ -3,9 +3,9 @@ export const titles = {
   home: {en:'Home',pt:'Início',es:'Inicio'}, map:{en:'Directions',pt:'Rotas',es:'Rutas'},
   services:{en:'Services',pt:'Serviços',es:'Servicios'}, library:{en:'Library',pt:'Biblioteca',es:'Biblioteca'},
   assistant:{en:'Assistant',pt:'Assistente',es:'Asistente'}, cards:{en:'Emergency cards',pt:'Cartões de emergência',es:'Tarjetas de emergencia'},
-  vault:{en:'Vault',pt:'Cofre',es:'Bóveda'}, phone:{en:'Phone',pt:'Celular',es:'Teléfono'}, drive:{en:'Drive',pt:'Pendrive',es:'USB'}
+  vault:{en:'Vault',pt:'Cofre',es:'Bóveda'}, tips:{en:'Tips',pt:'Dicas',es:'Consejos'}, drive:{en:'Drive',pt:'Pendrive',es:'USB'}
 };
-const icons = ['⌂','🧭','✚','▤','💬','▣','🔒','▯','💾'];
+const icons = ['⌂','🧭','✚','▤','💬','▣','🔒','💡','💾'];
 const ids = Object.keys(titles);
 export const storage = {
   get(key, fallback=null) { try { return JSON.parse(localStorage.getItem('survival.'+key)) ?? fallback; } catch { return fallback; } },
@@ -247,7 +247,7 @@ function paintStartup(s) {
 async function navigate(force) {   // force=true: re-render even if the page could update() in place
   const ticket=++routeId;
   document.getElementById('more-dialog').close();
-  const [path,query='']=location.hash.replace(/^#\/?/,'').split('?'); const id=ids.includes(path)?path:'home';
+  const [raw,query='']=location.hash.replace(/^#\/?/,'').split('?'); const path=raw==='phone'?'tips':raw; const id=ids.includes(path)?path:'home';   // #/phone: the page before Tips
   // A page with update() handles its own params (e.g. Library history): no re-render, no flash.
   if(force!==true && activeId===id && activePage?.update){activePage.update(new URLSearchParams(query));return;}
   for(const a of document.querySelectorAll('[data-page]')) {if(a.dataset.page===id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}

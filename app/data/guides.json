@@ -1,0 +1,2232 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "call-for-help",
+      "kind": "guide",
+      "icon": "📞",
+      "group": "now",
+      "title": {
+        "en": "Call for help",
+        "pt": "Peça socorro",
+        "es": "Pide ayuda"
+      },
+      "intro": {
+        "en": "Check that you can help safely. Call the emergency number shown on Home or the first page of the paper kit.",
+        "pt": "Veja se é seguro ajudar. Ligue para o número de emergência na tela Início ou na primeira página do kit impresso.",
+        "es": "Comprueba que sea seguro ayudar. Llama al número de emergencias de la pantalla Inicio o de la primera página del kit impreso."
+      },
+      "items": [
+        {
+          "id": "where",
+          "text": {
+            "en": "Give the exact location first: address, city, floor, entrance and nearby landmarks.",
+            "pt": "Diga primeiro o local exato: endereço, cidade, andar, entrada e pontos de referência.",
+            "es": "Da primero la ubicación exacta: dirección, ciudad, piso, entrada y puntos de referencia."
+          }
+        },
+        {
+          "id": "what",
+          "text": {
+            "en": "Say what happened and when. Describe what you can see.",
+            "pt": "Diga o que aconteceu e quando. Descreva o que você está vendo.",
+            "es": "Di qué pasó y cuándo. Describe lo que puedes ver."
+          }
+        },
+        {
+          "id": "people",
+          "text": {
+            "en": "Say how many people need help. Say whether they respond, breathe normally or bleed heavily.",
+            "pt": "Diga quantas pessoas precisam de ajuda. Informe se respondem, respiram normalmente ou sangram muito.",
+            "es": "Di cuántas personas necesitan ayuda. Indica si responden, respiran normalmente o sangran mucho."
+          }
+        },
+        {
+          "id": "dangers",
+          "text": {
+            "en": "Describe dangers such as fire, traffic, flood water, electricity or gas. Give your name and callback number.",
+            "pt": "Avise sobre perigos como fogo, trânsito, enchente, eletricidade ou gás. Diga seu nome e telefone para retorno.",
+            "es": "Avisa de peligros como fuego, tráfico, inundación, electricidad o gas. Da tu nombre y un número para devolverte la llamada."
+          }
+        },
+        {
+          "id": "stay",
+          "text": {
+            "en": "Stay on the line. Use speakerphone and follow the call handler’s instructions.",
+            "pt": "Fique na linha. Use o viva-voz e siga as orientações de quem atende.",
+            "es": "Permanece en la línea. Usa el altavoz y sigue las instrucciones de quien te atiende."
+          }
+        },
+        {
+          "id": "meet",
+          "text": {
+            "en": "If someone else is there, send them to meet the ambulance and guide the crew in. Keep access clear.",
+            "pt": "Se houver outra pessoa, peça que espere a ambulância e mostre o caminho à equipe. Deixe a passagem livre.",
+            "es": "Si hay otra persona, pídele que espere a la ambulancia y guíe al equipo. Deja libre el acceso."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Do not enter a dangerous area. Tell the call handler if the situation changes.",
+        "pt": "Não entre em uma área perigosa. Avise quem atende se a situação mudar.",
+        "es": "No entres en una zona peligrosa. Avisa a quien te atiende si la situación cambia."
+      }
+    },
+    {
+      "id": "cpr",
+      "kind": "guide",
+      "icon": "🫀",
+      "group": "now",
+      "title": {
+        "en": "Adult CPR",
+        "pt": "Reanimação de adultos",
+        "es": "Reanimación de adultos"
+      },
+      "intro": {
+        "en": "Use these steps for an adult who does not respond and is not breathing normally. Occasional gasps are not normal breathing.",
+        "pt": "Use estes passos para um adulto que não responde e não respira normalmente. Suspiros isolados não são respiração normal.",
+        "es": "Sigue estos pasos si un adulto no responde y no respira normalmente. Los jadeos aislados no son respiración normal."
+      },
+      "items": [
+        {
+          "id": "check",
+          "text": {
+            "en": "Check for danger. Tap their shoulders and speak loudly. If they do not respond, call for help immediately.",
+            "pt": "Veja se há perigo. Toque nos ombros e fale alto. Se não responder, peça socorro imediatamente.",
+            "es": "Comprueba si hay peligro. Toca sus hombros y habla fuerte. Si no responde, pide ayuda de inmediato."
+          }
+        },
+        {
+          "id": "call",
+          "text": {
+            "en": "Call the emergency number (see Home or the first page). Put the phone on speaker. Send someone for an AED, an automated external defibrillator.",
+            "pt": "Ligue para o número de emergência (veja Início ou a primeira página). Ative o viva-voz. Peça a alguém que busque um DEA, desfibrilador externo automático.",
+            "es": "Llama al número de emergencias (consulta Inicio o la primera página). Activa el altavoz. Pide que traigan un DEA, desfibrilador externo automático."
+          }
+        },
+        {
+          "id": "breathing",
+          "text": {
+            "en": "While the call connects, tilt the head back and lift the chin. Check breathing for no more than 10 seconds. If it is absent or abnormal, start compressions.",
+            "pt": "Enquanto a chamada conecta, incline a cabeça para trás e eleve o queixo. Verifique a respiração por no máximo 10 segundos. Se não respirar ou respirar de forma anormal, comece as compressões.",
+            "es": "Mientras se conecta la llamada, inclina la cabeza hacia atrás y levanta el mentón. Comprueba la respiración durante un máximo de 10 segundos. Si no respira o respira de forma anormal, inicia las compresiones."
+          }
+        },
+        {
+          "id": "hands",
+          "text": {
+            "en": "Lay them on their back on a firm surface if possible. Put the heel of one hand in the center of the chest, on the lower half of the breastbone. Put the other hand on top.",
+            "pt": "Deite a pessoa de costas em uma superfície firme, se possível. Ponha a base de uma mão no centro do peito, na metade inferior do osso do peito. Coloque a outra mão por cima.",
+            "es": "Acuesta a la persona boca arriba sobre una superficie firme, si es posible. Coloca la base de una mano en el centro del pecho, sobre la mitad inferior del esternón. Pon la otra mano encima."
+          }
+        },
+        {
+          "id": "compress",
+          "text": {
+            "en": "Keep your arms straight. Push down 5–6 cm at 100–120 compressions per minute. Let the chest rise fully after each push.",
+            "pt": "Mantenha os braços retos. Comprima 5–6 cm, a 100–120 compressões por minuto. Deixe o peito voltar totalmente após cada compressão.",
+            "es": "Mantén los brazos rectos. Comprime 5–6 cm, a 100–120 compresiones por minuto. Deja que el pecho vuelva a subir por completo después de cada compresión."
+          },
+          "note": {
+            "en": "If trained and able, give 30 compressions then 2 rescue breaths. Otherwise, give continuous chest compressions.",
+            "pt": "Se tiver treinamento e conseguir, faça 30 compressões e 2 ventilações. Caso contrário, faça compressões contínuas.",
+            "es": "Si tienes capacitación y puedes hacerlo, da 30 compresiones y 2 ventilaciones. Si no, da compresiones continuas."
+          }
+        },
+        {
+          "id": "aed",
+          "text": {
+            "en": "Use an AED as soon as it arrives. Turn it on, expose the chest, attach the pads as shown and follow its voice instructions. No one should touch the person during analysis or a shock.",
+            "pt": "Use o DEA assim que chegar. Ligue, descubra o peito, cole as pás como indicado e siga as instruções de voz. Ninguém deve tocar na pessoa durante a análise ou o choque.",
+            "es": "Usa el DEA en cuanto llegue. Enciéndelo, descubre el pecho, pega los parches como se indica y sigue las instrucciones de voz. Nadie debe tocar a la persona durante el análisis o una descarga."
+          }
+        },
+        {
+          "id": "continue",
+          "text": {
+            "en": "Restart compressions immediately after the AED tells you to. Continue until professionals take over, the person breathes normally, or you cannot continue safely.",
+            "pt": "Retome as compressões assim que o DEA orientar. Continue até a equipe assumir, a pessoa respirar normalmente ou você não conseguir continuar com segurança.",
+            "es": "Reanuda las compresiones en cuanto lo indique el DEA. Continúa hasta que el equipo de emergencia se haga cargo, la persona respire normalmente o no puedas continuar con seguridad."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Do not wait for an AED to start CPR. If normal breathing returns, stop compressions, place them on their side and keep checking breathing.",
+        "pt": "Não espere o DEA para começar a reanimação. Se a respiração normal voltar, pare as compressões, coloque a pessoa de lado e continue verificando a respiração.",
+        "es": "No esperes al DEA para iniciar la reanimación. Si vuelve a respirar normalmente, deja de comprimir, coloca a la persona de lado y sigue comprobando la respiración."
+      }
+    },
+    {
+      "id": "bleeding",
+      "kind": "guide",
+      "icon": "🩸",
+      "group": "now",
+      "title": {
+        "en": "Severe bleeding",
+        "pt": "Sangramento intenso",
+        "es": "Sangrado grave"
+      },
+      "intro": {
+        "en": "Act quickly if blood is spurting, pooling or soaking clothing. Call the emergency number (see Home or the first page).",
+        "pt": "Aja rápido se o sangue jorrar, formar poças ou encharcar a roupa. Ligue para o número de emergência (veja Início ou a primeira página).",
+        "es": "Actúa rápido si la sangre sale a chorros, forma un charco o empapa la ropa. Llama al número de emergencias (consulta Inicio o la primera página)."
+      },
+      "items": [
+        {
+          "id": "protect",
+          "text": {
+            "en": "Use gloves. If none are available, use a clean plastic bag as a barrier. Ask the person to press their own wound while you prepare.",
+            "pt": "Use luvas. Se não tiver, use um saco plástico limpo como barreira. Peça à pessoa que pressione a própria ferida enquanto você se prepara.",
+            "es": "Usa guantes. Si no tienes, usa una bolsa de plástico limpia como barrera. Pide a la persona que presione su herida mientras te preparas."
+          }
+        },
+        {
+          "id": "press",
+          "text": {
+            "en": "Expose the wound. Press firmly and continuously with gauze or a clean cloth. If an object is stuck in the wound, press around it and leave it in place.",
+            "pt": "Exponha a ferida. Pressione com firmeza e sem parar, usando gaze ou pano limpo. Se houver um objeto preso na ferida, pressione ao redor e não o retire.",
+            "es": "Descubre la herida. Presiona con firmeza y sin parar, usando gasa o un paño limpio. Si hay un objeto clavado, presiona a su alrededor y déjalo en su lugar."
+          }
+        },
+        {
+          "id": "hold",
+          "text": {
+            "en": "Do not lift the cloth to check. If blood soaks through, add more cloth on top and keep firm pressure.",
+            "pt": "Não levante o pano para olhar. Se o sangue atravessar, coloque mais pano por cima e mantenha a pressão firme.",
+            "es": "No levantes el paño para revisar. Si la sangre lo empapa, añade otro encima y mantén la presión firme."
+          }
+        },
+        {
+          "id": "tourniquet",
+          "text": {
+            "en": "For life-threatening arm or leg bleeding that pressure cannot stop, use a commercial tourniquet if trained or guided by the call handler. Place it 5–7 cm above the wound, toward the body, never over a joint.",
+            "pt": "Para sangramento com risco de vida em braço ou perna que não pare com pressão, use um torniquete próprio se tiver treinamento ou orientação de quem atende. Coloque 5–7 cm acima da ferida, em direção ao tronco, nunca sobre uma articulação.",
+            "es": "Para un sangrado que amenaza la vida en un brazo o una pierna y no cede con presión, usa un torniquete comercial si tienes capacitación o te guía quien atiende la llamada. Colócalo 5–7 cm por encima de la herida, hacia el cuerpo, nunca sobre una articulación."
+          }
+        },
+        {
+          "id": "time",
+          "text": {
+            "en": "Tighten the tourniquet until bleeding stops. Write down the time it was applied and tell the crew. Do not loosen or remove it.",
+            "pt": "Aperte o torniquete até o sangramento parar. Anote a hora da aplicação e informe à equipe. Não afrouxe nem retire.",
+            "es": "Aprieta el torniquete hasta que pare el sangrado. Anota la hora de colocación e informa al equipo. No lo aflojes ni lo retires."
+          }
+        },
+        {
+          "id": "warm",
+          "text": {
+            "en": "Help the person lie down if comfortable. Keep them warm, stay with them and watch their breathing until help takes over.",
+            "pt": "Ajude a pessoa a deitar se for confortável. Mantenha-a aquecida, fique ao lado e observe a respiração até a equipe assumir.",
+            "es": "Ayuda a la persona a acostarse si está cómoda. Abrígala, quédate a su lado y vigila su respiración hasta que llegue ayuda."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Severe bleeding is an emergency. Do not give food or drink. If breathing stops or becomes abnormal, start CPR.",
+        "pt": "Sangramento intenso é uma emergência. Não dê comida nem bebida. Se a respiração parar ou ficar anormal, comece a reanimação.",
+        "es": "El sangrado grave es una emergencia. No des comida ni bebida. Si deja de respirar o respira de forma anormal, inicia la reanimación."
+      }
+    },
+    {
+      "id": "choking",
+      "kind": "guide",
+      "icon": "🗣️",
+      "group": "now",
+      "title": {
+        "en": "An adult is choking",
+        "pt": "Adulto engasgado",
+        "es": "Atragantamiento en un adulto"
+      },
+      "intro": {
+        "en": "If the person can cough strongly, encourage coughing and watch them. Act if they cannot cough effectively, speak or breathe.",
+        "pt": "Se a pessoa consegue tossir com força, incentive a tosse e observe. Aja se não conseguir tossir de forma eficaz, falar ou respirar.",
+        "es": "Si la persona puede toser con fuerza, anímala a seguir tosiendo y obsérvala. Actúa si no puede toser eficazmente, hablar o respirar."
+      },
+      "items": [
+        {
+          "id": "call",
+          "text": {
+            "en": "Ask someone to call the emergency number (see Home or the first page). If alone, use speakerphone while helping.",
+            "pt": "Peça a alguém que ligue para o número de emergência (veja Início ou a primeira página). Se estiver só, use o viva-voz enquanto ajuda.",
+            "es": "Pide a alguien que llame al número de emergencias (consulta Inicio o la primera página). Si estás a solas, usa el altavoz mientras ayudas."
+          }
+        },
+        {
+          "id": "back-blows",
+          "text": {
+            "en": "Lean the person forward and support their chest. Give up to 5 firm blows between the shoulder blades with the heel of your hand. Check after each blow and stop if the blockage clears.",
+            "pt": "Incline a pessoa para a frente e apoie o peito. Dê até 5 golpes firmes entre as escápulas com a base da mão. Confira após cada golpe e pare se desengasgar.",
+            "es": "Inclina a la persona hacia delante y sujeta su pecho. Da hasta 5 golpes firmes entre los omóplatos con la base de la mano. Comprueba después de cada golpe y detente si se libera la vía aérea."
+          }
+        },
+        {
+          "id": "thrusts",
+          "text": {
+            "en": "If still choking, stand behind them. Put a fist above the belly button and below the breastbone. Hold it with your other hand and give up to 5 sharp inward and upward thrusts.",
+            "pt": "Se continuar engasgada, fique atrás dela. Coloque um punho acima do umbigo e abaixo do osso do peito. Segure com a outra mão e faça até 5 compressões rápidas para dentro e para cima.",
+            "es": "Si sigue atragantada, ponte detrás. Coloca un puño por encima del ombligo y debajo del esternón. Sujétalo con la otra mano y da hasta 5 compresiones rápidas hacia dentro y arriba."
+          },
+          "note": {
+            "en": "For pregnancy or obesity that prevents reaching around the abdomen, use chest thrusts instead. Place your hands over the lower half of the breastbone and pull straight back.",
+            "pt": "Em gestantes ou se a obesidade impedir envolver o abdômen, faça compressões no peito. Coloque as mãos sobre a metade inferior do osso do peito e puxe diretamente para trás.",
+            "es": "En caso de embarazo o si la obesidad impide rodear el abdomen, usa compresiones en el pecho. Coloca las manos sobre la mitad inferior del esternón y tira directamente hacia atrás."
+          }
+        },
+        {
+          "id": "repeat",
+          "text": {
+            "en": "Alternate up to 5 back blows and up to 5 thrusts until they can breathe or become unresponsive. Stop as soon as the blockage clears.",
+            "pt": "Alterne até 5 golpes nas costas e até 5 compressões até a pessoa respirar ou perder a consciência. Pare assim que desengasgar.",
+            "es": "Alterna hasta 5 golpes en la espalda y hasta 5 compresiones hasta que pueda respirar o pierda el conocimiento. Detente en cuanto se libere la vía aérea."
+          }
+        },
+        {
+          "id": "unresponsive",
+          "text": {
+            "en": "If they become unresponsive, lower them to the floor and start CPR with chest compressions. If trained, add rescue breaths. Remove an object only if clearly visible in the mouth; never sweep blindly with a finger.",
+            "pt": "Se perder a consciência, abaixe a pessoa até o chão e comece a reanimação com compressões no peito. Se tiver treinamento, inclua ventilações. Retire um objeto só se estiver claramente visível na boca; nunca passe o dedo às cegas.",
+            "es": "Si pierde el conocimiento, bájala al suelo e inicia la reanimación con compresiones en el pecho. Si tienes capacitación, añade ventilaciones. Retira un objeto solo si se ve claramente en la boca; nunca introduzcas un dedo a ciegas."
+          }
+        },
+        {
+          "id": "aftercare",
+          "text": {
+            "en": "Get medical help after abdominal or chest thrusts, or if coughing, swallowing trouble or breathing trouble continues.",
+            "pt": "Procure atendimento após compressões abdominais ou no peito, ou se persistirem tosse ou dificuldade para engolir ou respirar.",
+            "es": "Busca atención médica después de compresiones abdominales o torácicas, o si persisten la tos o las dificultades para tragar o respirar."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Infants under 1 year need different handling: up to 5 back blows and up to 5 chest thrusts, never abdominal thrusts. Follow the call handler’s instructions.",
+        "pt": "Bebês menores de 1 ano precisam de outra técnica: até 5 golpes nas costas e até 5 compressões no peito, nunca no abdômen. Siga as orientações de quem atende.",
+        "es": "Los bebés menores de 1 año necesitan otra técnica: hasta 5 golpes en la espalda y hasta 5 compresiones torácicas, nunca abdominales. Sigue las instrucciones de quien atiende la llamada."
+      }
+    },
+    {
+      "id": "burns",
+      "kind": "guide",
+      "icon": "🩹",
+      "group": "now",
+      "title": {
+        "en": "Burns",
+        "pt": "Queimaduras",
+        "es": "Quemaduras"
+      },
+      "intro": {
+        "en": "Stop contact with the heat source without putting yourself at risk. Start cooling promptly.",
+        "pt": "Interrompa o contato com a fonte de calor sem se colocar em risco. Comece a resfriar logo.",
+        "es": "Interrumpe el contacto con la fuente de calor sin ponerte en peligro. Empieza a enfriar de inmediato."
+      },
+      "items": [
+        {
+          "id": "cool",
+          "text": {
+            "en": "Cool the burn under cool running water for 20 minutes. Cool the burn, not the whole body, and keep the rest of the person warm.",
+            "pt": "Resfrie a queimadura em água corrente fresca por 20 minutos. Resfrie a queimadura, não o corpo todo, e mantenha o restante do corpo aquecido.",
+            "es": "Enfría la quemadura con agua corriente fresca durante 20 minutos. Enfría la quemadura, no todo el cuerpo, y abriga el resto del cuerpo."
+          }
+        },
+        {
+          "id": "remove",
+          "text": {
+            "en": "Remove rings, watches and nearby clothing before swelling starts. Leave anything stuck to the skin in place.",
+            "pt": "Retire anéis, relógios e roupas próximas antes de inchar. Não retire nada que esteja grudado na pele.",
+            "es": "Retira anillos, relojes y ropa cercana antes de que aparezca hinchazón. Deja en su lugar todo lo que esté pegado a la piel."
+          }
+        },
+        {
+          "id": "cover",
+          "text": {
+            "en": "After cooling, cover loosely with clean cling film or clean plastic. Lay it over the burn; do not wrap tightly around a limb or cover the face.",
+            "pt": "Após resfriar, cubra sem apertar com filme plástico ou plástico limpo. Apoie sobre a queimadura; não enrole apertado ao redor de braços ou pernas nem cubra o rosto.",
+            "es": "Después de enfriar, cubre sin apretar con película plástica o plástico limpio. Apóyalo sobre la quemadura; no envuelvas una extremidad con presión ni cubras la cara."
+          }
+        },
+        {
+          "id": "avoid",
+          "text": {
+            "en": "Do not use ice, butter, toothpaste or creams. Do not burst blisters.",
+            "pt": "Não use gelo, manteiga, pasta de dente ou cremes. Não estoure bolhas.",
+            "es": "No uses hielo, mantequilla, pasta dental ni cremas. No revientes las ampollas."
+          }
+        },
+        {
+          "id": "special-burns",
+          "text": {
+            "en": "For electrical burns, disconnect the power safely before touching the person; stay away from power lines. For chemicals, avoid contact, brush off dry powder and rinse with plenty of water while getting emergency advice.",
+            "pt": "Em queimaduras elétricas, desligue a energia com segurança antes de tocar na pessoa; fique longe de fios da rede elétrica. Para produtos químicos, evite contato, retire pó seco com cuidado e lave com muita água enquanto pede orientação de emergência.",
+            "es": "En quemaduras eléctricas, corta la corriente de forma segura antes de tocar a la persona; aléjate de los cables eléctricos. Con productos químicos, evita el contacto, retira el polvo seco con cuidado y enjuaga con abundante agua mientras pides orientación de emergencia."
+          }
+        },
+        {
+          "id": "help",
+          "text": {
+            "en": "Get medical help for a burn larger than the person’s palm, deep burns, burns on the face, hands or genitals, and any electrical or chemical burn. Get medical advice for every burn in a child.",
+            "pt": "Procure atendimento para queimadura maior que a palma da mão da pessoa, profunda, no rosto, nas mãos ou nos genitais, e para qualquer queimadura elétrica ou química. Peça orientação médica para toda queimadura em criança.",
+            "es": "Busca atención médica si la quemadura supera el tamaño de la palma de la persona, es profunda, afecta la cara, las manos o los genitales, o es eléctrica o química. Pide orientación médica para toda quemadura en un niño."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Call the emergency number (see Home or the first page) for a large or severe burn, breathing trouble or smoke inhalation. Call while cooling; do not delay help.",
+        "pt": "Ligue para o número de emergência (veja Início ou a primeira página) em queimadura extensa ou grave, dificuldade para respirar ou inalação de fumaça. Ligue enquanto resfria; não adie o socorro.",
+        "es": "Llama al número de emergencias (consulta Inicio o la primera página) ante una quemadura extensa o grave, dificultad para respirar o inhalación de humo. Llama mientras enfrías; no retrases la ayuda."
+      }
+    },
+    {
+      "id": "unconscious-breathing",
+      "kind": "guide",
+      "icon": "🛌",
+      "group": "now",
+      "title": {
+        "en": "Unresponsive but breathing",
+        "pt": "Sem resposta, mas respirando",
+        "es": "No responde, pero respira"
+      },
+      "intro": {
+        "en": "A person who does not respond needs urgent help even if breathing seems normal. Keep the airway open.",
+        "pt": "Uma pessoa que não responde precisa de ajuda urgente, mesmo que pareça respirar normalmente. Mantenha a passagem de ar aberta.",
+        "es": "Una persona que no responde necesita ayuda urgente aunque parezca respirar normalmente. Mantén abierta la vía aérea."
+      },
+      "items": [
+        {
+          "id": "check",
+          "text": {
+            "en": "Check for danger. Speak loudly and tap their shoulders. Tilt the head back, lift the chin and check for normal breathing for no more than 10 seconds.",
+            "pt": "Veja se há perigo. Fale alto e toque nos ombros. Incline a cabeça para trás, eleve o queixo e verifique a respiração normal por no máximo 10 segundos.",
+            "es": "Comprueba si hay peligro. Habla fuerte y toca sus hombros. Inclina la cabeza hacia atrás, levanta el mentón y comprueba la respiración normal durante un máximo de 10 segundos."
+          }
+        },
+        {
+          "id": "call",
+          "text": {
+            "en": "Call the emergency number (see Home or the first page). Use speakerphone and follow instructions.",
+            "pt": "Ligue para o número de emergência (veja Início ou a primeira página). Use o viva-voz e siga as orientações.",
+            "es": "Llama al número de emergencias (consulta Inicio o la primera página). Usa el altavoz y sigue las instrucciones."
+          }
+        },
+        {
+          "id": "position-arms",
+          "text": {
+            "en": "If breathing normally and there is no suspected major injury, kneel beside them. Put the near arm at a right angle, palm up. Hold the far hand against the cheek nearest you.",
+            "pt": "Se respirar normalmente e não houver suspeita de trauma grave, ajoelhe ao lado. Coloque o braço mais próximo em ângulo reto, com a palma para cima. Segure a outra mão contra a bochecha mais próxima de você.",
+            "es": "Si respira normalmente y no sospechas una lesión grave, arrodíllate a su lado. Coloca el brazo cercano en ángulo recto, con la palma hacia arriba. Sostén la otra mano contra la mejilla más cercana a ti."
+          }
+        },
+        {
+          "id": "roll",
+          "text": {
+            "en": "Bend the far knee with the foot on the floor. Pull that knee toward you to roll them onto their side. Bend the upper leg to keep them stable.",
+            "pt": "Dobre o joelho mais distante, mantendo o pé no chão. Puxe esse joelho na sua direção para virar a pessoa de lado. Dobre a perna de cima para dar apoio.",
+            "es": "Dobla la rodilla más alejada, con el pie en el suelo. Tira de esa rodilla hacia ti para girar a la persona de lado. Dobla la pierna superior para darle estabilidad."
+          }
+        },
+        {
+          "id": "airway",
+          "text": {
+            "en": "Gently tilt the head back and lift the chin. Point the mouth downward so fluid can drain. This is the recovery position.",
+            "pt": "Incline a cabeça suavemente para trás e eleve o queixo. Deixe a boca voltada para baixo para escorrer líquidos. Esta é a posição lateral de segurança.",
+            "es": "Inclina suavemente la cabeza hacia atrás y levanta el mentón. Orienta la boca hacia abajo para que salgan los líquidos. Esta es la posición lateral de seguridad."
+          }
+        },
+        {
+          "id": "monitor",
+          "text": {
+            "en": "Stay with them, keep them warm and watch breathing continuously. If it stops or becomes abnormal, roll them onto their back and start CPR.",
+            "pt": "Fique ao lado, mantenha a pessoa aquecida e observe a respiração sem parar. Se parar ou ficar anormal, vire de costas e comece a reanimação.",
+            "es": "Quédate a su lado, abrígala y vigila la respiración continuamente. Si se detiene o se vuelve anormal, gírala boca arriba e inicia la reanimación."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Give nothing by mouth. If a neck or back injury is possible, avoid moving them unless needed for safety, to keep the airway open or to start CPR. Follow the call handler.",
+        "pt": "Não dê nada pela boca. Se houver possível lesão no pescoço ou nas costas, evite mover a pessoa, salvo para protegê-la, manter a passagem de ar aberta ou iniciar a reanimação. Siga quem atende.",
+        "es": "No des nada por la boca. Si puede haber una lesión de cuello o espalda, evita mover a la persona salvo por seguridad, para mantener abierta la vía aérea o iniciar la reanimación. Sigue a quien atiende la llamada."
+      }
+    },
+    {
+      "id": "heat",
+      "kind": "guide",
+      "icon": "🌡️",
+      "group": "now",
+      "title": {
+        "en": "Heat illness",
+        "pt": "Mal-estar pelo calor",
+        "es": "Enfermedad por calor"
+      },
+      "intro": {
+        "en": "Heavy sweating, weakness, headache and nausea can mean heat exhaustion. Confusion, collapse or very hot skin can mean heat stroke, a medical emergency.",
+        "pt": "Suor intenso, fraqueza, dor de cabeça e náusea podem ser exaustão pelo calor. Confusão, desmaio ou pele muito quente podem ser insolação grave, uma emergência médica.",
+        "es": "Sudor intenso, debilidad, dolor de cabeza y náuseas pueden indicar agotamiento por calor. La confusión, el desmayo o la piel muy caliente pueden indicar golpe de calor, una emergencia médica."
+      },
+      "items": [
+        {
+          "id": "move",
+          "text": {
+            "en": "Stop activity. Move the person to shade or a cool room and remove extra clothing.",
+            "pt": "Pare a atividade. Leve a pessoa à sombra ou a um lugar fresco e retire o excesso de roupa.",
+            "es": "Detén la actividad. Lleva a la persona a la sombra o a un lugar fresco y quita la ropa sobrante."
+          }
+        },
+        {
+          "id": "emergency",
+          "text": {
+            "en": "For confusion, collapse, seizures or suspected heat stroke, call the emergency number (see Home or the first page) immediately. Start cooling while someone calls.",
+            "pt": "Se houver confusão, desmaio, convulsões ou suspeita de insolação grave, ligue imediatamente para o número de emergência (veja Início ou a primeira página). Comece a resfriar enquanto alguém liga.",
+            "es": "Ante confusión, desmayo, convulsiones o sospecha de golpe de calor, llama de inmediato al número de emergencias (consulta Inicio o la primera página). Empieza a enfriar mientras alguien llama."
+          }
+        },
+        {
+          "id": "cool",
+          "text": {
+            "en": "Cool rapidly: wet the skin with cool water and fan continuously. Put cold wet cloths or wrapped cold packs on the neck, armpits and groin. Keep cooling until help takes over.",
+            "pt": "Resfrie rápido: molhe a pele com água fresca e abane sem parar. Coloque panos frios molhados ou bolsas frias envoltas em tecido no pescoço, nas axilas e na virilha. Continue até o socorro assumir.",
+            "es": "Enfría rápido: moja la piel con agua fresca y abanica continuamente. Pon paños fríos húmedos o bolsas frías envueltas en tela en el cuello, las axilas y las ingles. Continúa hasta que llegue ayuda."
+          }
+        },
+        {
+          "id": "drink",
+          "text": {
+            "en": "For heat exhaustion, offer small sips of cool water only if fully alert, able to swallow and not vomiting. Give no drinks if confused, drowsy or unconscious, or if heat stroke is suspected.",
+            "pt": "Na exaustão pelo calor, ofereça pequenos goles de água fresca apenas se a pessoa estiver bem alerta, conseguir engolir e não estiver vomitando. Não dê bebida se estiver confusa, sonolenta ou inconsciente, ou se houver suspeita de insolação grave.",
+            "es": "En el agotamiento por calor, ofrece sorbos pequeños de agua fresca solo si la persona está totalmente alerta, puede tragar y no vomita. No des bebidas si está confundida, somnolienta o inconsciente, o si sospechas golpe de calor."
+          }
+        },
+        {
+          "id": "watch",
+          "text": {
+            "en": "Stay with them. If unresponsive but breathing normally, use the recovery position. If not breathing normally, start CPR.",
+            "pt": "Fique ao lado. Se não responder, mas respirar normalmente, use a posição lateral de segurança. Se não respirar normalmente, comece a reanimação.",
+            "es": "Quédate a su lado. Si no responde pero respira normalmente, usa la posición lateral de seguridad. Si no respira normalmente, inicia la reanimación."
+          }
+        },
+        {
+          "id": "review",
+          "text": {
+            "en": "Get medical help if symptoms worsen, vomiting occurs or there is no clear improvement within 30 minutes of cooling.",
+            "pt": "Procure atendimento se os sintomas piorarem, houver vômitos ou não houver melhora clara após 30 minutos de resfriamento.",
+            "es": "Busca atención médica si los síntomas empeoran, hay vómitos o no mejora claramente tras 30 minutos de enfriamiento."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Heat stroke can happen with sweaty or dry skin. Do not wait for a temperature reading or for sweating to stop before calling for help.",
+        "pt": "A insolação grave pode ocorrer com pele suada ou seca. Não espere medir a temperatura ou o suor parar para pedir socorro.",
+        "es": "El golpe de calor puede ocurrir con piel sudorosa o seca. No esperes a medir la temperatura ni a que deje de sudar para pedir ayuda."
+      }
+    },
+    {
+      "id": "safe-water",
+      "kind": "guide",
+      "icon": "💧",
+      "group": "now",
+      "title": {
+        "en": "Make water safer",
+        "pt": "Trate a água",
+        "es": "Trata el agua"
+      },
+      "intro": {
+        "en": "Use sealed bottled water first. If water may contain germs, boil it when possible and follow local health advice.",
+        "pt": "Use primeiro água engarrafada lacrada. Se a água puder conter micróbios, ferva quando possível e siga as orientações locais de saúde.",
+        "es": "Usa primero agua embotellada sellada. Si el agua puede contener microbios, hiérvela cuando sea posible y sigue las indicaciones locales de salud."
+      },
+      "items": [
+        {
+          "id": "settle",
+          "text": {
+            "en": "If water is cloudy, let dirt settle. Pour the clearer water through a clean cloth before boiling or disinfecting. Cloth alone does not make it safe.",
+            "pt": "Se a água estiver turva, deixe a sujeira assentar. Passe a parte mais clara por um pano limpo antes de ferver ou desinfetar. Só o pano não torna a água segura.",
+            "es": "Si el agua está turbia, deja que la suciedad se asiente. Pasa el agua más clara por un paño limpio antes de hervir o desinfectar. El paño por sí solo no la hace segura."
+          }
+        },
+        {
+          "id": "boil",
+          "text": {
+            "en": "Bring water to a rolling boil for 1 minute. Above 2000 m altitude, boil for 3 minutes. Let it cool naturally, covered.",
+            "pt": "Mantenha a água em fervura intensa por 1 minuto. Acima de 2000 m de altitude, ferva por 3 minutos. Deixe esfriar naturalmente, tampada.",
+            "es": "Mantén el agua en ebullición intensa durante 1 minuto. A más de 2000 m de altitud, hierve durante 3 minutos. Deja enfriar de forma natural, tapada."
+          }
+        },
+        {
+          "id": "choose-bleach",
+          "text": {
+            "en": "If you cannot boil, use fresh, plain, unscented liquid household bleach suitable for water disinfection. Check the label: this dose is for 4–6% chlorine only. Do not use scented, thickened or splashless products.",
+            "pt": "Se não puder ferver, use alvejante líquido comum, recente, sem perfume e próprio para desinfetar água. Confira o rótulo: esta dose é apenas para cloro a 4–6%. Não use produtos perfumados, espessados ou antirrespingo.",
+            "es": "Si no puedes hervir, usa blanqueador líquido doméstico común, reciente, sin perfume y apto para desinfectar agua. Revisa la etiqueta: esta dosis es solo para cloro al 4–6%. No uses productos perfumados, espesados ni antisalpicaduras."
+          },
+          "note": {
+            "en": "Household bleach concentrations vary. For any other concentration, follow the label’s drinking-water directions or use another safe source; do not guess.",
+            "pt": "A concentração dos alvejantes domésticos varia. Para outra concentração, siga a dose do rótulo para água de beber ou use outra fonte segura; não adivinhe.",
+            "es": "La concentración de los blanqueadores domésticos varía. Para otra concentración, sigue la dosis de la etiqueta para agua potable o usa otra fuente segura; no adivines."
+          }
+        },
+        {
+          "id": "dose",
+          "text": {
+            "en": "For 4–6% chlorine bleach, add 2 drops per liter of clear water. Use 4 drops per liter if the water is still cloudy or is very cold. Mix well.",
+            "pt": "Para alvejante com cloro a 4–6%, adicione 2 gotas por litro de água clara. Use 4 gotas por litro se a água ainda estiver turva ou muito fria. Misture bem.",
+            "es": "Para blanqueador con cloro al 4–6%, añade 2 gotas por litro de agua clara. Usa 4 gotas por litro si el agua sigue turbia o está muy fría. Mezcla bien."
+          }
+        },
+        {
+          "id": "wait",
+          "text": {
+            "en": "Wait at least 30 minutes. A slight chlorine smell is expected. If there is no smell, repeat the same dose and wait 15 more minutes; if still absent, use another safe source.",
+            "pt": "Espere pelo menos 30 minutos. Um leve cheiro de cloro é esperado. Se não houver cheiro, repita a mesma dose e espere mais 15 minutos; se continuar sem cheiro, use outra fonte segura.",
+            "es": "Espera al menos 30 minutos. Es normal un ligero olor a cloro. Si no hay olor, repite la misma dosis y espera otros 15 minutos; si sigue sin olor, usa otra fuente segura."
+          }
+        },
+        {
+          "id": "store",
+          "text": {
+            "en": "Store treated water in clean, sanitized containers with tight lids. Pour it out without putting hands or cups inside. Use safe water for drinking, cooking and brushing teeth.",
+            "pt": "Guarde a água tratada em recipientes limpos e higienizados, bem tampados. Sirva sem colocar mãos ou copos dentro. Use água segura para beber, cozinhar e escovar os dentes.",
+            "es": "Guarda el agua tratada en recipientes limpios y desinfectados, bien tapados. Sírvela sin meter las manos ni los vasos. Usa agua segura para beber, cocinar y cepillarte los dientes."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Boiling and bleach do not remove fuel, toxic chemicals or salt. Use another source if these are suspected. Bleach does not reliably kill every parasite; boiling is safer for germs.",
+        "pt": "Ferver e usar cloro não removem combustíveis, produtos químicos tóxicos ou sal. Use outra fonte se houver essa suspeita. O cloro não elimina todos os parasitas de forma confiável; ferver é mais seguro contra micróbios.",
+        "es": "Hervir y usar cloro no eliminan combustibles, sustancias químicas tóxicas ni sal. Usa otra fuente si sospechas su presencia. El cloro no elimina todos los parásitos de forma fiable; hervir es más seguro contra los microbios."
+      }
+    },
+    {
+      "id": "power-outage",
+      "kind": "guide",
+      "icon": "🔦",
+      "group": "now",
+      "title": {
+        "en": "Power outage",
+        "pt": "Falta de energia",
+        "es": "Corte de electricidad"
+      },
+      "intro": {
+        "en": "Use your supplies calmly and listen for official updates. Plan for light, safe food and essential medical equipment.",
+        "pt": "Use os suprimentos com calma e acompanhe os avisos oficiais. Cuide da iluminação, dos alimentos e dos equipamentos médicos essenciais.",
+        "es": "Usa tus suministros con calma y escucha los avisos oficiales. Atiende la iluminación, los alimentos y los equipos médicos esenciales."
+      },
+      "items": [
+        {
+          "id": "light",
+          "text": {
+            "en": "Use flashlights or headlamps, not candles. Keep one within reach.",
+            "pt": "Use lanternas comuns ou de cabeça, não velas. Deixe uma ao alcance.",
+            "es": "Usa linternas comunes o de cabeza, no velas. Deja una al alcance."
+          }
+        },
+        {
+          "id": "cold-food",
+          "text": {
+            "en": "Keep fridge and freezer doors closed. Food stays cold for about 4 hours in a fridge, 48 hours in a full freezer and 24 hours in a half-full freezer.",
+            "pt": "Mantenha geladeira e freezer fechados. Os alimentos ficam frios por cerca de 4 horas na geladeira, 48 horas no freezer cheio e 24 horas no freezer meio cheio.",
+            "es": "Mantén cerrados el refrigerador y el congelador. Los alimentos se conservan fríos unas 4 horas en el refrigerador, 48 horas en un congelador lleno y 24 horas en uno a medio llenar."
+          }
+        },
+        {
+          "id": "discard",
+          "text": {
+            "en": "After 4 hours without power, discard refrigerated meat, fish, milk, eggs and leftovers unless kept at 4 °C or below with ice. Never taste food to check safety.",
+            "pt": "Após 4 horas sem energia, descarte carnes, peixes, leite, ovos e sobras da geladeira, a menos que tenham sido mantidos a 4 °C ou menos com gelo. Nunca prove para saber se estão seguros.",
+            "es": "Tras 4 horas sin electricidad, desecha carnes, pescado, leche, huevos y sobras refrigeradas, salvo que se hayan mantenido a 4 °C o menos con hielo. Nunca pruebes un alimento para comprobar si es seguro."
+          }
+        },
+        {
+          "id": "unplug",
+          "text": {
+            "en": "Unplug sensitive electronics and turn off cooking appliances. Leave one light on so you know when power returns.",
+            "pt": "Tire eletrônicos sensíveis da tomada e desligue aparelhos de cozinha. Deixe uma luz ligada para perceber quando a energia voltar.",
+            "es": "Desenchufa los aparatos electrónicos sensibles y apaga los de cocina. Deja una luz encendida para saber cuándo vuelve la electricidad."
+          }
+        },
+        {
+          "id": "outdoors",
+          "text": {
+            "en": "Use generators, camping stoves, grills and charcoal only outdoors, far from windows, doors and vents. Keep generators at least 6 m (20 ft) from buildings, with exhaust pointing away.",
+            "pt": "Use geradores, fogareiros, churrasqueiras e carvão só ao ar livre, longe de janelas, portas e entradas de ar. Mantenha geradores a pelo menos 6 m das construções, com o escape voltado para longe.",
+            "es": "Usa generadores, estufas de campamento, parrillas y carbón solo al aire libre, lejos de ventanas, puertas y ventilaciones. Mantén los generadores al menos a 6 m de los edificios, con el escape dirigido hacia afuera."
+          }
+        },
+        {
+          "id": "neighbors",
+          "text": {
+            "en": "Check on neighbors, especially people living alone or using powered medical devices. Move to a safe place if essential care or a safe temperature cannot be maintained.",
+            "pt": "Veja como estão os vizinhos, sobretudo quem mora só ou usa aparelhos médicos elétricos. Vá para um local seguro se não puder manter cuidados essenciais ou uma temperatura segura.",
+            "es": "Comprueba cómo están tus vecinos, sobre todo quienes viven solos o usan equipos médicos eléctricos. Ve a un lugar seguro si no se pueden mantener los cuidados esenciales o una temperatura segura."
+          }
+        },
+        {
+          "id": "phone",
+          "text": {
+            "en": "Save phone battery: lower brightness, use power-saving mode and send short text messages. Use the battery radio for updates.",
+            "pt": "Poupe a bateria do celular: reduza o brilho, ative a economia de energia e envie mensagens de texto curtas. Use o rádio a pilha para ouvir avisos.",
+            "es": "Ahorra batería del teléfono: baja el brillo, activa el ahorro de energía y envía mensajes de texto cortos. Usa la radio a pilas para escuchar avisos."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Carbon monoxide has no smell and can kill. Never run an engine or burn fuel indoors or in a garage, even with doors open. If an alarm sounds or people feel dizzy or sick, leave and call for help.",
+        "pt": "O monóxido de carbono não tem cheiro e pode matar. Nunca ligue motores nem queime combustível dentro de casa ou na garagem, mesmo com portas abertas. Se o alarme tocar ou houver tontura ou mal-estar, saia e peça socorro.",
+        "es": "El monóxido de carbono no tiene olor y puede matar. Nunca enciendas motores ni quemes combustible dentro de casa o en un garaje, aunque las puertas estén abiertas. Si suena la alarma o hay mareos o malestar, sal y pide ayuda."
+      }
+    },
+    {
+      "id": "flood",
+      "kind": "guide",
+      "icon": "🌊",
+      "group": "now",
+      "title": {
+        "en": "Flood",
+        "pt": "Enchente",
+        "es": "Inundación"
+      },
+      "intro": {
+        "en": "Move to higher ground early and follow evacuation orders. Do not wait for water to enter your home.",
+        "pt": "Vá cedo para um local mais alto e siga as ordens de evacuação. Não espere a água entrar em casa.",
+        "es": "Ve pronto a un lugar más alto y sigue las órdenes de evacuación. No esperes a que el agua entre en casa."
+      },
+      "items": [
+        {
+          "id": "leave",
+          "text": {
+            "en": "Take your go-bag and leave by a dry, safe route. Keep away from riverbanks, drains and low crossings.",
+            "pt": "Pegue a mochila de emergência e saia por um caminho seco e seguro. Fique longe de margens de rios, bueiros e passagens baixas.",
+            "es": "Toma tu mochila de emergencia y sal por una ruta seca y segura. Aléjate de las orillas de ríos, los desagües y los pasos bajos."
+          }
+        },
+        {
+          "id": "no-crossing",
+          "text": {
+            "en": "Never walk or drive through moving water. Just 15 cm can knock you down, and 30 cm can float a small car. Turn around; choose another route.",
+            "pt": "Nunca atravesse água em movimento a pé ou de carro. Apenas 15 cm podem derrubar uma pessoa, e 30 cm podem fazer um carro pequeno flutuar. Volte e escolha outro caminho.",
+            "es": "Nunca cruces agua en movimiento a pie ni en vehículo. Solo 15 cm pueden derribarte y 30 cm pueden hacer flotar un auto pequeño. Da la vuelta y busca otra ruta."
+          }
+        },
+        {
+          "id": "power",
+          "text": {
+            "en": "Turn off power at the main switch only if you can reach it from a dry place with dry hands. Never enter water to reach a switch or appliance.",
+            "pt": "Desligue o disjuntor geral apenas se puder alcançá-lo de um local seco, com as mãos secas. Nunca entre na água para alcançar um interruptor ou aparelho.",
+            "es": "Corta la electricidad en el interruptor principal solo si puedes alcanzarlo desde un lugar seco y con las manos secas. Nunca entres en el agua para llegar a un interruptor o aparato."
+          }
+        },
+        {
+          "id": "avoid-water",
+          "text": {
+            "en": "Avoid all flood water. It may hide sewage, chemicals, sharp objects or live electricity. Keep children and pets away.",
+            "pt": "Evite toda água de enchente. Ela pode esconder esgoto, produtos químicos, objetos cortantes ou eletricidade. Afaste crianças e animais.",
+            "es": "Evita toda el agua de inundación. Puede ocultar aguas residuales, sustancias químicas, objetos cortantes o electricidad. Mantén alejados a los niños y los animales."
+          }
+        },
+        {
+          "id": "return",
+          "text": {
+            "en": "Return only when authorities say it is safe. Photograph damage from a safe place before cleaning. Stay away from damaged buildings and fallen wires.",
+            "pt": "Volte só quando as autoridades liberarem. Fotografe os danos de um local seguro antes de limpar. Afaste-se de construções danificadas e fios caídos.",
+            "es": "Regresa solo cuando lo autoricen las autoridades. Fotografía los daños desde un lugar seguro antes de limpiar. Aléjate de edificios dañados y cables caídos."
+          }
+        },
+        {
+          "id": "water-food",
+          "text": {
+            "en": "After a flood, use sealed bottled water or boil water as directed in Safe water and by local authorities. Throw away food touched by flood water.",
+            "pt": "Após a enchente, use água engarrafada lacrada ou ferva a água conforme o guia de água e as autoridades locais. Descarte alimentos que tocaram a água da enchente.",
+            "es": "Después de una inundación, usa agua embotellada sellada o hierve el agua según la guía de agua y las autoridades locales. Desecha los alimentos que tocaron el agua de inundación."
+          }
+        }
+      ],
+      "warning": {
+        "en": "If trapped, move to the highest safe level and call the emergency number (see Home or the first page). Do not enter a closed attic with no way out. Boiling does not remove chemical contamination.",
+        "pt": "Se ficar preso, vá ao ponto seguro mais alto e ligue para o número de emergência (veja Início ou a primeira página). Não entre em um sótão fechado sem saída. Ferver não remove contaminação química.",
+        "es": "Si quedas atrapado, ve al nivel seguro más alto y llama al número de emergencias (consulta Inicio o la primera página). No entres en un ático cerrado sin salida. Hervir no elimina la contaminación química."
+      }
+    },
+    {
+      "id": "landslide",
+      "kind": "guide",
+      "icon": "⛰️",
+      "group": "now",
+      "title": {
+        "en": "Landslide",
+        "pt": "Deslizamento de terra",
+        "es": "Deslizamiento de tierra"
+      },
+      "intro": {
+        "en": "Leave early if a slope may be moving. Landslides can happen suddenly, especially during or after heavy rain.",
+        "pt": "Saia cedo se houver sinais de movimento na encosta. Deslizamentos podem ocorrer de repente, principalmente durante ou após chuva forte.",
+        "es": "Sal pronto si hay señales de movimiento en una ladera. Los deslizamientos pueden ocurrir de repente, especialmente durante o después de lluvias fuertes."
+      },
+      "items": [
+        {
+          "id": "signs",
+          "text": {
+            "en": "Watch for new cracks in the ground or walls, leaning trees or posts, and doors that suddenly stick.",
+            "pt": "Observe rachaduras novas no chão ou nas paredes, árvores ou postes inclinados e portas que começam a emperrar.",
+            "es": "Observa grietas nuevas en el suelo o las paredes, árboles o postes inclinados y puertas que empiezan a atascarse."
+          }
+        },
+        {
+          "id": "water-sound",
+          "text": {
+            "en": "Treat sudden muddy water, new springs, cracking sounds or a growing rumble as warnings. Do not go closer to investigate.",
+            "pt": "Considere água que fica barrenta de repente, novas nascentes, estalos ou um estrondo crescente como alertas. Não se aproxime para investigar.",
+            "es": "Considera el agua que se vuelve lodosa de repente, nuevos manantiales, crujidos o un estruendo creciente como señales de alerta. No te acerques a investigar."
+          }
+        },
+        {
+          "id": "leave",
+          "text": {
+            "en": "Leave immediately for stable ground away from the slope and its downhill path. Avoid stream channels, valleys and bridges in the slide’s path.",
+            "pt": "Saia imediatamente para terreno estável, longe da encosta e do caminho de descida da terra. Evite canais de água, vales e pontes nesse caminho.",
+            "es": "Sal de inmediato hacia terreno estable, lejos de la ladera y de la trayectoria del deslizamiento. Evita cauces, valles y puentes en esa trayectoria."
+          }
+        },
+        {
+          "id": "alert",
+          "text": {
+            "en": "Warn neighbors as you leave, without delaying your escape. From safety, alert civil defense or local emergency services (see Home or the first page). Give the location and signs you saw.",
+            "pt": "Avise os vizinhos ao sair, sem atrasar sua fuga. De um lugar seguro, alerte a defesa civil ou o serviço de emergência local (veja Início ou a primeira página). Informe o local e os sinais observados.",
+            "es": "Avisa a los vecinos al salir, sin retrasar tu escape. Desde un lugar seguro, avisa a protección civil o a los servicios de emergencia locales (consulta Inicio o la primera página). Indica la ubicación y las señales observadas."
+          }
+        },
+        {
+          "id": "stay-away",
+          "text": {
+            "en": "Keep away after the first slide; more may follow. Report trapped people without entering the slide area. Return only when authorities allow it.",
+            "pt": "Fique longe após o primeiro deslizamento; outros podem ocorrer. Informe sobre pessoas presas sem entrar na área. Só volte quando as autoridades permitirem.",
+            "es": "Mantente lejos después del primer deslizamiento; puede haber más. Informa sobre personas atrapadas sin entrar en la zona. Regresa solo cuando lo permitan las autoridades."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Do not stay to collect belongings or film the slope. Never cross moving mud or debris.",
+        "pt": "Não fique para buscar objetos ou filmar a encosta. Nunca atravesse lama ou destroços em movimento.",
+        "es": "No te quedes a recoger pertenencias ni a grabar la ladera. Nunca cruces lodo ni escombros en movimiento."
+      }
+    },
+    {
+      "id": "fire",
+      "kind": "guide",
+      "icon": "🔥",
+      "group": "now",
+      "title": {
+        "en": "Fire in a building",
+        "pt": "Incêndio em uma construção",
+        "es": "Incendio en un edificio"
+      },
+      "intro": {
+        "en": "Get out immediately and warn others on the way. Leave belongings behind.",
+        "pt": "Saia imediatamente e avise os outros no caminho. Deixe os objetos para trás.",
+        "es": "Sal de inmediato y avisa a los demás por el camino. Deja tus pertenencias."
+      },
+      "items": [
+        {
+          "id": "escape",
+          "text": {
+            "en": "Use the nearest safe exit or your second escape route if the first is blocked. Use stairs; never use elevators.",
+            "pt": "Use a saída segura mais próxima ou a segunda rota de fuga se a primeira estiver bloqueada. Use escadas; nunca use elevadores.",
+            "es": "Usa la salida segura más cercana o la segunda ruta de escape si la primera está bloqueada. Usa las escaleras; nunca los ascensores."
+          }
+        },
+        {
+          "id": "smoke",
+          "text": {
+            "en": "Stay low under smoke and crawl if needed. Smoke can overwhelm you quickly.",
+            "pt": "Fique abaixo da fumaça e engatinhe se necessário. A fumaça pode incapacitar rapidamente.",
+            "es": "Mantente por debajo del humo y gatea si hace falta. El humo puede incapacitarte rápidamente."
+          }
+        },
+        {
+          "id": "doors",
+          "text": {
+            "en": "Before opening a closed door, feel the door and handle with the back of your hand. If hot or smoke is coming through, leave it closed and use another exit.",
+            "pt": "Antes de abrir uma porta fechada, toque na porta e na maçaneta com as costas da mão. Se estiverem quentes ou sair fumaça pelas frestas, mantenha fechada e use outra saída.",
+            "es": "Antes de abrir una puerta cerrada, toca la puerta y la manija con el dorso de la mano. Si están calientes o sale humo por las rendijas, déjala cerrada y usa otra salida."
+          }
+        },
+        {
+          "id": "close",
+          "text": {
+            "en": "Close doors behind you as you leave, without locking them or delaying escape.",
+            "pt": "Feche as portas ao sair, sem trancar nem atrasar a fuga.",
+            "es": "Cierra las puertas al salir, sin poner llave ni retrasar el escape."
+          }
+        },
+        {
+          "id": "clothes",
+          "text": {
+            "en": "If your clothes catch fire: stop, drop to the ground, cover your face and roll until the flames go out. Do not run.",
+            "pt": "Se sua roupa pegar fogo: pare, deite no chão, cubra o rosto e role até apagar as chamas. Não corra.",
+            "es": "Si tu ropa se prende fuego: detente, tírate al suelo, cubre la cara y rueda hasta apagar las llamas. No corras."
+          }
+        },
+        {
+          "id": "meet",
+          "text": {
+            "en": "Go to the agreed meeting point. From outside, call the emergency number (see Home or the first page). Tell firefighters if anyone is missing and where they may be.",
+            "pt": "Vá ao ponto de encontro combinado. Do lado de fora, ligue para o número de emergência (veja Início ou a primeira página). Informe aos bombeiros se alguém está desaparecido e onde pode estar.",
+            "es": "Ve al punto de encuentro acordado. Desde afuera, llama al número de emergencias (consulta Inicio o la primera página). Informa a los bomberos si falta alguien y dónde podría estar."
+          }
+        },
+        {
+          "id": "trapped",
+          "text": {
+            "en": "If you cannot get out, close the door between you and the fire. Call for help and give your exact room location. Signal from a window if safe.",
+            "pt": "Se não conseguir sair, feche a porta entre você e o fogo. Peça socorro e diga exatamente em qual cômodo está. Sinalize pela janela se for seguro.",
+            "es": "Si no puedes salir, cierra la puerta entre tú y el fuego. Pide ayuda e indica exactamente en qué habitación estás. Haz señales desde una ventana si es seguro."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Stay outside. Never go back in for a person, pet or belongings; tell firefighters who needs rescue.",
+        "pt": "Fique do lado de fora. Nunca volte para buscar pessoas, animais ou objetos; diga aos bombeiros quem precisa de resgate.",
+        "es": "Quédate afuera. Nunca vuelvas a entrar por personas, animales ni pertenencias; informa a los bomberos quién necesita rescate."
+      }
+    },
+    {
+      "id": "earthquake",
+      "kind": "guide",
+      "icon": "🏚️",
+      "group": "now",
+      "title": {
+        "en": "Earthquake",
+        "pt": "Terremoto",
+        "es": "Terremoto"
+      },
+      "intro": {
+        "en": "Protect yourself from falling objects while the ground shakes. Do not rush outside from a building.",
+        "pt": "Proteja-se de objetos que caem enquanto o chão treme. Não corra para fora de uma construção.",
+        "es": "Protégete de los objetos que caen mientras tiembla el suelo. No corras hacia afuera de un edificio."
+      },
+      "items": [
+        {
+          "id": "drop",
+          "text": {
+            "en": "Drop onto your hands and knees. Cover your head and neck with your arms.",
+            "pt": "Abaixe-se sobre mãos e joelhos. Proteja a cabeça e o pescoço com os braços.",
+            "es": "Agáchate sobre manos y rodillas. Cubre la cabeza y el cuello con los brazos."
+          }
+        },
+        {
+          "id": "cover",
+          "text": {
+            "en": "Take cover under a sturdy table if nearby. Hold on to it and move with it until the shaking stops. If there is no table, stay low near an interior wall and protect your head.",
+            "pt": "Abrigue-se sob uma mesa firme se houver uma perto. Segure nela e acompanhe seu movimento até o tremor parar. Se não houver mesa, fique abaixado perto de uma parede interna e proteja a cabeça.",
+            "es": "Cúbrete debajo de una mesa resistente si hay una cerca. Sujétala y muévete con ella hasta que pare el temblor. Si no hay mesa, mantente agachado junto a una pared interior y protege la cabeza."
+          }
+        },
+        {
+          "id": "windows",
+          "text": {
+            "en": "Stay away from windows, shelves and heavy hanging objects. Stay indoors while it shakes; do not use elevators.",
+            "pt": "Afaste-se de janelas, estantes e objetos pesados pendurados. Fique dentro durante o tremor; não use elevadores.",
+            "es": "Aléjate de ventanas, estantes y objetos pesados colgantes. Quédate dentro mientras tiembla; no uses ascensores."
+          }
+        },
+        {
+          "id": "outside",
+          "text": {
+            "en": "If already outside, move to open space away from buildings, trees and power lines. Drop low and protect your head.",
+            "pt": "Se já estiver fora, vá a um espaço aberto, longe de construções, árvores e fios elétricos. Abaixe-se e proteja a cabeça.",
+            "es": "Si ya estás afuera, ve a un espacio abierto, lejos de edificios, árboles y cables eléctricos. Agáchate y protege la cabeza."
+          }
+        },
+        {
+          "id": "after",
+          "text": {
+            "en": "When shaking stops, check for injuries and hazards. If you smell gas or hear hissing, leave immediately; do not use switches, flames or a phone inside.",
+            "pt": "Quando parar, verifique ferimentos e perigos. Se sentir cheiro de gás ou ouvir um chiado, saia imediatamente; não use interruptores, chamas nem celular dentro do local.",
+            "es": "Cuando pare, revisa si hay lesiones y peligros. Si hueles gas u oyes un silbido, sal de inmediato; no uses interruptores, llamas ni el teléfono dentro."
+          }
+        },
+        {
+          "id": "aftershocks",
+          "text": {
+            "en": "Expect aftershocks. Drop, cover and hold on again if shaking returns. Keep away from damaged buildings and follow official evacuation advice.",
+            "pt": "Espere novos tremores. Abaixe-se, proteja-se e segure firme se voltar a tremer. Afaste-se de construções danificadas e siga as orientações oficiais de evacuação.",
+            "es": "Espera réplicas. Agáchate, cúbrete y sujétate de nuevo si vuelve a temblar. Aléjate de edificios dañados y sigue las indicaciones oficiales de evacuación."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Near the coast, strong or long shaking can mean a tsunami. Once shaking stops, move inland or to higher ground without waiting for an alert.",
+        "pt": "Perto do litoral, um tremor forte ou longo pode indicar tsunami. Assim que parar, vá para o interior ou para um local mais alto sem esperar um alerta.",
+        "es": "Cerca de la costa, un temblor fuerte o prolongado puede indicar un tsunami. Cuando pare, ve tierra adentro o a un lugar más alto sin esperar una alerta."
+      }
+    },
+    {
+      "id": "gas-leak",
+      "kind": "guide",
+      "icon": "⚠️",
+      "group": "now",
+      "title": {
+        "en": "Gas leak",
+        "pt": "Vazamento de gás",
+        "es": "Fuga de gas"
+      },
+      "intro": {
+        "en": "If you smell gas or hear a leak, leave promptly. A spark can cause an explosion.",
+        "pt": "Se sentir cheiro de gás ou ouvir um vazamento, saia logo. Uma faísca pode causar uma explosão.",
+        "es": "Si hueles gas u oyes una fuga, sal pronto. Una chispa puede causar una explosión."
+      },
+      "items": [
+        {
+          "id": "no-switches",
+          "text": {
+            "en": "Do not switch lights or appliances on or off. Do not plug in or unplug anything, use doorbells or use a phone inside.",
+            "pt": "Não ligue nem desligue luzes ou aparelhos. Não coloque nem retire nada da tomada, não use campainhas nem celular dentro do local.",
+            "es": "No enciendas ni apagues luces o aparatos. No conectes ni desconectes nada, no uses timbres ni el teléfono dentro."
+          }
+        },
+        {
+          "id": "no-flames",
+          "text": {
+            "en": "Do not smoke, light matches or use any flame. Do not start a vehicle near the leak.",
+            "pt": "Não fume, acenda fósforos nem use chamas. Não ligue veículos perto do vazamento.",
+            "es": "No fumes, enciendas fósforos ni uses llamas. No arranques vehículos cerca de la fuga."
+          }
+        },
+        {
+          "id": "ventilate",
+          "text": {
+            "en": "Open doors and windows manually only if easy to do on your way out. Do not use fans or delay leaving to ventilate.",
+            "pt": "Abra portas e janelas manualmente apenas se for fácil ao sair. Não use ventiladores nem adie a saída para ventilar.",
+            "es": "Abre puertas y ventanas manualmente solo si es fácil al salir. No uses ventiladores ni retrases la salida para ventilar."
+          }
+        },
+        {
+          "id": "valve",
+          "text": {
+            "en": "Close the gas valve only if you know where it is and can reach it easily and safely on the way out. Do not search for the leak.",
+            "pt": "Feche o registro de gás só se souber onde fica e puder alcançá-lo com facilidade e segurança ao sair. Não procure o vazamento.",
+            "es": "Cierra la válvula de gas solo si sabes dónde está y puedes alcanzarla con facilidad y seguridad al salir. No busques la fuga."
+          }
+        },
+        {
+          "id": "leave-call",
+          "text": {
+            "en": "Get everyone outside and move away. From a safe place, call the gas emergency service or the emergency number (see Home or the first page). Warn others to stay away.",
+            "pt": "Tire todos do local e afaste-se. De um lugar seguro, ligue para a emergência do gás ou para o número de emergência (veja Início ou a primeira página). Avise os outros para não se aproximarem.",
+            "es": "Saca a todos y aléjate. Desde un lugar seguro, llama al servicio de emergencias de gas o al número de emergencias (consulta Inicio o la primera página). Avisa a los demás que no se acerquen."
+          }
+        }
+      ],
+      "warning": {
+        "en": "Do not go back in or reopen the gas valve until a qualified professional says it is safe.",
+        "pt": "Não volte nem reabra o registro até um profissional qualificado liberar.",
+        "es": "No vuelvas a entrar ni abras la válvula hasta que un profesional calificado indique que es seguro."
+      }
+    },
+    {
+      "id": "water-store",
+      "kind": "list",
+      "icon": "🚰",
+      "group": "prepare",
+      "title": {
+        "en": "Store water",
+        "pt": "Guarde água",
+        "es": "Almacena agua"
+      },
+      "intro": {
+        "en": "Build your supply gradually and keep it easy to reach. Allow extra water for heat, illness, pregnancy, breastfeeding and pets.",
+        "pt": "Monte sua reserva aos poucos e deixe-a fácil de alcançar. Reserve mais água para calor, doença, gestação, amamentação e animais.",
+        "es": "Forma tu reserva poco a poco y déjala al alcance. Prevé más agua para calor, enfermedad, embarazo, lactancia y animales."
+      },
+      "items": [
+        {
+          "id": "amount",
+          "text": {
+            "en": "Water: at least 4 L per person per day for drinking and basic food preparation, for at least 3 days; aim for 2 weeks. Store extra for washing and sanitation.",
+            "pt": "Água: pelo menos 4 L por pessoa por dia para beber e preparar alimentos básicos, por no mínimo 3 dias; tente chegar a 2 semanas. Guarde mais para higiene e limpeza.",
+            "es": "Agua: al menos 4 L por persona al día para beber y preparar alimentos básicos, durante un mínimo de 3 días; procura llegar a 2 semanas. Guarda más para higiene y limpieza."
+          }
+        },
+        {
+          "id": "containers",
+          "text": {
+            "en": "Containers: use sealed bottled water or cleaned and sanitized food-grade containers with tight lids. Never reuse containers that held chemicals.",
+            "pt": "Recipientes: use água engarrafada lacrada ou recipientes próprios para alimentos, limpos, higienizados e bem tampados. Nunca reutilize embalagens que continham produtos químicos.",
+            "es": "Recipientes: usa agua embotellada sellada o recipientes aptos para alimentos, limpios, desinfectados y bien tapados. Nunca reutilices envases que contenían sustancias químicas."
+          }
+        },
+        {
+          "id": "label",
+          "text": {
+            "en": "Labels: write “drinking water” and the filling date on each container. Keep a separate marked supply of non-drinking water.",
+            "pt": "Rótulos: escreva “água potável” e a data de enchimento em cada recipiente. Separe e identifique a água que não serve para beber.",
+            "es": "Etiquetas: escribe “agua potable” y la fecha de llenado en cada recipiente. Separa e identifica el agua que no es para beber."
+          }
+        },
+        {
+          "id": "storage",
+          "text": {
+            "en": "Storage: keep water in a cool, dark place, away from fuel, pesticides and cleaning products. Use smaller containers that you can lift safely.",
+            "pt": "Armazenamento: guarde em local fresco e escuro, longe de combustíveis, pesticidas e produtos de limpeza. Use recipientes menores que consiga levantar com segurança.",
+            "es": "Almacenamiento: guarda el agua en un lugar fresco y oscuro, lejos de combustibles, pesticidas y productos de limpieza. Usa recipientes pequeños que puedas levantar con seguridad."
+          }
+        },
+        {
+          "id": "rotate",
+          "text": {
+            "en": "Rotation: replace water you filled yourself every 6 months. For factory-sealed water, follow the label’s storage and expiry directions. Replace leaking or damaged containers.",
+            "pt": "Troca: renove a água que você mesmo envasou a cada 6 meses. Para água lacrada de fábrica, siga as orientações de armazenamento e validade do rótulo. Troque recipientes com vazamento ou danos.",
+            "es": "Rotación: cambia el agua que envasaste cada 6 meses. Para agua sellada de fábrica, sigue las indicaciones de almacenamiento y vencimiento de la etiqueta. Cambia los recipientes con fugas o daños."
+          }
+        },
+        {
+          "id": "treatment",
+          "text": {
+            "en": "Treatment supplies: keep a water filter with its instructions, replacement parts and plain unscented bleach suitable for water treatment. Check the chlorine concentration and expiry; use the Safe water guide for dosing.",
+            "pt": "Tratamento: guarde um filtro de água com instruções, peças de reposição e alvejante comum sem perfume próprio para tratar água. Confira a concentração de cloro e a validade; use o guia de água para a dose.",
+            "es": "Tratamiento: guarda un filtro de agua con instrucciones, repuestos y blanqueador común sin perfume apto para tratar agua. Revisa la concentración de cloro y el vencimiento; usa la guía de agua para la dosis."
+          },
+          "note": {
+            "en": "Many portable filters do not remove viruses or chemicals. Read what yours can remove; boiling or disinfection may still be needed.",
+            "pt": "Muitos filtros portáteis não removem vírus nem produtos químicos. Veja o que o seu remove; ainda pode ser necessário ferver ou desinfetar.",
+            "es": "Muchos filtros portátiles no eliminan virus ni sustancias químicas. Comprueba qué elimina el tuyo; aún puede hacer falta hervir o desinfectar."
+          }
+        }
+      ]
+    },
+    {
+      "id": "food-store",
+      "kind": "list",
+      "icon": "🥫",
+      "group": "prepare",
+      "title": {
+        "en": "Store food",
+        "pt": "Guarde alimentos",
+        "es": "Almacena alimentos"
+      },
+      "intro": {
+        "en": "Keep familiar, non-perishable food for at least 3 days; aim for 2 weeks. Choose mostly foods you can eat without cooking or refrigeration.",
+        "pt": "Guarde alimentos conhecidos e não perecíveis para pelo menos 3 dias; tente chegar a 2 semanas. Prefira opções que dispensem cozimento e geladeira.",
+        "es": "Guarda alimentos conocidos y no perecederos para al menos 3 días; procura llegar a 2 semanas. Prioriza opciones que no necesiten cocción ni refrigeración."
+      },
+      "items": [
+        {
+          "id": "canned",
+          "text": {
+            "en": "Canned goods: beans, vegetables, fruit, fish or meat that your household eats. Choose small portions that can be finished after opening.",
+            "pt": "Enlatados: feijão, legumes, frutas, peixe ou carne que sua família costuma comer. Escolha porções pequenas para consumir tudo após abrir.",
+            "es": "Conservas: frijoles, verduras, frutas, pescado o carne que coma tu familia. Elige porciones pequeñas que se puedan terminar al abrirlas."
+          }
+        },
+        {
+          "id": "ready",
+          "text": {
+            "en": "Ready-to-eat food: shelf-stable meals, crackers and other familiar foods that need no added water.",
+            "pt": "Alimentos prontos: refeições que dispensam geladeira, biscoitos salgados e outros alimentos conhecidos que não precisem de água.",
+            "es": "Alimentos listos: comidas que no necesiten refrigeración, galletas saladas y otros alimentos conocidos que no requieran agua."
+          }
+        },
+        {
+          "id": "dry-staples",
+          "text": {
+            "en": "Dry staples: rice, pasta and beans, if you also store enough safe water and fuel to cook them.",
+            "pt": "Alimentos secos: arroz, macarrão e feijão, se também houver água segura e combustível suficientes para cozinhar.",
+            "es": "Alimentos secos: arroz, pasta y frijoles, si también guardas suficiente agua segura y combustible para cocinarlos."
+          }
+        },
+        {
+          "id": "breakfast",
+          "text": {
+            "en": "Breakfast foods: oats and powdered milk, with safe water and any cooking fuel they need.",
+            "pt": "Café da manhã: aveia e leite em pó, com água segura e o combustível necessário para preparar.",
+            "es": "Desayuno: avena y leche en polvo, con agua segura y el combustible necesario para prepararlos."
+          }
+        },
+        {
+          "id": "snacks",
+          "text": {
+            "en": "Energy foods: nuts, peanut butter and dried fruit, if safe for your household’s allergies and ages.",
+            "pt": "Alimentos energéticos: castanhas, pasta de amendoim e frutas secas, se forem adequados às alergias e idades da família.",
+            "es": "Alimentos energéticos: nueces, mantequilla de maní y fruta seca, si son adecuados para las alergias y edades de la familia."
+          }
+        },
+        {
+          "id": "basics",
+          "text": {
+            "en": "Cooking basics: salt, sugar and cooking oil in sealed containers.",
+            "pt": "Básicos da cozinha: sal, açúcar e óleo em recipientes fechados.",
+            "es": "Básicos de cocina: sal, azúcar y aceite en recipientes cerrados."
+          }
+        },
+        {
+          "id": "special-food",
+          "text": {
+            "en": "Special food: baby food, suitable infant formula, foods for special diets and pet food for the same number of days.",
+            "pt": "Alimentos especiais: comida para bebês, fórmula infantil adequada, alimentos para dietas especiais e ração pelo mesmo número de dias.",
+            "es": "Alimentos especiales: comida para bebés, fórmula infantil adecuada, alimentos para dietas especiales y comida para animales para el mismo número de días."
+          },
+          "note": {
+            "en": "Ready-to-feed infant formula needs no mixing water. Follow feeding and storage instructions; never dilute formula to stretch it.",
+            "pt": "A fórmula infantil líquida pronta dispensa água para misturar. Siga as instruções de preparo e conservação; nunca dilua para render mais.",
+            "es": "La fórmula infantil líquida lista para usar no necesita agua para mezclar. Sigue las instrucciones de alimentación y conservación; nunca la diluyas para que dure más."
+          }
+        },
+        {
+          "id": "opener",
+          "text": {
+            "en": "Utensils: a manual can opener, spoons, cups and simple food containers.",
+            "pt": "Utensílios: abridor de latas manual, colheres, copos e recipientes simples para alimentos.",
+            "es": "Utensilios: abrelatas manual, cucharas, vasos y recipientes sencillos para alimentos."
+          }
+        },
+        {
+          "id": "dates",
+          "text": {
+            "en": "Dates: write purchase or packing dates and expiry dates where you can see them. Keep food cool, dry and protected from pests.",
+            "pt": "Datas: anote as datas de compra ou embalagem e de validade em local visível. Guarde em local fresco, seco e protegido de pragas.",
+            "es": "Fechas: anota las fechas de compra o envasado y de vencimiento donde se vean. Guarda en un lugar fresco, seco y protegido de plagas."
+          }
+        },
+        {
+          "id": "rotate",
+          "text": {
+            "en": "Rotation: eat what you store and replace it. Use the oldest suitable food first: first in, first out. Discard bulging, leaking or badly damaged cans without tasting.",
+            "pt": "Rodízio: consuma o que guarda e reponha. Use primeiro os alimentos adequados mais antigos: primeiro que entra, primeiro que sai. Descarte latas estufadas, vazando ou muito danificadas sem provar.",
+            "es": "Rotación: consume lo que guardas y reponlo. Usa primero los alimentos aptos más antiguos: primero en entrar, primero en salir. Desecha latas hinchadas, con fugas o muy dañadas sin probarlas."
+          }
+        }
+      ]
+    },
+    {
+      "id": "go-bag",
+      "kind": "list",
+      "icon": "🎒",
+      "group": "prepare",
+      "title": {
+        "en": "A go-bag for each person",
+        "pt": "Uma mochila de emergência por pessoa",
+        "es": "Una mochila de emergencia por persona"
+      },
+      "intro": {
+        "en": "Pack a bag you can carry and keep it near an exit. Adjust it for your climate, abilities and family.",
+        "pt": "Monte uma mochila que consiga carregar e deixe perto de uma saída. Adapte ao clima, às suas condições e à família.",
+        "es": "Prepara una mochila que puedas cargar y déjala cerca de una salida. Adáptala al clima, a tus capacidades y a tu familia."
+      },
+      "items": [
+        {
+          "id": "water-food",
+          "text": {
+            "en": "Water and food: carry at least 1 L of water per person if manageable, plus ready-to-eat snacks for the journey. Plan safe refill points; this is not a full daily water supply.",
+            "pt": "Água e comida: leve pelo menos 1 L de água por pessoa se conseguir carregar, além de lanches prontos para o trajeto. Planeje pontos seguros de reposição; isso não cobre a necessidade diária.",
+            "es": "Agua y comida: lleva al menos 1 L de agua por persona si puedes cargarlo, además de refrigerios listos para el trayecto. Planea puntos seguros de recarga; esto no cubre la necesidad diaria."
+          }
+        },
+        {
+          "id": "light-radio",
+          "text": {
+            "en": "Light and radio: a flashlight or headlamp, spare batteries and a small battery or hand-crank radio.",
+            "pt": "Luz e rádio: lanterna comum ou de cabeça, pilhas extras e rádio pequeno a pilha ou manivela.",
+            "es": "Luz y radio: linterna común o de cabeza, pilas de repuesto y radio pequeña a pilas o de manivela."
+          }
+        },
+        {
+          "id": "power",
+          "text": {
+            "en": "Power: a charged power bank, phone cable and chargers that match your devices.",
+            "pt": "Energia: bateria externa carregada, cabo do celular e carregadores compatíveis com seus aparelhos.",
+            "es": "Energía: batería externa cargada, cable del teléfono y cargadores compatibles con tus dispositivos."
+          }
+        },
+        {
+          "id": "health",
+          "text": {
+            "en": "Health: a first-aid kit, at least 1 week of medicines where possible, and a paper list of doses, allergies and medical needs. Plan refrigeration if required.",
+            "pt": "Saúde: kit de primeiros socorros, remédios para pelo menos 1 semana quando possível e lista em papel com doses, alergias e necessidades médicas. Planeje refrigeração se necessário.",
+            "es": "Salud: botiquín, medicamentos para al menos 1 semana cuando sea posible y lista en papel de dosis, alergias y necesidades médicas. Planea la refrigeración si hace falta."
+          }
+        },
+        {
+          "id": "documents-cash",
+          "text": {
+            "en": "Documents and cash: protected copies of key documents, this drive and cash in small notes. Keep them in a water-resistant pouch.",
+            "pt": "Documentos e dinheiro: cópias protegidas dos documentos essenciais, este pendrive e dinheiro em notas pequenas. Guarde em embalagem resistente à água.",
+            "es": "Documentos y dinero: copias protegidas de documentos esenciales, esta unidad USB y dinero en billetes pequeños. Guarda todo en una bolsa resistente al agua."
+          }
+        },
+        {
+          "id": "contacts-map",
+          "text": {
+            "en": "Paper information: phone numbers, your family plan, a local map and the printed paper kit.",
+            "pt": "Informações em papel: telefones, plano da família, mapa local e kit impresso.",
+            "es": "Información en papel: teléfonos, plan familiar, mapa local y kit impreso."
+          }
+        },
+        {
+          "id": "signal-masks",
+          "text": {
+            "en": "Safety: a whistle and well-fitting particulate masks for dust or smoke particles. Masks do not protect against gases or carbon monoxide.",
+            "pt": "Segurança: apito e máscaras bem ajustadas para poeira ou partículas de fumaça. Máscaras não protegem contra gases nem monóxido de carbono.",
+            "es": "Seguridad: silbato y mascarillas bien ajustadas para polvo o partículas de humo. Las mascarillas no protegen de gases ni del monóxido de carbono."
+          }
+        },
+        {
+          "id": "clothes",
+          "text": {
+            "en": "Clothing: 1 change of clothes, spare socks, sturdy shoes and a rain poncho. Add warm layers for your climate.",
+            "pt": "Roupas: 1 troca de roupa, meias extras, calçados firmes e capa de chuva. Acrescente agasalhos conforme o clima.",
+            "es": "Ropa: 1 cambio de ropa, calcetines de repuesto, calzado resistente y poncho de lluvia. Añade abrigo según el clima."
+          }
+        },
+        {
+          "id": "hygiene",
+          "text": {
+            "en": "Hygiene: soap, hand sanitizer, toothbrush, toothpaste, toilet paper, menstrual supplies and small trash bags.",
+            "pt": "Higiene: sabonete, álcool para as mãos, escova e pasta de dente, papel higiênico, produtos menstruais e sacos de lixo pequenos.",
+            "es": "Higiene: jabón, desinfectante de manos, cepillo y pasta dental, papel higiénico, productos menstruales y bolsas pequeñas de basura."
+          }
+        },
+        {
+          "id": "glasses",
+          "text": {
+            "en": "Personal aids: spare glasses, hearing-aid batteries and any mobility or communication aids you need.",
+            "pt": "Apoios pessoais: óculos extras, pilhas de aparelho auditivo e os recursos de mobilidade ou comunicação necessários.",
+            "es": "Ayudas personales: lentes de repuesto, pilas de audífonos y los apoyos de movilidad o comunicación que necesites."
+          }
+        },
+        {
+          "id": "keys",
+          "text": {
+            "en": "Keys: spare home and vehicle keys, kept secure.",
+            "pt": "Chaves: cópias das chaves de casa e do veículo, guardadas com segurança.",
+            "es": "Llaves: copias de las llaves de casa y del vehículo, guardadas de forma segura."
+          }
+        },
+        {
+          "id": "children",
+          "text": {
+            "en": "Children: a small comfort item, age-appropriate snacks and essential baby supplies. Put caregiver contact details in each child’s bag.",
+            "pt": "Crianças: um objeto de conforto pequeno, lanches adequados à idade e itens essenciais do bebê. Coloque os contatos dos responsáveis em cada mochila infantil.",
+            "es": "Niños: un objeto pequeño de consuelo, refrigerios adecuados para su edad y artículos esenciales para bebés. Pon los contactos de sus cuidadores en cada mochila infantil."
+          }
+        }
+      ]
+    },
+    {
+      "id": "home-kit",
+      "kind": "list",
+      "icon": "🏠",
+      "group": "prepare",
+      "title": {
+        "en": "Supplies at home",
+        "pt": "Suprimentos em casa",
+        "es": "Suministros en casa"
+      },
+      "intro": {
+        "en": "Keep the go-bag items plus supplies for staying home. Store them above likely flood level where everyone can find them.",
+        "pt": "Tenha os itens da mochila de emergência e suprimentos para ficar em casa. Guarde acima do nível provável de enchente, onde todos saibam encontrar.",
+        "es": "Ten los artículos de la mochila de emergencia y suministros para quedarte en casa. Guárdalos por encima del posible nivel de inundación, donde todos sepan encontrarlos."
+      },
+      "items": [
+        {
+          "id": "water-food",
+          "text": {
+            "en": "Water and food: at least 4 L of water per person per day and non-perishable food for at least 3 days; aim for 2 weeks. Add water for hygiene and pets.",
+            "pt": "Água e comida: pelo menos 4 L de água por pessoa por dia e alimentos não perecíveis para no mínimo 3 dias; tente chegar a 2 semanas. Acrescente água para higiene e animais.",
+            "es": "Agua y comida: al menos 4 L de agua por persona al día y alimentos no perecederos para un mínimo de 3 días; procura llegar a 2 semanas. Añade agua para higiene y animales."
+          }
+        },
+        {
+          "id": "cook",
+          "text": {
+            "en": "Cooking: a camping stove, suitable fuel stored safely, a pot and a manual can opener. Use the stove outdoors only, far from doors and windows, never in a tent or garage.",
+            "pt": "Cozinha: fogareiro, combustível adequado guardado com segurança, panela e abridor manual. Use o fogareiro só ao ar livre, longe de portas e janelas, nunca em barraca ou garagem.",
+            "es": "Cocina: estufa de campamento, combustible adecuado almacenado de forma segura, olla y abrelatas manual. Usa la estufa solo al aire libre, lejos de puertas y ventanas, nunca en una tienda de campaña ni en un garaje."
+          }
+        },
+        {
+          "id": "lighting-radio",
+          "text": {
+            "en": "Lighting and news: flashlights, headlamps or battery lanterns, a battery or hand-crank radio and spare batteries for each device.",
+            "pt": "Luz e notícias: lanternas comuns, de cabeça ou luminárias a pilha, rádio a pilha ou manivela e pilhas extras para cada aparelho.",
+            "es": "Luz y noticias: linternas comunes, de cabeza o lámparas a pilas, radio a pilas o de manivela y pilas de repuesto para cada aparato."
+          }
+        },
+        {
+          "id": "tools",
+          "text": {
+            "en": "Tools: a multi-tool, duct tape, rope and sturdy work gloves. Learn how to use utility shut-off tools before an emergency.",
+            "pt": "Ferramentas: ferramenta multiuso, fita adesiva reforçada, corda e luvas de trabalho resistentes. Aprenda a usar as ferramentas de fechamento dos serviços antes de uma emergência.",
+            "es": "Herramientas: herramienta multiuso, cinta adhesiva resistente, cuerda y guantes de trabajo resistentes. Aprende a usar las herramientas de cierre de servicios antes de una emergencia."
+          }
+        },
+        {
+          "id": "sheeting",
+          "text": {
+            "en": "Protection and cleanup: plastic sheeting, strong trash bags and a bucket with a lid. Keep plastic away from children’s faces.",
+            "pt": "Proteção e limpeza: lona plástica, sacos de lixo resistentes e balde com tampa. Mantenha plástico longe do rosto das crianças.",
+            "es": "Protección y limpieza: lámina plástica, bolsas de basura resistentes y balde con tapa. Mantén el plástico lejos de la cara de los niños."
+          }
+        },
+        {
+          "id": "sanitation",
+          "text": {
+            "en": "Hygiene and sanitation: soap, safe washing water, toilet paper, menstrual and incontinence supplies, and lined containers for emergency toilet waste. Follow local waste-disposal advice.",
+            "pt": "Higiene e saneamento: sabonete, água segura para lavar, papel higiênico, produtos menstruais e para incontinência e recipientes forrados para resíduos do banheiro de emergência. Siga as orientações locais de descarte.",
+            "es": "Higiene y saneamiento: jabón, agua segura para lavar, papel higiénico, productos menstruales y para incontinencia, y recipientes con bolsas para residuos del baño de emergencia. Sigue las indicaciones locales de eliminación."
+          }
+        },
+        {
+          "id": "fire",
+          "text": {
+            "en": "Fire safety: a suitable fire extinguisher and working smoke and carbon monoxide alarms with battery backup. Learn the extinguisher instructions and test alarms regularly.",
+            "pt": "Proteção contra incêndio: extintor adequado e alarmes de fumaça e monóxido de carbono funcionando, com bateria de reserva. Leia as instruções do extintor e teste os alarmes regularmente.",
+            "es": "Protección contra incendios: extintor adecuado y alarmas de humo y monóxido de carbono que funcionen, con batería de respaldo. Lee las instrucciones del extintor y prueba las alarmas con regularidad."
+          }
+        },
+        {
+          "id": "health",
+          "text": {
+            "en": "Health and comfort: a first-aid kit, regular medicines, blankets, spare glasses and supplies for babies, older adults, disabilities and pets.",
+            "pt": "Saúde e conforto: kit de primeiros socorros, remédios de uso contínuo, cobertores, óculos extras e itens para bebês, idosos, pessoas com deficiência e animais.",
+            "es": "Salud y comodidad: botiquín, medicamentos habituales, mantas, lentes de repuesto y artículos para bebés, adultos mayores, personas con discapacidad y animales."
+          }
+        },
+        {
+          "id": "power-paper",
+          "text": {
+            "en": "Power and information: charged power banks, cables, paper contacts, your family plan and a protected printed paper kit.",
+            "pt": "Energia e informação: baterias externas carregadas, cabos, contatos em papel, plano da família e kit impresso protegido.",
+            "es": "Energía e información: baterías externas cargadas, cables, contactos en papel, plan familiar y kit impreso protegido."
+          }
+        }
+      ]
+    },
+    {
+      "id": "first-aid-kit",
+      "kind": "list",
+      "icon": "⛑️",
+      "group": "prepare",
+      "title": {
+        "en": "First-aid kit",
+        "pt": "Kit de primeiros socorros",
+        "es": "Botiquín de primeros auxilios"
+      },
+      "intro": {
+        "en": "Keep supplies together in a marked, dry container. Take a first-aid course and check supplies after each use.",
+        "pt": "Guarde tudo em um recipiente identificado e seco. Faça um curso de primeiros socorros e confira os materiais após cada uso.",
+        "es": "Guarda todo en un recipiente identificado y seco. Toma un curso de primeros auxilios y revisa los materiales después de cada uso."
+      },
+      "items": [
+        {
+          "id": "barriers",
+          "text": {
+            "en": "Protection: several pairs of disposable non-latex gloves, hand sanitizer and a CPR face shield if trained to give breaths.",
+            "pt": "Proteção: vários pares de luvas descartáveis sem látex, álcool para as mãos e barreira facial para reanimação se tiver treinamento em ventilações.",
+            "es": "Protección: varios pares de guantes desechables sin látex, desinfectante de manos y barrera facial para reanimación si tienes capacitación en ventilaciones."
+          }
+        },
+        {
+          "id": "dressings",
+          "text": {
+            "en": "Wound coverings: assorted adhesive bandages, sterile gauze pads, large absorbent dressings and non-stick dressings.",
+            "pt": "Curativos: curativos adesivos de vários tamanhos, gazes estéreis, compressas absorventes grandes e curativos não aderentes.",
+            "es": "Curaciones: apósitos adhesivos de varios tamaños, gasas estériles, compresas absorbentes grandes y apósitos no adherentes."
+          }
+        },
+        {
+          "id": "bandages",
+          "text": {
+            "en": "Support: roller bandages, triangular bandages and medical tape.",
+            "pt": "Fixação e apoio: ataduras de rolo, bandagens triangulares e fita para curativos.",
+            "es": "Sujeción y apoyo: vendas de rollo, vendas triangulares y cinta médica."
+          }
+        },
+        {
+          "id": "cleaning",
+          "text": {
+            "en": "Cleaning: sealed sterile saline or safe water for rinsing small wounds, plus soap. Do not pour bleach or household disinfectant into wounds.",
+            "pt": "Limpeza: soro fisiológico estéril lacrado ou água segura para lavar feridas pequenas, além de sabonete. Não coloque alvejante nem desinfetante doméstico em feridas.",
+            "es": "Limpieza: solución salina estéril sellada o agua segura para enjuagar heridas pequeñas, además de jabón. No pongas blanqueador ni desinfectante doméstico en las heridas."
+          }
+        },
+        {
+          "id": "tools",
+          "text": {
+            "en": "Small tools: blunt-tip scissors, tweezers, a digital thermometer, safety pins and a pencil with paper to record times and symptoms.",
+            "pt": "Instrumentos: tesoura sem ponta, pinça, termômetro digital, alfinetes de segurança e lápis com papel para anotar horários e sintomas.",
+            "es": "Instrumentos: tijeras de punta roma, pinzas, termómetro digital, imperdibles y lápiz con papel para anotar horas y síntomas."
+          }
+        },
+        {
+          "id": "cold-warm",
+          "text": {
+            "en": "Temperature care: an instant cold pack and an emergency blanket. Wrap cold packs in cloth before skin contact.",
+            "pt": "Cuidados com temperatura: bolsa fria instantânea e manta de emergência. Envolva a bolsa fria em pano antes de encostar na pele.",
+            "es": "Cuidado de la temperatura: bolsa fría instantánea y manta de emergencia. Envuelve la bolsa fría en tela antes de tocar la piel."
+          }
+        },
+        {
+          "id": "medicines",
+          "text": {
+            "en": "Medicines: regular prescriptions and any pain or allergy medicine recommended for your household by a clinician or pharmacist. Keep original labels, doses and expiry dates.",
+            "pt": "Remédios: medicamentos prescritos de uso contínuo e remédios para dor ou alergia recomendados à família por profissional de saúde ou farmacêutico. Mantenha rótulos, doses e validades originais.",
+            "es": "Medicamentos: recetas habituales y medicamentos para dolor o alergias recomendados para tu familia por un profesional de salud o farmacéutico. Conserva etiquetas, dosis y fechas de vencimiento originales."
+          }
+        },
+        {
+          "id": "bleeding-control",
+          "text": {
+            "en": "Bleeding control: extra large gauze dressings and a commercial tourniquet if someone is trained to use it.",
+            "pt": "Controle de sangramento: compressas grandes extras e torniquete próprio se alguém tiver treinamento para usá-lo.",
+            "es": "Control de sangrado: compresas grandes adicionales y torniquete comercial si alguien tiene capacitación para usarlo."
+          }
+        },
+        {
+          "id": "instructions",
+          "text": {
+            "en": "Instructions: a printed first-aid guide, emergency contacts and a list of allergies and medicines. Keep the kit out of children’s reach but easy for adults to find.",
+            "pt": "Instruções: guia impresso de primeiros socorros, contatos de emergência e lista de alergias e remédios. Deixe o kit fora do alcance de crianças, mas fácil de encontrar para adultos.",
+            "es": "Instrucciones: guía impresa de primeros auxilios, contactos de emergencia y lista de alergias y medicamentos. Mantén el botiquín fuera del alcance de niños, pero fácil de encontrar para adultos."
+          }
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "kind": "list",
+      "icon": "📁",
+      "group": "prepare",
+      "title": {
+        "en": "Protect important documents",
+        "pt": "Proteja documentos importantes",
+        "es": "Protege los documentos importantes"
+      },
+      "intro": {
+        "en": "Scan clear copies into the vault and keep protected paper copies where useful. Check that you can unlock the vault without internet.",
+        "pt": "Digitalize cópias legíveis para o cofre e guarde cópias protegidas em papel quando forem úteis. Confira se consegue abrir o cofre sem internet.",
+        "es": "Digitaliza copias legibles en la bóveda y guarda copias protegidas en papel cuando sean útiles. Comprueba que puedas abrir la bóveda sin internet."
+      },
+      "items": [
+        {
+          "id": "identity",
+          "text": {
+            "en": "Identity: IDs and passports for each household member. Check expiry dates.",
+            "pt": "Identificação: documentos de identidade e passaportes de cada pessoa da casa. Confira as validades.",
+            "es": "Identidad: documentos de identidad y pasaportes de cada integrante del hogar. Revisa los vencimientos."
+          }
+        },
+        {
+          "id": "certificates",
+          "text": {
+            "en": "Certificates: birth and marriage certificates, and relevant custody or guardianship papers.",
+            "pt": "Certidões: nascimento e casamento, além de documentos relevantes de guarda ou tutela.",
+            "es": "Certificados: nacimiento y matrimonio, además de documentos pertinentes de custodia o tutela."
+          }
+        },
+        {
+          "id": "health",
+          "text": {
+            "en": "Health: health insurance cards, prescriptions, medicine lists, allergies and vaccination records.",
+            "pt": "Saúde: cartões do plano de saúde, receitas, listas de remédios, alergias e registros de vacinação.",
+            "es": "Salud: tarjetas del seguro médico, recetas, listas de medicamentos, alergias y registros de vacunación."
+          }
+        },
+        {
+          "id": "home",
+          "text": {
+            "en": "Home: property deeds, rental agreements and essential utility account details.",
+            "pt": "Moradia: escrituras, contratos de aluguel e dados essenciais das contas de serviços.",
+            "es": "Vivienda: escrituras, contratos de alquiler y datos esenciales de las cuentas de servicios."
+          }
+        },
+        {
+          "id": "insurance",
+          "text": {
+            "en": "Insurance: policies, policy numbers, claims contacts and photos of valuable belongings.",
+            "pt": "Seguros: apólices, números, contatos para acionar o seguro e fotos de bens de valor.",
+            "es": "Seguros: pólizas, números, contactos para reclamaciones y fotos de bienes de valor."
+          }
+        },
+        {
+          "id": "finance",
+          "text": {
+            "en": "Finance: bank and credit card emergency contacts and enough account details to identify yourself. Do not include card PINs in these copies.",
+            "pt": "Finanças: contatos de emergência do banco e dos cartões e dados suficientes para se identificar. Não inclua senhas numéricas dos cartões nessas cópias.",
+            "es": "Finanzas: contactos de emergencia del banco y de las tarjetas, y datos suficientes para identificarte. No incluyas los PIN de las tarjetas en estas copias."
+          }
+        },
+        {
+          "id": "vehicle",
+          "text": {
+            "en": "Vehicle: registration, insurance and any documents needed to drive or cross borders.",
+            "pt": "Veículo: registro, seguro e documentos necessários para dirigir ou cruzar fronteiras.",
+            "es": "Vehículo: registro, seguro y documentos necesarios para conducir o cruzar fronteras."
+          }
+        },
+        {
+          "id": "pets",
+          "text": {
+            "en": "Pets: vaccination and veterinary records, microchip numbers and a recent photo of each animal.",
+            "pt": "Animais: registros de vacinação e veterinários, números dos microchips e foto recente de cada animal.",
+            "es": "Animales: registros de vacunación y veterinarios, números de microchip y foto reciente de cada animal."
+          }
+        },
+        {
+          "id": "family-photos",
+          "text": {
+            "en": "Family photos: recent individual photos to help a search if someone is missing. Keep names and emergency contacts with them.",
+            "pt": "Fotos da família: fotos individuais recentes para ajudar nas buscas se alguém desaparecer. Guarde nomes e contatos de emergência junto delas.",
+            "es": "Fotos familiares: fotos individuales recientes para ayudar en la búsqueda si alguien desaparece. Guarda nombres y contactos de emergencia junto a ellas."
+          }
+        },
+        {
+          "id": "passwords",
+          "text": {
+            "en": "Passwords: use a password manager for important passwords. Keep an offline backup and account recovery codes somewhere secure; do not put a plain password list in the paper kit.",
+            "pt": "Senhas: use um gerenciador para as senhas importantes. Guarde uma cópia offline e os códigos de recuperação em lugar seguro; não coloque uma lista de senhas sem proteção no kit impresso.",
+            "es": "Contraseñas: usa un gestor para las contraseñas importantes. Guarda una copia sin conexión y los códigos de recuperación en un lugar seguro; no pongas una lista de contraseñas sin protección en el kit impreso."
+          }
+        }
+      ]
+    },
+    {
+      "id": "power-light",
+      "kind": "list",
+      "icon": "🔋",
+      "group": "prepare",
+      "title": {
+        "en": "Power and light",
+        "pt": "Energia e iluminação",
+        "es": "Energía e iluminación"
+      },
+      "intro": {
+        "en": "Prepare several ways to charge devices and light a room. Test your equipment before you need it.",
+        "pt": "Prepare várias formas de carregar aparelhos e iluminar um ambiente. Teste os equipamentos antes de precisar.",
+        "es": "Prepara varias formas de cargar dispositivos e iluminar una habitación. Prueba los equipos antes de necesitarlos."
+      },
+      "items": [
+        {
+          "id": "banks",
+          "text": {
+            "en": "Power banks: keep them charged, with matching cables. Choose enough capacity for essential phones and check the manufacturer’s storage guidance.",
+            "pt": "Baterias externas: mantenha carregadas, com cabos compatíveis. Escolha capacidade suficiente para os celulares essenciais e siga as orientações de armazenamento do fabricante.",
+            "es": "Baterías externas: mantenlas cargadas, con cables compatibles. Elige capacidad suficiente para los teléfonos esenciales y sigue las indicaciones de almacenamiento del fabricante."
+          }
+        },
+        {
+          "id": "solar",
+          "text": {
+            "en": "Solar charger: test it in direct sunlight with your devices. Plan for slow or limited charging in cloud or shade.",
+            "pt": "Carregador solar: teste ao sol direto com seus aparelhos. Conte com carga lenta ou limitada com nuvens ou sombra.",
+            "es": "Cargador solar: pruébalo con tus dispositivos bajo sol directo. Prevé una carga lenta o limitada con nubes o sombra."
+          }
+        },
+        {
+          "id": "car",
+          "text": {
+            "en": "Car charger: keep a compatible adapter and cable. If the engine must run, park outdoors away from windows; never idle in a garage.",
+            "pt": "Carregador veicular: tenha adaptador e cabo compatíveis. Se precisar ligar o motor, estacione ao ar livre, longe de janelas; nunca deixe ligado na garagem.",
+            "es": "Cargador para auto: guarda un adaptador y cable compatibles. Si debe funcionar el motor, estaciona al aire libre lejos de ventanas; nunca lo dejes encendido en un garaje."
+          }
+        },
+        {
+          "id": "batteries",
+          "text": {
+            "en": "Spare batteries: stock the correct sizes for radios, lights and medical aids. Keep loose batteries protected from metal and check expiry dates.",
+            "pt": "Pilhas extras: tenha os tamanhos certos para rádios, lanternas e aparelhos de saúde. Proteja pilhas soltas do contato com metal e confira as validades.",
+            "es": "Pilas de repuesto: ten los tamaños correctos para radios, luces y ayudas médicas. Protege las pilas sueltas del contacto con metal y revisa sus vencimientos."
+          }
+        },
+        {
+          "id": "headlamps",
+          "text": {
+            "en": "Lighting: keep a headlamp for each person if possible, plus a battery lantern for shared spaces. Test them and pack spare batteries; use them instead of candles.",
+            "pt": "Iluminação: tenha uma lanterna de cabeça por pessoa se possível e uma luminária a pilha para ambientes compartilhados. Teste e guarde pilhas extras; use no lugar de velas.",
+            "es": "Iluminación: ten una linterna de cabeza por persona si es posible y una lámpara a pilas para espacios compartidos. Pruébalas y guarda pilas adicionales; úsalas en lugar de velas."
+          }
+        },
+        {
+          "id": "laptop",
+          "text": {
+            "en": "Laptop: measure how long its battery lasts with this kit and write the result in your plan. It may last only a few hours; age, brightness and AI use change the time a lot.",
+            "pt": "Notebook: meça quanto a bateria dura com este kit e anote no plano. Pode durar só algumas horas; idade da bateria, brilho e uso da IA mudam bastante esse tempo.",
+            "es": "Computadora portátil: mide cuánto dura la batería con este kit y anótalo en el plan. Puede durar solo unas horas; la edad de la batería, el brillo y el uso de IA cambian mucho ese tiempo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "communication-plan",
+      "kind": "list",
+      "icon": "📝",
+      "group": "prepare",
+      "title": {
+        "en": "Write a family plan",
+        "pt": "Escreva um plano da família",
+        "es": "Escribe un plan familiar"
+      },
+      "intro": {
+        "en": "Fill in this plan together and give everyone a paper copy. Include the emergency number shown on Home or the first page.",
+        "pt": "Preencham este plano juntos e deem uma cópia em papel a cada pessoa. Incluam o número de emergência na tela Início ou na primeira página.",
+        "es": "Completen este plan juntos y den una copia en papel a cada persona. Incluyan el número de emergencias de la pantalla Inicio o de la primera página."
+      },
+      "items": [
+        {
+          "id": "near-home",
+          "text": {
+            "en": "Meeting point near home: _____. Choose a safe place outside the building for a fire or sudden evacuation.",
+            "pt": "Ponto de encontro perto de casa: _____. Escolha um local seguro fora da construção para incêndio ou saída repentina.",
+            "es": "Punto de encuentro cerca de casa: _____. Elige un lugar seguro fuera del edificio para un incendio o evacuación repentina."
+          }
+        },
+        {
+          "id": "outside-area",
+          "text": {
+            "en": "Meeting point outside the neighborhood: _____. Route there and an alternative route: _____.",
+            "pt": "Ponto de encontro fora do bairro: _____. Caminho até lá e caminho alternativo: _____.",
+            "es": "Punto de encuentro fuera del barrio: _____. Ruta para llegar y ruta alternativa: _____."
+          }
+        },
+        {
+          "id": "contact",
+          "text": {
+            "en": "Out-of-area contact everyone will call or text: name _____; phone _____. Ask this person to relay updates.",
+            "pt": "Contato fora da região para todos ligarem ou mandarem mensagem: nome _____; telefone _____. Peça que essa pessoa repasse notícias.",
+            "es": "Contacto fuera de la zona al que todos llamarán o escribirán: nombre _____; teléfono _____. Pídele que comparta las novedades."
+          }
+        },
+        {
+          "id": "pickup",
+          "text": {
+            "en": "Who picks up children, older adults or anyone needing support: _____. Backup person and phone: _____. Confirm permissions in advance.",
+            "pt": "Quem busca crianças, idosos ou quem precisa de apoio: _____. Pessoa de reserva e telefone: _____. Confirme as autorizações antes.",
+            "es": "Quién recoge a niños, adultos mayores o personas que necesitan apoyo: _____. Persona de respaldo y teléfono: _____. Confirma las autorizaciones con anticipación."
+          }
+        },
+        {
+          "id": "school-work",
+          "text": {
+            "en": "School and work emergency plans: contacts _____; pickup or evacuation locations _____. Check how each place sends alerts.",
+            "pt": "Planos de emergência da escola e do trabalho: contatos _____; locais de retirada ou evacuação _____. Confira como cada local envia alertas.",
+            "es": "Planes de emergencia de la escuela y del trabajo: contactos _____; lugares de recogida o evacuación _____. Comprueba cómo envía avisos cada lugar."
+          }
+        },
+        {
+          "id": "utilities",
+          "text": {
+            "en": "Utility shut-offs: electricity _____; gas _____; water _____. Who knows how to shut them off safely: _____. Arrange professional help to restore gas.",
+            "pt": "Onde desligar os serviços: energia _____; gás _____; água _____. Quem sabe desligar com segurança: _____. Combine ajuda profissional para religar o gás.",
+            "es": "Dónde cortar los servicios: electricidad _____; gas _____; agua _____. Quién sabe hacerlo de forma segura: _____. Prevé ayuda profesional para restablecer el gas."
+          }
+        },
+        {
+          "id": "pets",
+          "text": {
+            "en": "Pets: who takes each animal _____; carrier and supplies _____; safe destination that accepts animals _____.",
+            "pt": "Animais: quem leva cada um _____; caixa de transporte e suprimentos _____; destino seguro que aceite animais _____.",
+            "es": "Animales: quién lleva a cada uno _____; transportadora y suministros _____; destino seguro que acepte animales _____."
+          }
+        },
+        {
+          "id": "messages",
+          "text": {
+            "en": "Messages and news: agreed text group or contact _____; local emergency radio station _____; official alert source _____. Text messages often work when calls do not.",
+            "pt": "Mensagens e notícias: grupo de texto ou contato combinado _____; emissora local de emergência _____; fonte oficial de alertas _____. Mensagens de texto muitas vezes funcionam quando ligações não passam.",
+            "es": "Mensajes y noticias: grupo de texto o contacto acordado _____; emisora local de emergencias _____; fuente oficial de alertas _____. Los mensajes de texto suelen funcionar cuando las llamadas no pasan."
+          }
+        }
+      ]
+    },
+    {
+      "id": "special-needs",
+      "kind": "list",
+      "icon": "🤝",
+      "group": "prepare",
+      "title": {
+        "en": "Plan for individual needs",
+        "pt": "Planeje as necessidades de cada um",
+        "es": "Planea las necesidades de cada persona"
+      },
+      "intro": {
+        "en": "Ask each person what support they need. Arrange backup help and an accessible way to leave.",
+        "pt": "Pergunte a cada pessoa de que apoio precisa. Combine ajuda de reserva e uma forma acessível de sair.",
+        "es": "Pregunta a cada persona qué apoyo necesita. Organiza ayuda de respaldo y una forma accesible de salir."
+      },
+      "items": [
+        {
+          "id": "babies",
+          "text": {
+            "en": "Babies: diapers, wipes, feeding supplies, suitable food or formula, spare clothes and a safe carrier. Store safe water for any feeds that need mixing.",
+            "pt": "Bebês: fraldas, lenços, utensílios de alimentação, comida ou fórmula adequada, roupas extras e carregador de bebê seguro. Guarde água segura para alimentos que precisem de mistura.",
+            "es": "Bebés: pañales, toallitas, utensilios de alimentación, comida o fórmula adecuada, ropa de repuesto y portabebés seguro. Guarda agua segura para los alimentos que necesiten mezclarse."
+          }
+        },
+        {
+          "id": "older-adults",
+          "text": {
+            "en": "Older adults: a medicine list, glasses, hearing aids and batteries, mobility aids and familiar food. Agree on check-ins and a backup caregiver.",
+            "pt": "Idosos: lista de remédios, óculos, aparelhos auditivos e pilhas, apoios de mobilidade e comida habitual. Combine contatos regulares e um cuidador de reserva.",
+            "es": "Adultos mayores: lista de medicamentos, lentes, audífonos y pilas, ayudas de movilidad y comida habitual. Acuerden contactos regulares y un cuidador de respaldo."
+          }
+        },
+        {
+          "id": "disabilities",
+          "text": {
+            "en": "Disabilities: accessible transport and shelter, assistive-device chargers, spare parts and a written communication or support plan. Keep service animals with their supplies.",
+            "pt": "Deficiências: transporte e abrigo acessíveis, carregadores de dispositivos de apoio, peças extras e plano escrito de comunicação ou cuidado. Inclua animais de assistência e seus suprimentos.",
+            "es": "Discapacidad: transporte y refugio accesibles, cargadores de dispositivos de apoyo, repuestos y plan escrito de comunicación o cuidado. Incluye a los animales de asistencia y sus suministros."
+          }
+        },
+        {
+          "id": "chronic-illness",
+          "text": {
+            "en": "Chronic illness: at least 1 week of medicines where possible, prescriptions and a clinician’s emergency plan. Arrange backup power, oxygen or medicine refrigeration with your care team before an outage.",
+            "pt": "Doenças crônicas: remédios para pelo menos 1 semana quando possível, receitas e plano de emergência do profissional de saúde. Planeje com a equipe energia de reserva, oxigênio ou refrigeração de remédios antes de faltar luz.",
+            "es": "Enfermedad crónica: medicamentos para al menos 1 semana cuando sea posible, recetas y plan de emergencia del profesional de salud. Prevé con el equipo energía de respaldo, oxígeno o refrigeración de medicamentos antes de un corte."
+          }
+        },
+        {
+          "id": "pets",
+          "text": {
+            "en": "Pets: food and water for at least 3 days, medicines, leash, carrier, waste bags, identification and veterinary records. Aim for 2 weeks of supplies at home.",
+            "pt": "Animais: comida e água para pelo menos 3 dias, remédios, guia, caixa de transporte, sacos para fezes, identificação e registros veterinários. Tente chegar a 2 semanas de suprimentos em casa.",
+            "es": "Animales: comida y agua para al menos 3 días, medicamentos, correa, transportadora, bolsas para desechos, identificación y registros veterinarios. Procura tener suministros para 2 semanas en casa."
+          }
+        },
+        {
+          "id": "backup",
+          "text": {
+            "en": "Support network: write down 2 people who can help and how to reach them. Share essential care instructions with consent and practice the evacuation plan together.",
+            "pt": "Rede de apoio: anote 2 pessoas que possam ajudar e como contatá-las. Compartilhe instruções essenciais de cuidado com consentimento e pratiquem juntos a saída.",
+            "es": "Red de apoyo: anota 2 personas que puedan ayudar y cómo contactarlas. Comparte las instrucciones esenciales de cuidado con consentimiento y practiquen juntos la evacuación."
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone",
+      "kind": "tip",
+      "icon": "📱",
+      "group": "keep",
+      "title": {
+        "en": "Prepare your phone offline",
+        "pt": "Prepare o celular para uso offline",
+        "es": "Prepara tu teléfono sin conexión"
+      },
+      "intro": {
+        "en": "Install apps and download data while you still have internet. Test everything with Wi-Fi and mobile data off.",
+        "pt": "Instale aplicativos e baixe os dados enquanto ainda tem internet. Teste tudo com Wi-Fi e dados móveis desligados.",
+        "es": "Instala aplicaciones y descarga los datos mientras aún tienes internet. Prueba todo con Wi-Fi y datos móviles apagados."
+      },
+      "items": [
+        {
+          "id": "maps",
+          "text": {
+            "en": "Install an offline maps app and download your region plus nearby evacuation routes. Check that searching and directions work offline.",
+            "pt": "Instale um app de mapas offline e baixe sua região e as rotas de saída próximas. Confira se a busca e os trajetos funcionam sem internet.",
+            "es": "Instala una aplicación de mapas sin conexión y descarga tu región y las rutas de evacuación cercanas. Comprueba que la búsqueda y las indicaciones funcionen sin internet."
+          }
+        },
+        {
+          "id": "library",
+          "text": {
+            "en": "Install Kiwix, an offline encyclopedia reader. Copy a few useful books (.zim files) from the drive’s SurvivalDrive/kit/library/zims/ folder to the phone and open them in Kiwix.",
+            "pt": "Instale o Kiwix, um leitor de enciclopédia offline. Copie alguns livros úteis (arquivos .zim) da pasta SurvivalDrive/kit/library/zims/ do pendrive para o celular e abra no Kiwix.",
+            "es": "Instala Kiwix, un lector de enciclopedias sin conexión. Copia algunos libros útiles (archivos .zim) de la carpeta SurvivalDrive/kit/library/zims/ de la unidad USB al teléfono y ábrelos en Kiwix."
+          }
+        },
+        {
+          "id": "passwords",
+          "text": {
+            "en": "Set up a password manager with an offline copy of your passwords and your two-factor authentication (2FA) backup. Test access and keep recovery codes separately in a safe place.",
+            "pt": "Configure um gerenciador de senhas com cópia offline das senhas e do backup da autenticação em dois fatores (2FA). Teste o acesso e guarde os códigos de recuperação separados, em local seguro.",
+            "es": "Configura un gestor de contraseñas con una copia sin conexión de tus contraseñas y del respaldo de autenticación de dos factores (2FA). Prueba el acceso y guarda los códigos de recuperación por separado en un lugar seguro."
+          }
+        },
+        {
+          "id": "medical-id",
+          "text": {
+            "en": "Fill in emergency contacts, allergies, medicines and essential medical information on the phone’s emergency or medical ID screen. Check what is visible from the lock screen.",
+            "pt": "Preencha contatos de emergência, alergias, remédios e dados médicos essenciais na tela de emergência ou ficha médica do celular. Confira o que fica visível na tela bloqueada.",
+            "es": "Completa los contactos de emergencia, alergias, medicamentos e información médica esencial en la pantalla de emergencia o ficha médica del teléfono. Comprueba qué se ve desde la pantalla bloqueada."
+          }
+        },
+        {
+          "id": "installers",
+          "text": {
+            "en": "Install these apps from the official app store while you still have internet. Open each one once and download its offline data; an app that was never opened may not work offline.",
+            "pt": "Instale esses apps pela loja oficial enquanto ainda tem internet. Abra cada um uma vez e baixe os dados offline; um app nunca aberto pode não funcionar sem internet.",
+            "es": "Instala estas aplicaciones desde la tienda oficial mientras aún tienes internet. Abre cada una una vez y descarga sus datos sin conexión; una aplicación que nunca se abrió puede no funcionar sin internet."
+          }
+        },
+        {
+          "id": "saving",
+          "text": {
+            "en": "Find power-saving mode and learn how to lower brightness. Keep a charging cable with the phone and a paper copy of key contacts.",
+            "pt": "Localize o modo de economia de energia e aprenda a reduzir o brilho. Deixe um cabo com o celular e tenha os contatos essenciais em papel.",
+            "es": "Ubica el modo de ahorro de energía y aprende a bajar el brillo. Lleva un cable con el teléfono y una copia en papel de los contactos esenciales."
+          }
+        }
+      ]
+    },
+    {
+      "id": "battery",
+      "kind": "tip",
+      "icon": "🔌",
+      "group": "keep",
+      "title": {
+        "en": "Use less battery",
+        "pt": "Economize bateria",
+        "es": "Ahorra batería"
+      },
+      "intro": {
+        "en": "Run this kit on a laptop when power is limited. Check the remaining charge and save energy for essential information.",
+        "pt": "Use este kit em um notebook quando a energia for limitada. Confira a carga restante e reserve energia para informações essenciais.",
+        "es": "Usa este kit en una computadora portátil cuando haya poca energía. Revisa la carga restante y reserva energía para la información esencial."
+      },
+      "items": [
+        {
+          "id": "plug-in",
+          "text": {
+            "en": "Plug in and recharge whenever a safe power source is available. Keep your laptop charger and phone cables together.",
+            "pt": "Conecte e recarregue sempre que houver uma fonte segura de energia. Guarde juntos o carregador do notebook e os cabos do celular.",
+            "es": "Conecta y recarga cuando haya una fuente segura de energía. Guarda juntos el cargador de la computadora y los cables del teléfono."
+          }
+        },
+        {
+          "id": "screen",
+          "text": {
+            "en": "Lower screen brightness and turn on battery-saving mode. Set a short screen timeout.",
+            "pt": "Reduza o brilho da tela e ative a economia de bateria. Configure um tempo curto para apagar a tela.",
+            "es": "Baja el brillo de la pantalla y activa el ahorro de batería. Configura un tiempo corto para apagar la pantalla."
+          }
+        },
+        {
+          "id": "programs",
+          "text": {
+            "en": "Close other programs, unused tabs and background downloads. Turn off wireless connections when you do not need them, and sleep the laptop between uses.",
+            "pt": "Feche outros programas, abas sem uso e downloads em segundo plano. Desligue conexões sem fio quando não precisar e suspenda o notebook entre os usos.",
+            "es": "Cierra otros programas, pestañas sin usar y descargas en segundo plano. Apaga las conexiones inalámbricas cuando no las necesites y suspende la computadora entre usos."
+          }
+        },
+        {
+          "id": "ai",
+          "text": {
+            "en": "The AI assistant uses the most power in this kit. Skip it on battery, or use the small model and keep sessions short.",
+            "pt": "O assistente de IA é o que mais consome energia neste kit. Evite usar na bateria ou escolha o modelo pequeno e faça sessões curtas.",
+            "es": "El asistente de IA es lo que más energía consume en este kit. Evítalo con batería o usa el modelo pequeño y sesiones cortas."
+          }
+        },
+        {
+          "id": "bank",
+          "text": {
+            "en": "A suitably sized power bank may recharge a phone about 2–4 times. Capacity, phone size and losses matter; test yours. Laptop charging needs a compatible power bank with enough output.",
+            "pt": "Uma bateria externa de capacidade adequada pode recarregar um celular cerca de 2–4 vezes. Capacidade, tamanho da bateria do celular e perdas influenciam; teste a sua. Carregar notebook exige uma bateria externa compatível e com potência suficiente.",
+            "es": "Una batería externa de capacidad adecuada puede recargar un teléfono unas 2–4 veces. Influyen la capacidad, la batería del teléfono y las pérdidas; prueba la tuya. Cargar una computadora portátil requiere una batería externa compatible y con potencia suficiente."
+          }
+        }
+      ]
+    },
+    {
+      "id": "print",
+      "kind": "tip",
+      "icon": "🖨️",
+      "group": "keep",
+      "title": {
+        "en": "Print the paper kit",
+        "pt": "Imprima o kit em papel",
+        "es": "Imprime el kit en papel"
+      },
+      "intro": {
+        "en": "Print the paper kit now and after every update. Paper works without power.",
+        "pt": "Imprima o kit agora e após cada atualização. Papel funciona sem energia.",
+        "es": "Imprime el kit ahora y después de cada actualización. El papel funciona sin electricidad."
+      },
+      "items": [
+        {
+          "id": "check",
+          "text": {
+            "en": "Check that the emergency numbers, contacts, medical information and meeting points are correct before printing.",
+            "pt": "Confira os números de emergência, contatos, dados médicos e pontos de encontro antes de imprimir.",
+            "es": "Comprueba los números de emergencias, contactos, información médica y puntos de encuentro antes de imprimir."
+          }
+        },
+        {
+          "id": "home",
+          "text": {
+            "en": "Keep one copy at home in a plastic sleeve, somewhere everyone can find it.",
+            "pt": "Guarde uma cópia em casa, em um envelope plástico, onde todos saibam encontrar.",
+            "es": "Guarda una copia en casa dentro de una funda plástica, donde todos sepan encontrarla."
+          }
+        },
+        {
+          "id": "bag",
+          "text": {
+            "en": "Keep a second protected copy in the go-bag. Include a paper map and the family communication plan.",
+            "pt": "Guarde uma segunda cópia protegida na mochila de emergência. Inclua um mapa em papel e o plano de comunicação da família.",
+            "es": "Guarda una segunda copia protegida en la mochila de emergencia. Incluye un mapa en papel y el plan de comunicación familiar."
+          }
+        },
+        {
+          "id": "readable",
+          "text": {
+            "en": "Check every printed page for readable text, complete steps and clear maps. Use a print size that everyone who needs it can read.",
+            "pt": "Confira se todas as páginas têm texto legível, passos completos e mapas claros. Use um tamanho de impressão que todos os usuários consigam ler.",
+            "es": "Revisa que todas las páginas tengan texto legible, pasos completos y mapas claros. Usa un tamaño de impresión que puedan leer todas las personas que lo necesiten."
+          }
+        },
+        {
+          "id": "refresh",
+          "text": {
+            "en": "Write the print date on each copy. After an update or a change in contacts, replace old copies and protect pages containing personal information.",
+            "pt": "Anote a data de impressão em cada cópia. Após uma atualização ou mudança nos contatos, substitua as cópias antigas e proteja páginas com dados pessoais.",
+            "es": "Anota la fecha de impresión en cada copia. Después de una actualización o cambio de contactos, reemplaza las copias antiguas y protege las páginas con datos personales."
+          }
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "kind": "tip",
+      "icon": "📻",
+      "group": "keep",
+      "title": {
+        "en": "Keep a radio ready",
+        "pt": "Deixe um rádio pronto",
+        "es": "Ten una radio lista"
+      },
+      "intro": {
+        "en": "A battery or hand-crank AM/FM radio can receive updates when phone networks fail. Learn to use it before an emergency.",
+        "pt": "Um rádio AM/FM a pilha ou manivela pode receber avisos quando a rede de celular falha. Aprenda a usar antes de uma emergência.",
+        "es": "Una radio AM/FM a pilas o de manivela puede recibir avisos cuando falla la red telefónica. Aprende a usarla antes de una emergencia."
+      },
+      "items": [
+        {
+          "id": "stations",
+          "text": {
+            "en": "Find which local stations carry emergency and civil-defense information. Check both AM and FM reception at home.",
+            "pt": "Descubra quais emissoras locais transmitem informações de emergência e defesa civil. Teste a recepção AM e FM em casa.",
+            "es": "Averigua qué emisoras locales transmiten información de emergencias y protección civil. Prueba la recepción AM y FM en casa."
+          }
+        },
+        {
+          "id": "write",
+          "text": {
+            "en": "Write station names, frequencies and useful broadcast times in the family plan and paper kit.",
+            "pt": "Anote nomes das emissoras, frequências e horários úteis no plano da família e no kit impresso.",
+            "es": "Anota nombres de emisoras, frecuencias y horarios útiles en el plan familiar y el kit impreso."
+          }
+        },
+        {
+          "id": "test",
+          "text": {
+            "en": "Test tuning, volume and the antenna. Try another safe location if reception is poor.",
+            "pt": "Teste a sintonia, o volume e a antena. Tente outro local seguro se a recepção estiver ruim.",
+            "es": "Prueba la sintonía, el volumen y la antena. Busca otro lugar seguro si la recepción es mala."
+          }
+        },
+        {
+          "id": "batteries",
+          "text": {
+            "en": "Keep spare batteries in the correct size. For a hand-crank radio, practice charging and check how long it plays.",
+            "pt": "Guarde pilhas extras do tamanho certo. No rádio de manivela, pratique a carga e confira quanto tempo funciona.",
+            "es": "Guarda pilas de repuesto del tamaño correcto. Con una radio de manivela, practica la carga y comprueba cuánto tiempo funciona."
+          }
+        },
+        {
+          "id": "updates",
+          "text": {
+            "en": "Listen at regular intervals to save power. Write down official instructions and the time; verify reports before passing them on.",
+            "pt": "Ouça em intervalos regulares para poupar energia. Anote as orientações oficiais e o horário; confirme notícias antes de repassar.",
+            "es": "Escucha a intervalos regulares para ahorrar energía. Anota las instrucciones oficiales y la hora; verifica los informes antes de compartirlos."
+          }
+        }
+      ]
+    },
+    {
+      "id": "maintain",
+      "kind": "tip",
+      "icon": "🗓️",
+      "group": "keep",
+      "title": {
+        "en": "Check the kit every 6 months",
+        "pt": "Revise o kit a cada 6 meses",
+        "es": "Revisa el kit cada 6 meses"
+      },
+      "intro": {
+        "en": "Set a reminder every 6 months and check again after using the kit. Ask the family to help so everyone knows where things are.",
+        "pt": "Programe um lembrete a cada 6 meses e confira de novo após usar o kit. Peça ajuda à família para todos saberem onde ficam as coisas.",
+        "es": "Programa un recordatorio cada 6 meses y revisa de nuevo después de usar el kit. Pide ayuda a la familia para que todos sepan dónde está cada cosa."
+      },
+      "items": [
+        {
+          "id": "update",
+          "text": {
+            "en": "Update the drive while you have internet. Allow the update to finish and check the new content.",
+            "pt": "Atualize o pendrive enquanto tem internet. Espere a atualização terminar e confira o conteúdo novo.",
+            "es": "Actualiza la unidad USB mientras tienes internet. Espera a que termine la actualización y revisa el contenido nuevo."
+          }
+        },
+        {
+          "id": "test-drive",
+          "text": {
+            "en": "Check that the drive opens on another supported computer. Test maps, library and access to your vault with Wi-Fi off.",
+            "pt": "Confira se o pendrive abre em outro computador compatível. Teste mapas, biblioteca e acesso ao cofre com o Wi-Fi desligado.",
+            "es": "Comprueba que la unidad USB abra en otra computadora compatible. Prueba mapas, biblioteca y acceso a la bóveda con Wi-Fi apagado."
+          }
+        },
+        {
+          "id": "recharge",
+          "text": {
+            "en": "Recharge power banks and test lights and the radio. Replace expired or leaking batteries safely.",
+            "pt": "Recarregue baterias externas e teste lanternas e rádio. Troque com segurança pilhas vencidas ou vazando.",
+            "es": "Recarga las baterías externas y prueba las luces y la radio. Cambia de forma segura las pilas vencidas o con fugas."
+          }
+        },
+        {
+          "id": "rotate",
+          "text": {
+            "en": "Rotate stored water and food. Replace home-filled water every 6 months and follow expiry dates for packaged supplies.",
+            "pt": "Renove a água e faça o rodízio dos alimentos. Troque a água envasada em casa a cada 6 meses e siga as validades dos produtos embalados.",
+            "es": "Renueva el agua y rota los alimentos. Cambia el agua envasada en casa cada 6 meses y sigue los vencimientos de los productos envasados."
+          }
+        },
+        {
+          "id": "medicine",
+          "text": {
+            "en": "Check medicine expiry dates, doses and storage needs. Replace used first-aid supplies and update the medical list.",
+            "pt": "Confira validades, doses e condições de armazenamento dos remédios. Reponha materiais de primeiros socorros usados e atualize a lista médica.",
+            "es": "Revisa vencimientos, dosis y condiciones de almacenamiento de los medicamentos. Repón los materiales usados del botiquín y actualiza la lista médica."
+          }
+        },
+        {
+          "id": "paper",
+          "text": {
+            "en": "Update contacts and the family plan, then reprint the paper kit. Replace the home and go-bag copies.",
+            "pt": "Atualize os contatos e o plano da família e reimprima o kit. Substitua as cópias de casa e da mochila.",
+            "es": "Actualiza los contactos y el plan familiar y vuelve a imprimir el kit. Reemplaza las copias de casa y de la mochila."
+          }
+        },
+        {
+          "id": "practice",
+          "text": {
+            "en": "Practice reaching the meeting points and repeat the family drills. Adjust bags for children’s growth, new health needs and the season.",
+            "pt": "Pratique chegar aos pontos de encontro e repita os exercícios com a família. Adapte as mochilas ao crescimento das crianças, às novas necessidades de saúde e à estação.",
+            "es": "Practica llegar a los puntos de encuentro y repite los simulacros familiares. Adapta las mochilas al crecimiento de los niños, a nuevas necesidades de salud y a la estación."
+          }
+        }
+      ]
+    },
+    {
+      "id": "vault-backup",
+      "kind": "tip",
+      "icon": "🔐",
+      "group": "keep",
+      "title": {
+        "en": "Back up the vault",
+        "pt": "Faça backup do cofre",
+        "es": "Respalda la bóveda"
+      },
+      "intro": {
+        "en": "The vault is only on this drive unless you make another copy. A lost or damaged drive can mean lost documents and 2FA data.",
+        "pt": "O cofre fica só neste pendrive, a menos que você faça outra cópia. Perder ou danificar o pendrive pode significar perder documentos e dados de 2FA.",
+        "es": "La bóveda está solo en esta unidad USB, salvo que hagas otra copia. Perder o dañar la unidad puede significar perder documentos y datos de 2FA."
+      },
+      "items": [
+        {
+          "id": "second-copy",
+          "text": {
+            "en": "Keep a second copy of important documents on another drive or in encrypted cloud storage. Keep that copy in a different safe place.",
+            "pt": "Guarde uma segunda cópia dos documentos importantes em outro pendrive ou na nuvem com criptografia. Mantenha essa cópia em outro local seguro.",
+            "es": "Guarda una segunda copia de los documentos importantes en otra unidad o en almacenamiento cifrado en la nube. Mantén esa copia en otro lugar seguro."
+          }
+        },
+        {
+          "id": "passphrase",
+          "text": {
+            "en": "Remember the vault passphrase. If useful, write a hint somewhere safe, away from this drive, without revealing the passphrase.",
+            "pt": "Memorize a frase-senha do cofre. Se ajudar, escreva uma dica em local seguro, separado deste pendrive, sem revelar a frase-senha.",
+            "es": "Recuerda la frase de contraseña de la bóveda. Si ayuda, escribe una pista en un lugar seguro, separado de esta unidad, sin revelar la frase."
+          }
+        },
+        {
+          "id": "test-copy",
+          "text": {
+            "en": "Test that you can open the backup and read its files. For cloud copies, check access before an emergency; keep an offline copy too.",
+            "pt": "Teste se consegue abrir o backup e ler os arquivos. Para cópias na nuvem, confira o acesso antes da emergência; tenha também uma cópia offline.",
+            "es": "Prueba que puedas abrir el respaldo y leer los archivos. Para copias en la nube, comprueba el acceso antes de una emergencia; conserva también una copia sin conexión."
+          }
+        },
+        {
+          "id": "recovery-codes",
+          "text": {
+            "en": "A 2FA backup does not replace account recovery codes. Save each account’s recovery codes separately in a secure place and learn how to use them.",
+            "pt": "O backup de 2FA não substitui os códigos de recuperação das contas. Guarde os códigos de cada conta separados, em local seguro, e aprenda a usar.",
+            "es": "Un respaldo de 2FA no reemplaza los códigos de recuperación de las cuentas. Guarda los códigos de cada cuenta por separado en un lugar seguro y aprende a usarlos."
+          }
+        },
+        {
+          "id": "refresh",
+          "text": {
+            "en": "Refresh backups after adding or changing important documents or 2FA accounts. Keep private copies encrypted and protect paper copies from casual access.",
+            "pt": "Atualize os backups após incluir ou alterar documentos importantes ou contas de 2FA. Mantenha cópias privadas criptografadas e proteja as cópias em papel de acesso indevido.",
+            "es": "Actualiza los respaldos después de añadir o cambiar documentos importantes o cuentas de 2FA. Mantén cifradas las copias privadas y protege las copias en papel del acceso no autorizado."
+          }
+        }
+      ]
+    },
+    {
+      "id": "drill",
+      "kind": "tip",
+      "icon": "🚶",
+      "group": "keep",
+      "title": {
+        "en": "Practice before you need it",
+        "pt": "Pratique antes de precisar",
+        "es": "Practica antes de necesitarlo"
+      },
+      "intro": {
+        "en": "Keep drills short, calm and appropriate for everyone’s abilities. Explain that it is practice before starting.",
+        "pt": "Faça exercícios curtos, tranquilos e adequados às condições de cada pessoa. Avise antes que é um treino.",
+        "es": "Haz simulacros cortos, tranquilos y adecuados para las capacidades de cada persona. Explica antes que es una práctica."
+      },
+      "items": [
+        {
+          "id": "exits",
+          "text": {
+            "en": "Find two ways out of each room where possible. Keep routes clear and check that doors and windows open. Do not practice dangerous climbs.",
+            "pt": "Encontre duas saídas de cada cômodo quando possível. Deixe os caminhos livres e confira se portas e janelas abrem. Não pratique escaladas perigosas.",
+            "es": "Busca dos salidas de cada habitación cuando sea posible. Mantén las rutas libres y comprueba que puertas y ventanas abran. No practiques descensos ni trepadas peligrosas."
+          }
+        },
+        {
+          "id": "meeting",
+          "text": {
+            "en": "Walk to the family meeting point and count everyone. Practice a route to the meeting point outside the neighborhood too.",
+            "pt": "Caminhe até o ponto de encontro da família e confira se todos chegaram. Pratique também o caminho até o ponto fora do bairro.",
+            "es": "Camina hasta el punto de encuentro familiar y comprueba que estén todos. Practica también la ruta al punto fuera del barrio."
+          }
+        },
+        {
+          "id": "offline",
+          "text": {
+            "en": "Test this drive with Wi-Fi off. Open a map, a library book and the paper kit, then check that you can unlock the vault.",
+            "pt": "Teste este pendrive com o Wi-Fi desligado. Abra um mapa, um livro da biblioteca e o kit para impressão e confira se consegue abrir o cofre.",
+            "es": "Prueba esta unidad USB con Wi-Fi apagado. Abre un mapa, un libro de la biblioteca y el kit para imprimir, y comprueba que puedas abrir la bóveda."
+          }
+        },
+        {
+          "id": "bag-time",
+          "text": {
+            "en": "Time how long it takes to grab the go-bag and leave safely. Adjust its weight and location if it slows you down.",
+            "pt": "Cronometre quanto tempo leva para pegar a mochila e sair com segurança. Ajuste o peso e o local se isso atrasar você.",
+            "es": "Mide cuánto tardas en tomar la mochila y salir con seguridad. Ajusta el peso y la ubicación si te retrasan."
+          }
+        },
+        {
+          "id": "review",
+          "text": {
+            "en": "Practice safe actions for the hazards in your area, such as dropping, covering and holding on for earthquakes. Review what was difficult, update the plan and repeat every 6 months.",
+            "pt": "Pratique ações seguras para os riscos da sua região, como abaixar, proteger e segurar firme em terremotos. Reveja as dificuldades, atualize o plano e repita a cada 6 meses.",
+            "es": "Practica acciones seguras para los riesgos de tu zona, como agacharte, cubrirte y sujetarte en terremotos. Revisa las dificultades, actualiza el plan y repite cada 6 meses."
+          }
+        }
+      ]
+    }
+  ]
+}
