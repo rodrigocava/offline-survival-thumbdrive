@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from cryptography.exceptions import InvalidTag
 
-from . import otp
+from . import abbu, otp
 from .vault import LockedError, MAX_FILE_SIZE, Vault
 
 _instances_lock = threading.Lock()
@@ -122,7 +122,7 @@ def handle(handler, path: str, query: dict) -> bool:
         vault.touch()
         action = path.removeprefix("/api/vault/")
         methods = {"status": "GET", "create": "POST", "unlock": "POST", "lock": "POST",
-                   "items": "GET", "upload": "POST", "delete": "POST", "import-vcf": "POST",
+                   "items": "GET", "upload": "POST", "delete": "POST", "import-vcf": "POST", "import-abbu": "POST",
                    "contacts": "GET POST", "folder-create": "POST", "folder-rename": "POST",
                    "folder-move": "POST", "folder-delete": "POST", "move": "POST", "rename": "POST",
                    "otp": "GET", "otp-add": "POST", "otp-update": "POST", "otp-delete": "POST",
@@ -208,6 +208,12 @@ def handle(handler, path: str, query: dict) -> bool:
                 reply(200, {"accounts": vault.otp_secret(_json(handler).get("id"))})
             elif action == "import-vcf":
                 reply(200, {"added": vault.import_vcf(_body(handler, VCF_LIMIT))})
+            elif action == "import-abbu":   # body: one AddressBook-v22.abcddb, then its -wal (?db=<bytes>)
+                body = _body(handler, abbu.MAX_BYTES)
+                split = int(_query(query, "db", str(len(body))))
+                if not 0 < split <= len(body):
+                    raise ValueError("bad split")
+                reply(200, {"added": vault.add_contacts(abbu.read_contacts(body[:split], body[split:]))})
     except LockedError:
         reply(423, {"error": "locked"})
     except PermissionError:

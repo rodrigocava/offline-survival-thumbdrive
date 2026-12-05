@@ -24,6 +24,7 @@ moves, update ROADMAP.md.
 | `app/survival/{emergency,cards}.py` + `app/data/emergency_numbers.json` | Local emergency numbers and the emergency cards PDF |
 | `app/survival/{net,geo,catalog,drives}.py` | Wizard backend: Nominatim, Geofabrik extract choice, languages, Kiwix catalog, drive detection |
 | `app/survival/setup.py` · `sources.py` · `downloads.py` | Wizard/Update: plan + presets, live download sources, download engine (resume, checksums, archives, manifest) – API in `docs/setup-api.md` |
+| `app/survival/vault.py` · `api_vault.py` · `otp.py` · `abbu.py` | Encrypted vault (files in folders, contacts, 2FA), its `/api/vault/*` API, TOTP/HOTP + otpauth import, Apple Contacts archive reader |
 | `app/survival/erase.py` | Opt-in "Erase and format", optionally bootable: exFAT kit partition first plus a 5 GB FAT32 `LINUXBOOT` holding the unpacked Linux Mint ISO (UEFI boot). Also detects boot partitions and unpacks the ISO. macOS `diskutil`, Windows Storage cmdlets via UAC, Linux: instructions only. |
 | `app/ui/vendor/` | Vendored MapLibre GL 6.20 (`maplibre-gl.mjs` + worker + css), `pmtiles.js` (classic script → global `pmtiles`), Protomaps `basemaps.mjs`, with their BSD licenses. `qrcode.js` (qrcode-generator, MIT) and `jsQR.js` (Apache-2.0) for the vault's 2FA QR codes, loaded as classic scripts on demand. Map page: `app/ui/pages/map.js` + `map-view.js` (see docs/app-shell.md). |
 | `app/ui/setup.html` | Setup wizard page (EN/PT/ES) at `/setup`; `tools/mock_setup_server.py` serves it with canned data |

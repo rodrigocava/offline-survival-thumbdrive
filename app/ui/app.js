@@ -148,8 +148,23 @@ export function serviceState(value) {
 export function stateLabel(value) {
   return t({en:{up:'Ready',down:'Unavailable',loading:'Loading…'},pt:{up:'Pronto',down:'Indisponível',loading:'Carregando…'},es:{up:'Listo',down:'No disponible',loading:'Cargando…'}})[serviceState(value)];
 }
+// Menu items whose program is still starting: a spinner; Assistant and Library can't be used yet, so they're disabled.
+// (Directions keeps working: the map doesn't need the routing service.)
+const navNeeds={assistant:['model',true],library:['library',true],map:['routes',false]};
+function paintNav(s) {
+  for(const [page,[key,block]] of Object.entries(navNeeds)) for(const a of document.querySelectorAll(`[data-page="${page}"]`)) {
+    const loading=!!s&&serviceState(s[key])==='loading';
+    a.classList.toggle('nav-wait',loading);
+    if(loading&&block){a.setAttribute('aria-disabled','true');a.title=t({en:'Starting… one moment',pt:'Iniciando… um momento',es:'Iniciando… un momento'});}
+    else {a.removeAttribute('aria-disabled');a.removeAttribute('title');}
+  }
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest?.('a[aria-disabled="true"][data-page]'); if(!a)return;
+  e.preventDefault(); toast(t({en:`${t(titles[a.dataset.page])} is still starting. It opens as soon as it's ready.`,pt:`${t(titles[a.dataset.page])} ainda está iniciando. Abre assim que estiver pronto.`,es:`${t(titles[a.dataset.page])} todavía se está iniciando. Se abre en cuanto esté listo.`}));
+},true);
 function paintStatus(s) {
-  paintStartup(s);
+  paintStartup(s); paintNav(s);
   document.getElementById('kit-place').textContent=placeName(s?.config);
   document.getElementById('status-pills').innerHTML=[['AI',s?.model],['library',s?.library],['routes',s?.routes]].map(([id,value])=>`<span class="pill ${serviceState(value)}"><i aria-hidden="true"></i>${id==='AI'?t({en:'AI',pt:'IA',es:'IA'}):t(id==='library'?titles.library:{en:'Routes',pt:'Rotas',es:'Rutas'})}: ${stateLabel(value)}</span>`).join('');
 }

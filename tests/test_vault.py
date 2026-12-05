@@ -486,3 +486,53 @@ def test_otp_keepassxc_csv_export():
     assert bad == 0 and len(entries) == 1
     assert entries[0]["issuer"] == "GitHub" and entries[0]["secret"] == "JBSWY3DPEHPK3PXP"
     assert "hunter2" not in repr(entries)
+
+
+def _apple_contacts(tmp_path):
+    """A tiny Apple-style AddressBook-v22.abcddb whose rows exist only in the -wal journal."""
+    import sqlite3
+    path = tmp_path / "AddressBook-v22.abcddb"
+    conn = sqlite3.connect(path)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA wal_autocheckpoint=0")
+    conn.executescript("""
+        CREATE TABLE ZABCDRECORD (Z_PK INTEGER PRIMARY KEY, ZFIRSTNAME, ZMIDDLENAME, ZLASTNAME, ZORGANIZATION, ZNICKNAME);
+        CREATE TABLE ZABCDPHONENUMBER (Z_PK INTEGER PRIMARY KEY, ZOWNER, ZFULLNUMBER, ZLABEL, ZISPRIMARY, ZORDERINGINDEX);
+        CREATE TABLE ZABCDNOTE (Z_PK INTEGER PRIMARY KEY, ZCONTACT, ZTEXT);""")
+    db = path.read_bytes()   # schema only reached the WAL; the main file may be empty
+    conn.executescript("""
+        INSERT INTO ZABCDRECORD VALUES (1, 'Ana', NULL, 'Silva', NULL, NULL), (2, NULL, NULL, NULL, 'Clínica Sul', NULL),
+                                       (3, 'No', NULL, 'Phone', NULL, NULL), (4, NULL, NULL, NULL, NULL, NULL);
+        INSERT INTO ZABCDPHONENUMBER VALUES (1, 1, '+55 11 3333-0000', '_$!<Home>!$_', 0, 0),
+                                            (2, 1, '+55 11 99999-0000', '_$!<Mobile>!$_', 0, 1),
+                                            (3, 2, '(11) 4000-1000', '_$!<Work>!$_', 1, 0);
+        INSERT INTO ZABCDNOTE VALUES (1, 1, 'Sister');""")
+    files = path.read_bytes(), (tmp_path / "AddressBook-v22.abcddb-wal").read_bytes()
+    conn.close()
+    return files
+
+
+def test_abbu_reads_database_with_its_journal(tmp_path):
+    from survival import abbu
+    db, wal = _apple_contacts(tmp_path)
+    assert len(wal) > 32
+    contacts = {c["name"]: c for c in abbu.read_contacts(db, wal)}
+    assert set(contacts) == {"Ana Silva", "Clínica Sul"}           # no phone → skipped
+    assert contacts["Ana Silva"]["phone"] == "+55 11 99999-0000"   # mobile first
+    assert contacts["Ana Silva"]["note"] == "Sister\n+ +55 11 3333-0000"
+    assert contacts["Clínica Sul"]["phone"] == "(11) 4000-1000"
+    with pytest.raises(ValueError):
+        abbu.read_contacts(b"not sqlite", b"")
+    with pytest.raises(ValueError):
+        abbu.read_contacts(db, b"")   # without the journal there are no tables yet
+
+
+def test_api_import_abbu_dedupes(tmp_path, api):
+    db, wal = _apple_contacts(tmp_path)
+    assert api("create", "POST", {"passphrase": PASSPHRASE}).code == 200
+    first = api("import-abbu", "POST", body=db + wal, query={"db": [str(len(db))]})
+    assert first.code == 200 and first.result["added"] == 2
+    again = api("import-abbu", "POST", body=db + wal, query={"db": [str(len(db))]})
+    assert again.result["added"] == 0
+    assert len(api("contacts").result["contacts"]) == 2
+    assert api("import-abbu", "POST", body=db + wal, query={"db": ["0"]}).code == 400

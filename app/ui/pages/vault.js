@@ -27,7 +27,8 @@ const words = {
     showQR: 'QR', qrTitle: 'Move to a new phone', qrHelp: 'Scan this with the authenticator app on your new phone. Anyone who sees it can create your codes: close it when done.',
     nextCode: 'Show next code', next: 'next', exportWarn: 'This downloads every 2FA secret as plain text (otpauth:// links). Anyone with that file can create your codes. Import it into another app, then delete it.',
     kdbx: 'A KeePassXC database is encrypted, so the vault can\'t read it directly. In KeePassXC open it, then choose Database → Export → CSV File, and choose that .csv here. Its TOTP column holds the 2FA links; passwords in it are ignored. The CSV is not encrypted: delete it after importing.', badEntry: 'Check the secret key: letters A–Z and digits 2–7, at least 16 characters.', noLinks: 'No 2FA accounts found in that text. It needs otpauth:// links or a Google Authenticator transfer QR code.', exportGo: 'Download', edit: 'Edit', counter: 'Counter-based', filterOtp: 'Filter accounts…',
-    exportHelp: 'Export contacts as a vCard (.vcf), then import the file here. iPhone: in Contacts, touch and hold a list, choose Export, select fields and save to Files. Android: in Contacts, use Fix & manage / Organize → Export to file. Google Contacts on a computer: select contacts → Export → vCard.',
+    importAbbu: 'Import Apple Contacts archive (.abbu)', noAbbu: 'No Apple Contacts database in that folder. Choose the .abbu archive itself.', abbuPick: 'A .abbu archive is a folder: use “Import Apple Contacts archive”, or drag it onto this page.', dropContacts: 'Or drag a .vcf file or a .abbu archive here.', filterContacts: 'Filter contacts…', remove: 'Remove', removed: 'Removed – save to apply', skipped: 'Only contacts with a phone number are imported; ones already here are skipped.',
+    exportHelp: 'Export contacts as a vCard (.vcf), then import the file here. Mac: in Contacts, select contacts → File → Export → Export vCard…, or import a Contacts Archive (.abbu) directly. iPhone: in Contacts, touch and hold a list, choose Export, select fields and save to Files. Android: in Contacts, use Fix & manage / Organize → Export to file. Google Contacts on a computer: select contacts → Export → vCard.',
     phone: 'Phone', relation: 'Relation', saveChanges: 'Save changes', saved: 'Saved.', importVcf: 'Import .vcf',
     noContacts: 'No contacts yet.', contactsAdded: 'Contacts imported:', importing: 'Importing contacts…', loading: 'Loading…', retry: 'Retry',
     noKit: 'Open a configured Survival Drive to use the vault.', error: 'The request failed.',
@@ -59,7 +60,8 @@ const words = {
     showQR: 'QR', qrTitle: 'Passar para um celular novo', qrHelp: 'Escaneie com o app autenticador do celular novo. Quem vir este código pode gerar seus códigos: feche ao terminar.',
     nextCode: 'Mostrar próximo código', next: 'próximo', exportWarn: 'Isto baixa todos os segredos 2FA em texto puro (links otpauth://). Quem tiver o arquivo pode gerar seus códigos. Importe em outro app e depois apague o arquivo.',
     kdbx: 'Um banco do KeePassXC é criptografado, então o cofre não consegue lê-lo diretamente. Abra-o no KeePassXC, escolha Banco de dados → Exportar → Arquivo CSV e escolha esse .csv aqui. A coluna TOTP traz os links 2FA; as senhas nele são ignoradas. O CSV não é criptografado: apague-o depois de importar.', badEntry: 'Confira a chave secreta: letras A–Z e dígitos 2–7, pelo menos 16 caracteres.', noLinks: 'Nenhuma conta 2FA encontrada nesse texto. São necessários links otpauth:// ou um QR code de transferência do Google Authenticator.', exportGo: 'Baixar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar contas…',
-    exportHelp: 'Exporte os contatos como vCard (.vcf) e importe o arquivo aqui. iPhone: em Contatos, mantenha uma lista pressionada, escolha Exportar, selecione os campos e salve em Arquivos. Android: em Contatos, use Corrigir e gerenciar / Organizar → Exportar para arquivo. Contatos do Google no computador: selecione os contatos → Exportar → vCard.',
+    importAbbu: 'Importar arquivo do Contatos da Apple (.abbu)', noAbbu: 'Nenhum banco do Contatos da Apple nessa pasta. Escolha o próprio arquivo .abbu.', abbuPick: 'Um arquivo .abbu é uma pasta: use “Importar arquivo do Contatos da Apple” ou arraste-o para esta página.', dropContacts: 'Ou arraste um arquivo .vcf ou um arquivo .abbu para cá.', filterContacts: 'Filtrar contatos…', remove: 'Remover', removed: 'Removido – salve para aplicar', skipped: 'Só contatos com telefone são importados; os que já estão aqui são ignorados.',
+    exportHelp: 'Exporte os contatos como vCard (.vcf) e importe o arquivo aqui. Mac: no Contatos, selecione os contatos → Arquivo → Exportar → Exportar vCard…, ou importe um Arquivo do Contatos (.abbu) diretamente. iPhone: em Contatos, mantenha uma lista pressionada, escolha Exportar, selecione os campos e salve em Arquivos. Android: em Contatos, use Corrigir e gerenciar / Organizar → Exportar para arquivo. Contatos do Google no computador: selecione os contatos → Exportar → vCard.',
     phone: 'Telefone', relation: 'Relação', saveChanges: 'Salvar alterações', saved: 'Salvo.', importVcf: 'Importar .vcf',
     noContacts: 'Nenhum contato ainda.', contactsAdded: 'Contatos importados:', importing: 'Importando contatos…', loading: 'Carregando…', retry: 'Tentar novamente',
     noKit: 'Abra um Survival Drive configurado para usar o cofre.', error: 'A solicitação falhou.',
@@ -91,7 +93,8 @@ const words = {
     showQR: 'QR', qrTitle: 'Pasar a un teléfono nuevo', qrHelp: 'Escanéelo con la app autenticadora del teléfono nuevo. Quien lo vea puede generar sus códigos: ciérrelo al terminar.',
     nextCode: 'Mostrar el siguiente código', next: 'siguiente', exportWarn: 'Esto descarga todos los secretos 2FA en texto plano (enlaces otpauth://). Quien tenga el archivo puede generar sus códigos. Impórtelo en otra app y luego bórrelo.',
     kdbx: 'Una base de datos de KeePassXC está cifrada, así que la bóveda no puede leerla directamente. Ábrala en KeePassXC, elija Base de datos → Exportar → Archivo CSV y elija ese .csv aquí. La columna TOTP contiene los enlaces 2FA; las contraseñas se ignoran. El CSV no está cifrado: bórrelo después de importar.', badEntry: 'Revise la clave secreta: letras A–Z y dígitos 2–7, al menos 16 caracteres.', noLinks: 'No se encontraron cuentas 2FA en ese texto. Se necesitan enlaces otpauth:// o un código QR de transferencia de Google Authenticator.', exportGo: 'Descargar', edit: 'Editar', counter: 'Por contador', filterOtp: 'Filtrar cuentas…',
-    exportHelp: 'Exporte los contactos como vCard (.vcf) e importe el archivo aquí. iPhone: en Contactos, mantenga pulsada una lista, elija Exportar, seleccione los campos y guarde en Archivos. Android: en Contactos, use Corregir y gestionar / Organizar → Exportar a archivo. Contactos de Google en el ordenador: seleccione los contactos → Exportar → vCard.',
+    importAbbu: 'Importar archivo de Contactos de Apple (.abbu)', noAbbu: 'No hay una base de Contactos de Apple en esa carpeta. Elija el propio archivo .abbu.', abbuPick: 'Un archivo .abbu es una carpeta: use “Importar archivo de Contactos de Apple” o arrástrelo a esta página.', dropContacts: 'O arrastre aquí un archivo .vcf o un archivo .abbu.', filterContacts: 'Filtrar contactos…', remove: 'Quitar', removed: 'Quitado – guarde para aplicar', skipped: 'Solo se importan contactos con teléfono; los que ya están se omiten.',
+    exportHelp: 'Exporte los contactos como vCard (.vcf) e importe el archivo aquí. Mac: en Contactos, seleccione los contactos → Archivo → Exportar → Exportar vCard…, o importe un Archivo de Contactos (.abbu) directamente. iPhone: en Contactos, mantenga pulsada una lista, elija Exportar, seleccione los campos y guarde en Archivos. Android: en Contactos, use Corregir y gestionar / Organizar → Exportar a archivo. Contactos de Google en el ordenador: seleccione los contactos → Exportar → vCard.',
     phone: 'Teléfono', relation: 'Relación', saveChanges: 'Guardar cambios', saved: 'Guardado.', importVcf: 'Importar .vcf',
     noContacts: 'Aún no hay contactos.', contactsAdded: 'Contactos importados:', importing: 'Importando contactos…', loading: 'Cargando…', retry: 'Reintentar',
     noKit: 'Abra un Survival Drive configurado para usar la bóveda.', error: 'La solicitud falló.',
@@ -668,29 +671,67 @@ export default {
     function drawContacts(panel, contacts) {
       panel.replaceChildren();
       panel.append(node('p', t.exportHelp, { class: 'muted vault-intro' }));
-      const importer = node('input', undefined, { type: 'file', accept: '.vcf,text/vcard,text/x-vcard', 'aria-label': t.importVcf });
-      const label = node('label', t.importVcf, { class: 'field' }); label.append(importer); panel.append(label);
-      importer.onchange = () => run(async () => {
-        const file = importer.files[0]; if (!file) return;
-        importer.disabled = true; notice.textContent = t.importing;
+      const vcf = node('input', undefined, { type: 'file', accept: '.vcf,text/vcard,text/x-vcard', multiple: '', hidden: '' });
+      const folder = node('input', undefined, { type: 'file', webkitdirectory: '', hidden: '' });
+      const bar = node('div', undefined, { class: 'vault-toolbar' });
+      const busy = on => { for (const b of bar.querySelectorAll('button')) b.disabled = on; };
+      bar.append(button('⬇ ' + t.importVcf, () => vcf.click(), { class: 'primary' }), button('⬇ ' + t.importAbbu, () => folder.click()), vcf, folder);
+      panel.append(bar, node('small', t.dropContacts + ' ' + t.skipped, { class: 'muted' }));
+      // [{path, file}] from a picked or dropped folder/files → import every vCard and Apple Contacts database found.
+      async function importFiles(list) {
+        if (list.some(f => /\.abbu$/i.test(f.path) && !f.file.size)) throw new Error(t.abbuPick);
+        const cards = list.filter(f => /\.vcf$/i.test(f.path));
+        const dbs = list.filter(f => /(^|\/)AddressBook-v22\.abcddb$/.test(f.path));
+        if (!cards.length && !dbs.length) throw new Error(list.some(f => /\.abbu(\/|$)/i.test(f.path)) ? t.noAbbu : t.abbuPick);
+        busy(true); notice.textContent = t.importing;
+        let added = 0;
         try {
-          const result = await request('import-vcf', file, true);
-          if (alive) { notice.textContent = t.contactsAdded + ' ' + result.added; await drawUnlocked(); }
-        } finally { importer.disabled = false; importer.value = ''; }
-      });
+          for (const c of cards) added += (await request('import-vcf', c.file, true)).added;
+          for (const d of dbs) {
+            const wal = list.find(f => f.path === d.path + '-wal');
+            added += (await request('import-abbu?db=' + d.file.size, new Blob(wal ? [d.file, wal.file] : [d.file]), true)).added;
+          }
+        } finally { busy(false); }
+        if (alive) { notice.textContent = t.contactsAdded + ' ' + added; await drawUnlocked(); }
+      }
+      vcf.onchange = () => run(async () => { const list = [...vcf.files].map(file => ({ path: file.name, file })); vcf.value = ''; await importFiles(list); });
+      folder.onchange = () => run(async () => { const list = [...folder.files].map(file => ({ path: file.webkitRelativePath || file.name, file })); folder.value = ''; await importFiles(list); });
+      const walk = async (entry, prefix = '') => {
+        if (entry.isFile) return [{ path: prefix + entry.name, file: await new Promise((ok, no) => entry.file(ok, no)) }];
+        const reader = entry.createReader(), out = []; let batch;
+        do {
+          batch = await new Promise((ok, no) => reader.readEntries(ok, no));
+          for (const e of batch) if (e.isFile || !/_EXTERNAL_DATA|Images|Metadata/.test(e.name)) out.push(...await walk(e, prefix + entry.name + '/'));
+        } while (batch.length);
+        return out;
+      };
+      panel.ondragover = e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); panel.classList.add('drag'); } };
+      panel.ondragleave = e => { if (!panel.contains(e.relatedTarget)) panel.classList.remove('drag'); };
+      panel.ondrop = e => {
+        e.preventDefault(); panel.classList.remove('drag');
+        const entries = [...e.dataTransfer.items].map(i => i.webkitGetAsEntry?.()).filter(Boolean);
+        run(async () => { const list = []; for (const entry of entries) list.push(...await walk(entry)); await importFiles(list); });
+      };
       if (!contacts.length) { panel.append(node('p', t.noContacts, { class: 'vault-empty' })); return; }
       const form = node('form');
       const edits = [];
       const table = node('table', undefined, { class: 'vault-table vault-contacts' });
-      const head = node('tr'); head.append(node('th', t.name), node('th', t.phone), node('th', t.relation), node('th', t.note));
+      const head = node('tr'); head.append(node('th', t.name), node('th', t.phone), node('th', t.relation), node('th', t.note), node('th', '', { 'aria-label': t.remove }));
       const thead = node('thead'); thead.append(head); const tbody = node('tbody'); table.append(thead, tbody);
+      const filter = node('input', undefined, { type: 'search', placeholder: t.filterContacts, 'aria-label': t.filterContacts, class: 'vault-search' });
+      filter.oninput = () => { const q = filter.value.trim().toLowerCase(); for (const r of edits) r.tr.hidden = !!q && !(r.contact.name + ' ' + r.contact.phone).toLowerCase().includes(q); };
+      panel.append(filter);
       for (const contact of contacts) {
         const tr = node('tr');
         const relation = node('input', undefined, { type: 'text', maxlength: '10000', 'aria-label': t.relation }); relation.value = contact.relation;
         const note = node('input', undefined, { type: 'text', maxlength: '10000', 'aria-label': t.note }); note.value = contact.note;
         const c3 = node('td'); c3.append(relation); const c4 = node('td'); c4.append(note);
-        tr.append(node('td', contact.name || '—'), node('td', contact.phone, { class: 'muted' }), c3, c4); tbody.append(tr);
-        edits.push({ contact, relation, note });
+        const entry = { contact, relation, note, tr, removed: false };
+        const c5 = node('td', undefined, { class: 'col-menu' });
+        const rm = button('✕', () => { entry.removed = !entry.removed; tr.classList.toggle('removed', entry.removed); rm.title = entry.removed ? t.removed : t.remove; }, { title: t.remove, 'aria-label': t.remove + ' ' + (contact.name || contact.phone), class: 'vault-remove' });
+        c5.append(rm);
+        tr.append(node('td', contact.name || '—'), node('td', contact.phone, { class: 'muted' }), c3, c4, c5); tbody.append(tr);
+        edits.push(entry);
       }
       const save = node('button', t.saveChanges, { type: 'submit', class: 'primary' });
       form.append(table, save);
@@ -698,8 +739,8 @@ export default {
         event.preventDefault(); run(async () => {
           save.disabled = true;
           try {
-            await request('contacts', { contacts: edits.map(({ contact, relation, note }) => ({ ...contact, relation: relation.value, note: note.value })) });
-            if (alive) notice.textContent = t.saved;
+            await request('contacts', { contacts: edits.filter(e => !e.removed).map(({ contact, relation, note }) => ({ ...contact, relation: relation.value, note: note.value })) });
+            if (alive) { notice.textContent = t.saved; if (edits.some(e => e.removed)) await drawUnlocked(); }
           } finally { save.disabled = false; }
         });
       };

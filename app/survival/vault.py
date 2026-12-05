@@ -528,11 +528,22 @@ class Vault:
             self._index = updated
 
     def import_vcf(self, data):
+        return self.add_contacts(parse_vcf(data))
+
+    def add_contacts(self, contacts):
+        """Append contacts, skipping ones already here (same name and phone digits). → number added."""
+        key = lambda c: (c.get("name", "").strip().casefold(), re.sub(r"\D", "", c.get("phone", "")))
         with self._mutex:
             self._touch()
-            contacts = parse_vcf(data)
-            self.set_contacts([*self._index["contacts"], *contacts])
-            return len(contacts)
+            seen = {key(c) for c in self._index["contacts"]}
+            new = []
+            for contact in contacts:
+                if key(contact) not in seen:
+                    seen.add(key(contact))
+                    new.append(contact)
+            if new:
+                self.set_contacts([*self._index["contacts"], *new])
+            return len(new)
 
 
 def _unescape(value):
